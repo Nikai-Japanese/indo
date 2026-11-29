@@ -1,1 +1,1357 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Indonesian Speaking Drill</title>
+  <style>
+    :root {
+      --bg: #070d19;
+      --card: #0b1322;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --playful: #34d399;
+      --warn: #fbbf24;
+      --win: #38bdf8;
+    }
 
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+    }
+
+    body {
+      background: #060b14;
+      color: var(--text);
+      font-family: system-ui, -apple-system, sans-serif;
+      height: 100vh;
+      width: 100vw;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      cursor: pointer;
+    }
+
+    main {
+      flex: 1;
+      min-height: 0;
+      width: 100%;
+      display: flex;
+      justify-content: center;
+      align-items: stretch;
+      padding: 2px 2px 1px;
+    }
+
+    /* 外枠（直角の四角・画面ギリギリまで拡大） */
+    .card {
+      position: relative;
+      background: #0b1322;
+      border: 2px solid rgba(255, 255, 255, 0.25);
+      border-radius: 0;
+      flex: 1;
+      width: 100%;
+      height: 100%;
+      max-width: none;
+      max-height: none;
+      min-height: 0;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 28px;
+      box-shadow: 0 12px 36px rgba(0, 0, 0, 0.65);
+      transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.25s ease, box-shadow 0.25s ease;
+      --glow-strength: 0.25;
+      --seg-color: #38bdf8;
+    }
+
+    .card.pop {
+      transform: scale(1.005);
+      border-color: rgba(255, 255, 255, 0.45);
+    }
+
+    .card.spinning {
+      transform: scale(0.995);
+      border-color: rgba(148, 163, 184, 0.38);
+    }
+
+    /* 正解ストップ時（やったねモード） */
+    .card.answered-celebrate {
+      border-color: rgba(56, 189, 248, 0.92);
+      box-shadow:
+        0 0 38px rgba(56, 189, 248, 0.32),
+        0 12px 36px rgba(0, 0, 0, 0.65);
+    }
+
+    /* 前向きで優しい応援モード（タイムアップ時） */
+    .card.encouraging {
+      border-color: rgba(52, 211, 153, 0.88);
+      box-shadow:
+        0 0 36px rgba(52, 211, 153, 0.3),
+        0 12px 36px rgba(0, 0, 0, 0.65);
+    }
+
+    /* 外枠と内枠の「線の間」に並ぶタイマーレーンセグメント群 */
+    .lane-segments {
+      position: absolute;
+      inset: 0;
+      border-radius: 0;
+      pointer-events: none;
+      z-index: 1;
+      overflow: hidden;
+    }
+
+    .lane-seg {
+      position: absolute;
+      height: 22px;
+      margin-top: -11px;
+      border-radius: 0;
+      background: rgba(255, 255, 255, 0.09);
+      box-shadow: inset -1px 0 0 rgba(7, 13, 25, 0.65);
+      transform-origin: center center;
+      transition: background-color 0.09s ease, box-shadow 0.09s ease;
+    }
+
+    .lane-seg.lit {
+      background: var(--seg-color);
+      box-shadow:
+        inset -1px 0 0 rgba(7, 13, 25, 0.35),
+        0 0 calc(6px + var(--glow-strength) * 12px) var(--seg-color),
+        0 0 calc(14px + var(--glow-strength) * 24px) color-mix(in srgb, var(--seg-color) 75%, transparent);
+    }
+
+    /* 内枠（直角の四角・絶対に2行にしない・単語を少し下に配置） */
+    .word-box {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: nowrap;
+      gap: calc(16px * var(--word-scale));
+      padding: 38px 8px 6px;
+      border-radius: 0;
+      background: #000000;
+      border: 2px solid rgba(255, 255, 255, 0.25);
+      cursor: pointer;
+      overflow: hidden;
+      transition: border-color 0.25s ease, background-color 0.25s ease;
+      --word-scale: 1;
+    }
+
+    .word-box:hover {
+      border-color: rgba(255, 255, 255, 0.4);
+    }
+
+    .word-box.paused:not(.answered-celebrate) {
+      border-color: rgba(251, 191, 36, 0.8);
+    }
+
+    .word-box.answered-celebrate {
+      border-color: rgba(56, 189, 248, 0.85);
+      background: #000000;
+    }
+
+    .word-box.encouraging {
+      border-color: rgba(52, 211, 153, 0.78);
+      background: #000000;
+    }
+
+    .paused-badge {
+      position: absolute;
+      top: 8px;
+      right: 34px;
+      font-size: 0.95rem;
+      font-weight: 900;
+      letter-spacing: 0.08em;
+      padding: 4px 14px;
+      border-radius: 999px;
+      background: var(--warn);
+      color: #0f172a;
+      box-shadow: 0 6px 20px rgba(251, 191, 36, 0.35);
+      pointer-events: none;
+      opacity: 0;
+      transform: translateY(6px) scale(0.92);
+      transition: opacity 0.18s ease, transform 0.2s ease;
+      z-index: 6;
+    }
+
+    /* スペースで正解ストップした時は「やったね！」バナーを出すので PAUSED バッジは隠す */
+    .card.paused:not(.encouraging):not(.blank-standby):not(.topic-banner-standby):not(.answered-celebrate) .paused-badge {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+
+    /* 正解ストップ時の「やったね！」バナー */
+    .celebrate-banner {
+      position: absolute;
+      top: 14%;
+      left: 50%;
+      font-size: clamp(2.2rem, 4.8vw, 4.0rem);
+      font-weight: 900;
+      letter-spacing: 0.03em;
+      padding: 12px 36px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, #38bdf8 0%, #34d399 100%);
+      color: #06131c;
+      border: 3px solid #f0f9ff;
+      box-shadow:
+        0 14px 36px rgba(56, 189, 248, 0.45),
+        0 0 30px rgba(52, 211, 153, 0.35);
+      pointer-events: none;
+      opacity: 0;
+      transform: translate(-150vw, -24px) rotate(-18deg) scale(0.5);
+      z-index: 8;
+      white-space: nowrap;
+    }
+
+    .card.answered-celebrate .celebrate-banner {
+      opacity: 1;
+      animation: zoomAndSway 2.4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    /* ビュンと飛び出してヒュヒュヒュッと揺れる応援バナー（タイムアップ時） */
+    .encouraging-banner {
+      position: absolute;
+      top: 14%;
+      left: 50%;
+      font-size: clamp(2.2rem, 4.8vw, 4.0rem);
+      font-weight: 900;
+      letter-spacing: 0.03em;
+      padding: 12px 34px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, #34d399 0%, #38bdf8 100%);
+      color: #06141a;
+      border: 3px solid #ecfdf5;
+      box-shadow:
+        0 14px 36px rgba(52, 211, 153, 0.45),
+        0 0 28px rgba(56, 189, 248, 0.35);
+      pointer-events: none;
+      opacity: 0;
+      transform: translate(-150vw, -24px) rotate(-18deg) scale(0.5);
+      z-index: 8;
+      white-space: nowrap;
+    }
+
+    .card.encouraging .encouraging-banner {
+      opacity: 1;
+      animation: zoomAndSway 2.4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    @keyframes zoomAndSway {
+      0% {
+        opacity: 0;
+        transform: translate(-140vw, -28px) rotate(-22deg) scale(0.55);
+      }
+      18% {
+        opacity: 1;
+        transform: translate(-50%, 0) rotate(6deg) scale(1.12);
+      }
+      28% {
+        transform: translate(-50%, -4px) rotate(-5deg) scale(1.03);
+      }
+      38% {
+        transform: translate(-50%, 3px) rotate(5deg) scale(1.05);
+      }
+      48% {
+        transform: translate(-50%, -3px) rotate(-4deg) scale(1.02);
+      }
+      58% {
+        transform: translate(-50%, 2px) rotate(4deg) scale(1.04);
+      }
+      68% {
+        transform: translate(-50%, -2px) rotate(-3deg) scale(1.01);
+      }
+      78% {
+        transform: translate(-50%, 2px) rotate(3deg) scale(1.02);
+      }
+      100% {
+        opacity: 1;
+        transform: translate(-50%, 0) rotate(0deg) scale(1);
+      }
+    }
+
+    /* トピック選択時に中央へ大きく表示するインドネシア語トピック名（約1.5倍スケール） */
+    .topic-title {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: calc(clamp(16.5rem, 33vw, 36rem) * var(--word-scale));
+      font-weight: 900;
+      color: var(--accent);
+      letter-spacing: 0.02em;
+      line-height: 1.02;
+      text-shadow: 0 0 42px rgba(56, 189, 248, 0.38);
+      white-space: nowrap;
+      flex-shrink: 0;
+      z-index: 2;
+    }
+
+    /* 真ん中の文字＆白丸（ひと回り大きく・長い単語の時だけ `--word-scale` で調整） */
+    .char {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: calc(clamp(15rem, 30vw, 31rem) * var(--word-scale));
+      height: calc(clamp(25rem, 66vh, 62rem) * var(--word-scale));
+      font-size: calc(clamp(25rem, 66vh, 62rem) * var(--word-scale));
+      font-weight: 900;
+      color: var(--text);
+      line-height: 1;
+      flex-shrink: 0;
+      z-index: 2;
+    }
+
+    .space-gap {
+      width: calc(26px * var(--word-scale));
+      flex-shrink: 0;
+    }
+
+    .blank-circle {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: calc(clamp(25.5rem, 67vh, 63rem) * var(--word-scale));
+      height: calc(clamp(25.5rem, 67vh, 63rem) * var(--word-scale));
+      border-radius: 50%;
+      background: #ffffff;
+      color: #0f172a;
+      font-size: calc(clamp(20rem, 53vh, 50rem) * var(--word-scale));
+      font-weight: 900;
+      line-height: 1;
+      flex-shrink: 0;
+      box-shadow: 0 10px 32px rgba(255, 255, 255, 0.35);
+      transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.2s ease, box-shadow 0.2s ease;
+      z-index: 2;
+    }
+
+    .word-box.encouraging:not(.revealed) .blank-circle {
+      box-shadow: 0 0 28px rgba(52, 211, 153, 0.5);
+    }
+
+    .word-box.revealed .blank-circle {
+      background: var(--playful);
+      color: #0f172a;
+      transform: scale(1.05);
+    }
+
+    footer {
+      padding: 5px 12px 6px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      color: var(--muted);
+      font-size: 0.95rem;
+      z-index: 10;
+    }
+
+    .footer-controls {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 18px;
+      flex-wrap: wrap;
+      flex: 1;
+    }
+
+    .topic-wrap {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      margin-left: auto;
+    }
+
+    .topic-select {
+      background: var(--card);
+      color: var(--text);
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      border-radius: 6px;
+      padding: 4px 10px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      outline: none;
+    }
+
+    .topic-select:hover,
+    .topic-select:focus {
+      border-color: var(--accent);
+    }
+
+    .foot-btn {
+      background: none;
+      border: none;
+      color: inherit;
+      font: inherit;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .foot-btn:hover,
+    .foot-btn.active {
+      color: var(--text);
+    }
+
+    .foot-btn.active {
+      color: var(--warn);
+      font-weight: 700;
+    }
+
+    kbd {
+      background: var(--card);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 6px;
+      padding: 2px 8px;
+      color: var(--text);
+      font-family: monospace;
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <div id="card-1" class="card blank-standby">
+      <div id="word-1" class="word-box"></div>
+    </div>
+  </main>
+
+  <footer>
+    <div class="footer-controls">
+      <button id="next-foot-btn" type="button" class="foot-btn"><kbd>Space</kbd> <span id="space-action-label">Start / Stop</span></button>
+      <button id="reveal-foot-btn" type="button" class="foot-btn"><kbd>Enter</kbd> Reveal</button>
+      <button id="stop-foot-btn" type="button" class="foot-btn"><kbd>P</kbd> <span id="stop-label">Pause</span></button>
+      <button id="sound-foot-btn" type="button" class="foot-btn"><kbd>S</kbd> <span id="sound-label">Sound On</span></button>
+      <button id="reset-foot-btn" type="button" class="foot-btn"><kbd>R</kbd> Reset</button>
+    </div>
+
+    <div class="topic-wrap" onclick="event.stopPropagation()">
+      <label for="topic-select">Topic:</label>
+      <select id="topic-select" class="topic-select" aria-label="Topic">
+        <option value="" selected>Choose a topic...</option>
+        <option value="fruit_spirit">Fruit of the Spirit</option>
+        <option value="bible_hebrew">Bible Books (Hebrew)</option>
+        <option value="bible_greek">Bible Books (Greek)</option>
+        <option value="people">People</option>
+        <option value="perhimpunan">Perhimpunan</option>
+        <option value="pekerjaan_injil">Ministry &amp; Preaching</option>
+        <option value="body">Body Parts</option>
+        <option value="verbs">Basic Verbs</option>
+        <option value="adjectives">Adjectives</option>
+        <option value="colors">Colors</option>
+        <option value="numbers">Numbers</option>
+        <option value="days">Days of the Week</option>
+        <option value="months">Months</option>
+      </select>
+    </div>
+  </footer>
+
+  <script>
+    const TIME_LIMIT_MS = 10000;
+    const SEGMENT_COUNT = 360;
+
+    // トピック選択時に中央へ表示するインドネシア語タイトル
+    const TOPIC_LABELS_ID = {
+      fruit_spirit: "Buah Roh",
+      bible_hebrew: "Kitab Ibrani",
+      bible_greek: "Kitab Yunani",
+      people: "Tokoh Alkitab",
+      perhimpunan: "Perhimpunan",
+      pekerjaan_injil: "Pekerjaan Pengabaran",
+      body: "Anggota Tubuh",
+      verbs: "Kata Kerja",
+      adjectives: "Kata Sifat",
+      colors: "Warna",
+      numbers: "Angka",
+      days: "Nama Hari",
+      months: "Nama Bulan"
+    };
+
+    // 各アイテムは必ず1文字だけ白丸（blank）にし、固有名詞は頭文字を大文字にする
+    const TOPIC_ITEMS = {
+      fruit_spirit: [
+        { word: "kasih",    blank: 2 },
+        { word: "sukacita", blank: 3 },
+        { word: "damai",    blank: 2 },
+        { word: "sabar",    blank: 2 },
+        { word: "murah",    blank: 2 },
+        { word: "baik",     blank: 1 },
+        { word: "setia",    blank: 2 },
+        { word: "lembut",   blank: 2 },
+        { word: "kuasa",    blank: 2 }
+      ],
+      bible_hebrew: [
+        { word: "Kejadian",  blank: 3 },
+        { word: "Keluaran",  blank: 3 },
+        { word: "Imamat",    blank: 2 },
+        { word: "Bilangan",  blank: 3 },
+        { word: "Ulangan",   blank: 3 },
+        { word: "Yosua",     blank: 2 },
+        { word: "Hakim",     blank: 2 },
+        { word: "Rut",       blank: 1 },
+        { word: "Samuel",    blank: 2 },
+        { word: "Raja",      blank: 1 },
+        { word: "Mazmur",    blank: 2 },
+        { word: "Amsal",     blank: 2 },
+        { word: "Ayub",      blank: 1 },
+        { word: "Yesaya",    blank: 2 },
+        { word: "Yeremia",   blank: 3 },
+        { word: "Yehezkiel", blank: 4 },
+        { word: "Daniel",    blank: 2 },
+        { word: "Yunus",     blank: 2 },
+        { word: "Maleakhi",  blank: 3 }
+      ],
+      bible_greek: [
+        { word: "Matius",     blank: 2 },
+        { word: "Markus",     blank: 2 },
+        { word: "Lukas",      blank: 2 },
+        { word: "Yohanes",    blank: 3 },
+        { word: "Kisah",      blank: 2 },
+        { word: "Roma",       blank: 1 },
+        { word: "Korintus",   blank: 3 },
+        { word: "Galatia",    blank: 3 },
+        { word: "Efesus",     blank: 2 },
+        { word: "Filipi",     blank: 2 },
+        { word: "Kolose",     blank: 2 },
+        { word: "Tesalonika", blank: 4 },
+        { word: "Timotius",   blank: 3 },
+        { word: "Titus",      blank: 2 },
+        { word: "Filemon",    blank: 3 },
+        { word: "Ibrani",     blank: 2 },
+        { word: "Yakobus",    blank: 3 },
+        { word: "Petrus",     blank: 2 },
+        { word: "Yudas",      blank: 2 },
+        { word: "Wahyu",      blank: 2 }
+      ],
+      people: [
+        { word: "Nuh",     blank: 1 },
+        { word: "Abraham", blank: 3 },
+        { word: "Musa",    blank: 1 },
+        { word: "Rut",     blank: 1 },
+        { word: "Daud",    blank: 1 },
+        { word: "Ester",   blank: 2 },
+        { word: "Daniel",  blank: 2 },
+        { word: "Maria",   blank: 2 },
+        { word: "Petrus",  blank: 2 },
+        { word: "Paulus",  blank: 2 }
+      ],
+      perhimpunan: [
+        { word: "Perhimpunan", blank: 4 },
+        { word: "sidang",      blank: 2 },
+        { word: "doa",         blank: 1 },
+        { word: "lagu",        blank: 1 },
+        { word: "khotbah",     blank: 3 },
+        { word: "ayat",        blank: 1 },
+        { word: "baca",        blank: 1 },
+        { word: "jawab",       blank: 2 },
+        { word: "catatan",     blank: 3 },
+        { word: "penatua",     blank: 3 }
+      ],
+      pekerjaan_injil: [
+        { word: "Perintis", blank: 3 },
+        { word: "brosur",   blank: 2 },
+        { word: "majalah",  blank: 3 },
+        { word: "kabar",    blank: 2 },
+        { word: "ajak",     blank: 1 },
+        { word: "rumah",    blank: 2 },
+        { word: "jalan",    blank: 2 },
+        { word: "tanya",    blank: 2 },
+        { word: "dengar",   blank: 2 },
+        { word: "bicara",   blank: 2 }
+      ],
+      body: [
+        { word: "kepala",  blank: 2 },
+        { word: "mata",    blank: 1 },
+        { word: "telinga", blank: 3 },
+        { word: "hidung",  blank: 2 },
+        { word: "mulut",   blank: 2 },
+        { word: "gigi",    blank: 1 },
+        { word: "lidah",   blank: 2 },
+        { word: "leher",   blank: 2 },
+        { word: "bahu",    blank: 1 },
+        { word: "tangan",  blank: 2 },
+        { word: "jari",    blank: 1 },
+        { word: "dada",    blank: 1 },
+        { word: "perut",   blank: 2 },
+        { word: "kaki",    blank: 1 },
+        { word: "kulit",   blank: 2 }
+      ],
+      verbs: [
+        { word: "makan",  blank: 2 },
+        { word: "minum",  blank: 2 },
+        { word: "pergi",  blank: 2 },
+        { word: "datang", blank: 2 },
+        { word: "pulang", blank: 2 },
+        { word: "lihat",  blank: 2 },
+        { word: "dengar", blank: 2 },
+        { word: "bicara", blank: 2 },
+        { word: "baca",   blank: 1 },
+        { word: "tulis",  blank: 2 }
+      ],
+      adjectives: [
+        { word: "besar",  blank: 2 },
+        { word: "kecil",  blank: 2 },
+        { word: "baru",   blank: 1 },
+        { word: "lama",   blank: 1 },
+        { word: "baik",   blank: 1 },
+        { word: "bagus",  blank: 2 },
+        { word: "senang", blank: 2 },
+        { word: "mudah",  blank: 2 },
+        { word: "sulit",  blank: 2 },
+        { word: "panas",  blank: 2 }
+      ],
+      colors: [
+        { word: "merah",  blank: 2 },
+        { word: "biru",   blank: 1 },
+        { word: "kuning", blank: 2 },
+        { word: "hijau",  blank: 2 },
+        { word: "putih",  blank: 2 },
+        { word: "hitam",  blank: 2 },
+        { word: "coklat", blank: 2 }
+      ],
+      numbers: [
+        { word: "satu",         blank: 1 },
+        { word: "dua",          blank: 1 },
+        { word: "tiga",         blank: 2 },
+        { word: "empat",        blank: 2 },
+        { word: "lima",         blank: 2 },
+        { word: "enam",         blank: 1 },
+        { word: "tujuh",        blank: 2 },
+        { word: "delapan",      blank: 3 },
+        { word: "sembilan",     blank: 4 },
+        { word: "seratus",      blank: 3 },
+        { word: "sepuluh ribu", blank: 3 }
+      ],
+      days: [
+        { word: "Senin",  blank: 2 },
+        { word: "Selasa", blank: 2 },
+        { word: "Rabu",   blank: 1 },
+        { word: "Kamis",  blank: 2 },
+        { word: "Jumat",  blank: 2 },
+        { word: "Sabtu",  blank: 2 },
+        { word: "Minggu", blank: 2 }
+      ],
+      months: [
+        { word: "Januari",   blank: 3 },
+        { word: "Februari",  blank: 3 },
+        { word: "Maret",     blank: 2 },
+        { word: "April",     blank: 2 },
+        { word: "Mei",       blank: 1 },
+        { word: "Juni",      blank: 1 },
+        { word: "Juli",      blank: 1 },
+        { word: "Agustus",   blank: 3 },
+        { word: "September", blank: 4 },
+        { word: "Oktober",   blank: 3 },
+        { word: "November",  blank: 3 },
+        { word: "Desember",  blank: 3 }
+      ]
+    };
+
+    let selectedTopic = "";
+    let soundOn = true;
+    let isSpinning = false;
+    let isPaused = true;
+    let isBlankStandby = true;
+    let isTopicBannerStandby = false;
+    let revealed = false;
+    let answeredCelebrate = false;
+    let encouragingEnd = false;
+    let elapsedBeforePause = 0;
+    let timerStart = 0;
+    let rafId = null;
+    let lastLitCount = 0;
+    let pool = [];
+    let current1 = null;
+    let audioCtx = null;
+
+    const stopBtn = document.getElementById("stop-foot-btn");
+    const stopLabel = document.getElementById("stop-label");
+    const spaceActionLabel = document.getElementById("space-action-label");
+    const soundLabel = document.getElementById("sound-label");
+    const topicSelect = document.getElementById("topic-select");
+    const card1 = document.getElementById("card-1");
+    const word1 = document.getElementById("word-1");
+
+    function hasValidTopic() {
+      return Boolean(selectedTopic && TOPIC_ITEMS[selectedTopic]);
+    }
+
+    function getActiveItems() {
+      return hasValidTopic() ? TOPIC_ITEMS[selectedTopic] : [];
+    }
+
+    function getActiveTopicLabelId() {
+      return hasValidTopic() ? (TOPIC_LABELS_ID[selectedTopic] || "") : "";
+    }
+
+    function createLaneContainer(cardEl, wordEl) {
+      const layer = document.createElement("div");
+      layer.className = "lane-segments";
+      cardEl.insertBefore(layer, wordEl);
+
+      const pausedBadge = document.createElement("div");
+      pausedBadge.className = "paused-badge";
+      pausedBadge.textContent = "PAUSED";
+      cardEl.appendChild(pausedBadge);
+
+      const celebrateBanner = document.createElement("div");
+      celebrateBanner.className = "celebrate-banner";
+      celebrateBanner.textContent = "Bagus! Mantap!";
+      cardEl.appendChild(celebrateBanner);
+
+      const encouragingBanner = document.createElement("div");
+      encouragingBanner.className = "encouraging-banner";
+      encouragingBanner.textContent = "Ayo coba lagi!";
+      cardEl.appendChild(encouragingBanner);
+
+      return { cardEl, wordEl, layer, segs: [], pausedBadge, celebrateBanner, encouragingBanner };
+    }
+
+    const lane = createLaneContainer(card1, word1);
+
+    // 「上の真ん中」からスタートして「時計回り」に周回するセグメント配置
+    function rebuildLaneSegments() {
+      if (lane.cardEl.offsetParent === null) return;
+      const cw = lane.cardEl.clientWidth;
+      const ch = lane.cardEl.clientHeight;
+      const pad = 12;
+      const thick = 22;
+      const halfT = thick * 0.5;
+      const x0 = pad;
+      const y0 = pad;
+      const w = Math.max(60, cw - pad * 2);
+      const h = Math.max(60, ch - pad * 2);
+
+      const innerW = Math.max(20, w - thick);
+      const innerH = Math.max(20, h - thick);
+      const topHalf = innerW * 0.5;
+      const totalInnerLen = 2 * (innerW + innerH);
+      const segLen = totalInnerLen / SEGMENT_COUNT;
+
+      lane.layer.innerHTML = "";
+      lane.segs = [];
+
+      for (let i = 0; i < SEGMENT_COUNT; i++) {
+        const cwDist = ((i + 0.5) / SEGMENT_COUNT) * totalInnerLen;
+        let cx = x0 + halfT + topHalf;
+        let cy = y0 + halfT;
+        let angle = 0;
+
+        if (cwDist <= topHalf) {
+          cx = (x0 + halfT + topHalf) + cwDist;
+          cy = y0 + halfT;
+          angle = 0;
+        } else if (cwDist <= topHalf + innerH) {
+          cx = x0 + w - halfT;
+          cy = (y0 + halfT) + (cwDist - topHalf);
+          angle = 90;
+        } else if (cwDist <= topHalf + innerH + innerW) {
+          cx = (x0 + w - halfT) - (cwDist - (topHalf + innerH));
+          cy = y0 + h - halfT;
+          angle = 180;
+        } else if (cwDist <= topHalf + innerH + innerW + innerH) {
+          cx = x0 + halfT;
+          cy = (y0 + h - halfT) - (cwDist - (topHalf + innerH + innerW));
+          angle = 270;
+        } else {
+          cx = (x0 + halfT) + (cwDist - (topHalf + innerH + innerW + innerH));
+          cy = y0 + halfT;
+          angle = 0;
+        }
+
+        const el = document.createElement("span");
+        el.className = "lane-seg";
+        el.style.width = `${(segLen * 1.04).toFixed(2)}px`;
+        el.style.height = `${thick}px`;
+        el.style.marginTop = `${-halfT}px`;
+        el.style.marginLeft = `${(-segLen * 0.52).toFixed(2)}px`;
+        el.style.left = `${cx.toFixed(2)}px`;
+        el.style.top = `${cy.toFixed(2)}px`;
+        el.style.transform = `rotate(${angle}deg)`;
+        lane.layer.appendChild(el);
+        lane.segs.push(el);
+      }
+
+      const corners = [
+        { x: x0 + w - halfT, y: y0 + halfT,     angle: 90,  triggerRatio: topHalf / totalInnerLen },
+        { x: x0 + w - halfT, y: y0 + h - halfT, angle: 180, triggerRatio: (topHalf + innerH) / totalInnerLen },
+        { x: x0 + halfT,     y: y0 + h - halfT, angle: 270, triggerRatio: (topHalf + innerH + innerW) / totalInnerLen },
+        { x: x0 + halfT,     y: y0 + halfT,     angle: 0,   triggerRatio: (topHalf + innerH + innerW + innerH) / totalInnerLen }
+      ];
+
+      corners.forEach((c) => {
+        const cornerEl = document.createElement("span");
+        cornerEl.className = "lane-seg corner-seg";
+        cornerEl.dataset.trigger = String(c.triggerRatio);
+        cornerEl.style.width = `${thick}px`;
+        cornerEl.style.height = `${thick}px`;
+        cornerEl.style.marginTop = `${-halfT}px`;
+        cornerEl.style.marginLeft = `${-halfT}px`;
+        cornerEl.style.left = `${c.x.toFixed(2)}px`;
+        cornerEl.style.top = `${c.y.toFixed(2)}px`;
+        cornerEl.style.transform = `rotate(${c.angle}deg)`;
+        lane.layer.appendChild(cornerEl);
+        lane.segs.push(cornerEl);
+      });
+    }
+
+    function getPhaseColorAndGlow(ratio, isEncouraging, isCelebrate) {
+      const approach = Math.max(0, (ratio - 0.666) / 0.334);
+      const glowStrength = (isEncouraging || isCelebrate) ? 1.45 : 0.25 + approach * 1.25;
+
+      let color = "#38bdf8"; // 0〜1/3: 青
+      if (isEncouraging) {
+        color = "#34d399"; // タイムアップ応援: エメラルドグリーン
+      } else if (isCelebrate) {
+        color = "#38bdf8"; // 正解ストップ: 鮮やかなスカイブルー
+      } else if (ratio >= 2 / 3) {
+        color = "#f87171"; // 2/3〜1: 赤
+      } else if (ratio >= 1 / 3) {
+        color = "#facc15"; // 1/3〜2/3: 黄
+      }
+
+      return { color, glowStrength };
+    }
+
+    function applyLaneProgress(ratio, isEncouraging, isCelebrate = false) {
+      const litCount = isEncouraging
+        ? SEGMENT_COUNT
+        : Math.min(SEGMENT_COUNT, Math.floor(ratio * SEGMENT_COUNT));
+
+      const { color, glowStrength } = getPhaseColorAndGlow(ratio, isEncouraging, isCelebrate);
+
+      lane.cardEl.style.setProperty("--glow-strength", glowStrength.toFixed(2));
+      lane.cardEl.style.setProperty("--seg-color", color);
+
+      for (let i = 0; i < lane.segs.length; i++) {
+        const s = lane.segs[i];
+        if (s.classList.contains("corner-seg")) {
+          const trig = parseFloat(s.dataset.trigger || "0");
+          s.classList.toggle("lit", isEncouraging || ratio >= trig);
+        } else {
+          s.classList.toggle("lit", i < litCount);
+        }
+      }
+
+      return litCount;
+    }
+
+    function syncStopUi() {
+      const isStandby = isBlankStandby || isTopicBannerStandby;
+      const isTimerRunning = !isStandby && !isPaused && !encouragingEnd && !answeredCelebrate;
+      stopLabel.textContent = isPaused ? "Resume" : "Pause";
+      stopBtn.classList.toggle("active", !isStandby && isPaused && !answeredCelebrate);
+      spaceActionLabel.textContent = isTimerRunning ? "Stop & Answer" : "Next Word";
+      card1.classList.toggle("paused", !isStandby && isPaused);
+      card1.classList.toggle("blank-standby", isBlankStandby);
+      card1.classList.toggle("topic-banner-standby", isTopicBannerStandby);
+      card1.classList.toggle("answered-celebrate", answeredCelebrate);
+      word1.classList.toggle("paused", !isStandby && isPaused);
+      word1.classList.toggle("answered-celebrate", answeredCelebrate);
+    }
+
+    function getBaseScaleByLength(charCount) {
+      if (charCount <= 4) return 1.15;
+      if (charCount === 5) return 1.12;
+      if (charCount === 6) return 1.04;
+      if (charCount === 7) return 0.90;
+      if (charCount === 8) return 0.78;
+      if (charCount === 9) return 0.70;
+      return 0.62;
+    }
+
+    function getTopicScaleByLength(charCount) {
+      if (charCount <= 7) return 1.35;
+      if (charCount <= 10) return 1.18;
+      if (charCount <= 13) return 1.02;
+      if (charCount <= 16) return 0.86;
+      return 0.74;
+    }
+
+    function fitSingleLine(container, initialScale) {
+      const maxWidth = container.clientWidth - 12;
+      const maxHeight = container.clientHeight - 10;
+      if (maxWidth <= 0 || maxHeight <= 0) return;
+
+      let scale = initialScale;
+      container.style.setProperty("--word-scale", scale.toFixed(3));
+
+      let guard = 0;
+      while ((container.scrollWidth > maxWidth || container.scrollHeight > maxHeight) && scale > 0.30 && guard < 40) {
+        scale = Math.max(0.30, scale * 0.94);
+        container.style.setProperty("--word-scale", scale.toFixed(3));
+        guard++;
+      }
+    }
+
+    function renderBlankScreen(container) {
+      container.innerHTML = "";
+      container.classList.remove("revealed", "encouraging", "answered-celebrate", "paused");
+    }
+
+    function renderTopicBanner(container, topicLabelId) {
+      container.innerHTML = "";
+      container.classList.remove("revealed", "encouraging", "answered-celebrate", "paused");
+      if (!topicLabelId) return;
+
+      const titleEl = document.createElement("div");
+      titleEl.className = "topic-title";
+      titleEl.textContent = topicLabelId;
+      container.appendChild(titleEl);
+
+      const initialScale = getTopicScaleByLength([...topicLabelId].length);
+      container.style.setProperty("--word-scale", initialScale.toFixed(3));
+      fitSingleLine(container, initialScale);
+      requestAnimationFrame(() => fitSingleLine(container, initialScale));
+    }
+
+    // 1語につき必ず1文字だけを白丸（blank-circle）にする
+    function renderWord(container, item, showAnswer) {
+      if (!item) {
+        renderBlankScreen(container);
+        return;
+      }
+
+      container.innerHTML = "";
+      container.classList.toggle("revealed", showAnswer);
+      container.classList.toggle("encouraging", encouragingEnd);
+      container.classList.toggle("answered-celebrate", answeredCelebrate);
+      container.classList.toggle("paused", !(isBlankStandby || isTopicBannerStandby) && isPaused);
+
+      const chars = [...item.word];
+      const safeBlankIndex = Math.max(0, Math.min(chars.length - 1, item.blank));
+      let blankPlaced = false;
+
+      const initialScale = getBaseScaleByLength(chars.length);
+      container.style.setProperty("--word-scale", initialScale.toFixed(3));
+
+      chars.forEach((ch, idx) => {
+        if (ch === " ") {
+          const sp = document.createElement("span");
+          sp.className = "space-gap";
+          container.appendChild(sp);
+        } else if (!blankPlaced && idx === safeBlankIndex) {
+          blankPlaced = true;
+          const circle = document.createElement("span");
+          circle.className = "blank-circle";
+          circle.textContent = showAnswer ? ch : "";
+          container.appendChild(circle);
+        } else {
+          const span = document.createElement("span");
+          span.className = "char";
+          span.textContent = ch;
+          container.appendChild(span);
+        }
+      });
+
+      if (!blankPlaced && container.firstElementChild) {
+        const firstEl = container.firstElementChild;
+        if (!firstEl.classList.contains("space-gap")) {
+          const chText = firstEl.textContent || "";
+          const circle = document.createElement("span");
+          circle.className = "blank-circle";
+          circle.textContent = showAnswer ? chText : "";
+          container.replaceChild(circle, firstEl);
+        }
+      }
+
+      fitSingleLine(container, initialScale);
+      requestAnimationFrame(() => fitSingleLine(container, initialScale));
+    }
+
+    function renderCard() {
+      if (isBlankStandby) {
+        renderBlankScreen(word1);
+      } else if (isTopicBannerStandby) {
+        renderTopicBanner(word1, getActiveTopicLabelId());
+      } else {
+        renderWord(word1, current1, revealed);
+      }
+      rebuildLaneSegments();
+      const ratio = (isBlankStandby || isTopicBannerStandby) ? 0 : Math.min(1, elapsedBeforePause / TIME_LIMIT_MS);
+      applyLaneProgress(ratio, encouragingEnd, answeredCelebrate);
+    }
+
+    function stopTimerLoop() {
+      if (rafId !== null) {
+        cancelAnimationFrame(rafId);
+        rafId = null;
+      }
+    }
+
+    function triggerEncouragingFinish() {
+      stopTimerLoop();
+      elapsedBeforePause = TIME_LIMIT_MS;
+      isPaused = false;
+      answeredCelebrate = false;
+      encouragingEnd = true;
+      syncStopUi();
+      card1.classList.remove("encouraging", "answered-celebrate");
+      void card1.offsetWidth;
+      card1.classList.add("encouraging");
+      word1.classList.add("encouraging");
+      applyLaneProgress(1, true, false);
+      playEncouragingSound();
+    }
+
+    function updateFrame(now) {
+      if (isSpinning || encouragingEnd || answeredCelebrate || isPaused || isBlankStandby || isTopicBannerStandby) return;
+      const elapsed = elapsedBeforePause + (now - timerStart);
+      const ratio = Math.min(1, elapsed / TIME_LIMIT_MS);
+
+      const currentLit = applyLaneProgress(ratio, false, false);
+
+      if (currentLit > lastLitCount && currentLit % 3 === 0) {
+        lastLitCount = currentLit;
+        const pitchBoost = Math.max(0, (ratio - 0.666) / 0.334) * 240;
+        playTick(540 + pitchBoost, 0.02, 0.025);
+      } else if (currentLit > lastLitCount) {
+        lastLitCount = currentLit;
+      }
+
+      if (elapsed >= TIME_LIMIT_MS) {
+        triggerEncouragingFinish();
+        return;
+      }
+
+      rafId = requestAnimationFrame(updateFrame);
+    }
+
+    function startTimer() {
+      stopTimerLoop();
+      encouragingEnd = false;
+      answeredCelebrate = false;
+      isBlankStandby = false;
+      isTopicBannerStandby = false;
+      isPaused = false;
+      elapsedBeforePause = 0;
+      lastLitCount = 0;
+      syncStopUi();
+      card1.classList.remove("encouraging", "answered-celebrate", "paused", "blank-standby", "topic-banner-standby");
+      word1.classList.remove("encouraging", "answered-celebrate", "paused");
+      rebuildLaneSegments();
+      applyLaneProgress(0, false, false);
+      timerStart = performance.now();
+      rafId = requestAnimationFrame(updateFrame);
+    }
+
+    function enterBlankStandby() {
+      stopTimerLoop();
+      encouragingEnd = false;
+      answeredCelebrate = false;
+      isSpinning = false;
+      isPaused = true;
+      isBlankStandby = true;
+      isTopicBannerStandby = false;
+      elapsedBeforePause = 0;
+      lastLitCount = 0;
+      revealed = false;
+      current1 = null;
+      card1.classList.remove("pop", "spinning", "encouraging", "answered-celebrate", "topic-banner-standby");
+      syncStopUi();
+      renderCard();
+    }
+
+    function enterTopicBannerStandby() {
+      if (!hasValidTopic()) {
+        enterBlankStandby();
+        return;
+      }
+      stopTimerLoop();
+      encouragingEnd = false;
+      answeredCelebrate = false;
+      isSpinning = false;
+      isPaused = true;
+      isBlankStandby = false;
+      isTopicBannerStandby = true;
+      elapsedBeforePause = 0;
+      lastLitCount = 0;
+      revealed = false;
+      current1 = null;
+      card1.classList.remove("pop", "spinning", "encouraging", "answered-celebrate", "blank-standby");
+      syncStopUi();
+      renderCard();
+    }
+
+    function stopAndCelebrateAnswer() {
+      if (isSpinning || isBlankStandby || isTopicBannerStandby || !current1) return;
+      elapsedBeforePause = Math.min(TIME_LIMIT_MS, elapsedBeforePause + (performance.now() - timerStart));
+      stopTimerLoop();
+      isPaused = true;
+      revealed = true;
+      answeredCelebrate = true;
+      encouragingEnd = false;
+      syncStopUi();
+      renderCard();
+
+      card1.classList.remove("answered-celebrate");
+      void card1.offsetWidth;
+      card1.classList.add("answered-celebrate");
+      word1.classList.add("answered-celebrate");
+      playCelebrateSound();
+    }
+
+    function toggleStop() {
+      if (isSpinning || encouragingEnd || isBlankStandby || isTopicBannerStandby) return;
+      if (!isPaused) {
+        isPaused = true;
+        elapsedBeforePause = Math.min(TIME_LIMIT_MS, elapsedBeforePause + (performance.now() - timerStart));
+        stopTimerLoop();
+        syncStopUi();
+        playTick(440, 0.05, 0.07);
+      } else {
+        answeredCelebrate = false;
+        isPaused = false;
+        syncStopUi();
+        renderCard();
+        timerStart = performance.now();
+        rafId = requestAnimationFrame(updateFrame);
+        playTick(660, 0.05, 0.07);
+      }
+    }
+
+    function toggleReveal() {
+      if (isSpinning || isBlankStandby || isTopicBannerStandby || !current1) return;
+      revealed = !revealed;
+      renderCard();
+      playTick(revealed ? 780 : 520, 0.06, 0.09);
+    }
+
+    function refillPool() {
+      pool = [...getActiveItems()];
+      for (let i = pool.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [pool[i], pool[j]] = [pool[j], pool[i]];
+      }
+    }
+
+    function drawOne(excludeWord = null) {
+      if (pool.length === 0) refillPool();
+      if (pool.length === 0) return null;
+      let idx = pool.findIndex((item) => item.word !== excludeWord);
+      if (idx === -1) {
+        refillPool();
+        idx = 0;
+      }
+      return pool.splice(idx, 1)[0];
+    }
+
+    function ensureAudio() {
+      if (!audioCtx) {
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        if (Ctx) audioCtx = new Ctx();
+      }
+      if (audioCtx && audioCtx.state === "suspended") {
+        audioCtx.resume();
+      }
+    }
+
+    function playTick(freq = 520, duration = 0.04, vol = 0.07) {
+      if (!soundOn) return;
+      ensureAudio();
+      if (!audioCtx) return;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = "triangle";
+      osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+      gain.gain.setValueAtTime(vol, audioCtx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start();
+      osc.stop(audioCtx.currentTime + duration);
+    }
+
+    function playStopChime() {
+      if (!soundOn) return;
+      ensureAudio();
+      if (!audioCtx) return;
+      [587.33, 880].forEach((freq, i) => {
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = "sine";
+        const start = audioCtx.currentTime + i * 0.08;
+        osc.frequency.setValueAtTime(freq, start);
+        gain.gain.setValueAtTime(0.11, start);
+        gain.gain.exponentialRampToValueAtTime(0.001, start + 0.2);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(start);
+        osc.stop(start + 0.22);
+      });
+    }
+
+    function playCelebrateSound() {
+      if (!soundOn) return;
+      ensureAudio();
+      if (!audioCtx) return;
+      [587.33, 783.99, 1046.5].forEach((freq, i) => {
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = "triangle";
+        const start = audioCtx.currentTime + i * 0.075;
+        osc.frequency.setValueAtTime(freq, start);
+        gain.gain.setValueAtTime(0.12, start);
+        gain.gain.exponentialRampToValueAtTime(0.001, start + 0.26);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(start);
+        osc.stop(start + 0.28);
+      });
+    }
+
+    function playEncouragingSound() {
+      if (!soundOn) return;
+      ensureAudio();
+      if (!audioCtx) return;
+      [523.25, 659.25, 783.99].forEach((freq, i) => {
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = "sine";
+        const start = audioCtx.currentTime + i * 0.1;
+        osc.frequency.setValueAtTime(freq, start);
+        gain.gain.setValueAtTime(0.1, start);
+        gain.gain.exponentialRampToValueAtTime(0.001, start + 0.28);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(start);
+        osc.stop(start + 0.3);
+      });
+    }
+
+    function spinNext() {
+      if (isSpinning || !hasValidTopic()) return;
+      const items = getActiveItems();
+      stopTimerLoop();
+      encouragingEnd = false;
+      answeredCelebrate = false;
+      isBlankStandby = false;
+      isTopicBannerStandby = false;
+      isPaused = false;
+      elapsedBeforePause = 0;
+      isSpinning = true;
+      revealed = false;
+      syncStopUi();
+      applyLaneProgress(0, false, false);
+
+      const target1 = drawOne();
+
+      card1.classList.remove("pop", "encouraging", "answered-celebrate", "blank-standby", "topic-banner-standby");
+      card1.classList.add("spinning");
+
+      let step = 0;
+      const totalSteps = 8;
+      const roll = setInterval(() => {
+        step++;
+        const rnd1 = items[Math.floor(Math.random() * items.length)];
+        renderWord(word1, rnd1, false);
+        playTick(460 + step * 35, 0.035, 0.07);
+
+        if (step >= totalSteps) {
+          clearInterval(roll);
+          current1 = target1;
+          renderCard();
+
+          card1.classList.remove("spinning");
+          card1.classList.add("pop");
+
+          playStopChime();
+          isSpinning = false;
+          startTimer();
+        }
+      }, 75);
+    }
+
+    function handleSpaceAction() {
+      if (isSpinning) return;
+      const isStandby = isBlankStandby || isTopicBannerStandby;
+      const isTimerRunning = !isStandby && !isPaused && !encouragingEnd && !answeredCelebrate;
+      if (isTimerRunning) {
+        stopAndCelebrateAnswer();
+      } else if (hasValidTopic()) {
+        spinNext();
+      }
+    }
+
+    function toggleSound() {
+      soundOn = !soundOn;
+      soundLabel.textContent = soundOn ? "Sound On" : "Muted";
+      if (soundOn) playTick(660, 0.06, 0.08);
+    }
+
+    function applyTopicChange(newTopic) {
+      selectedTopic = newTopic;
+      refillPool();
+      if (hasValidTopic()) {
+        enterTopicBannerStandby();
+        playTick(620, 0.05, 0.07);
+      } else {
+        enterBlankStandby();
+      }
+    }
+
+    function resetAll() {
+      refillPool();
+      if (hasValidTopic()) {
+        enterTopicBannerStandby();
+        playTick(580, 0.06, 0.08);
+      } else {
+        enterBlankStandby();
+      }
+    }
+
+    window.addEventListener("resize", () => {
+      renderCard();
+    });
+
+    topicSelect.addEventListener("change", (e) => {
+      e.stopPropagation();
+      applyTopicChange(e.target.value);
+      topicSelect.blur();
+    });
+
+    word1.addEventListener("click", (e) => {
+      e.stopPropagation();
+      handleSpaceAction();
+    });
+
+    document.getElementById("next-foot-btn").addEventListener("click", (e) => { e.stopPropagation(); handleSpaceAction(); });
+    document.getElementById("reveal-foot-btn").addEventListener("click", (e) => { e.stopPropagation(); toggleReveal(); });
+    stopBtn.addEventListener("click", (e) => { e.stopPropagation(); toggleStop(); });
+    document.getElementById("sound-foot-btn").addEventListener("click", (e) => { e.stopPropagation(); toggleSound(); });
+    document.getElementById("reset-foot-btn").addEventListener("click", (e) => { e.stopPropagation(); resetAll(); });
+
+    document.addEventListener("click", (e) => {
+      if (e.target.closest("footer") || e.target.closest(".word-box")) return;
+      handleSpaceAction();
+    });
+
+    document.addEventListener("keydown", (e) => {
+      if (document.activeElement === topicSelect) return;
+      if (e.code === "Space") {
+        e.preventDefault();
+        handleSpaceAction();
+      } else if (e.key === "Enter") {
+        e.preventDefault();
+        toggleReveal();
+      } else if (e.key.toLowerCase() === "p") {
+        toggleStop();
+      } else if (e.key.toLowerCase() === "s") {
+        toggleSound();
+      } else if (e.key.toLowerCase() === "r") {
+        resetAll();
+      }
+    });
+
+    refillPool();
+    enterBlankStandby();
+  </script>
+</body>
+</html>
