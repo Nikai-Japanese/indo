@@ -28,6 +28,7 @@
       color: var(--text);
       font-family: system-ui, -apple-system, sans-serif;
       height: 100vh;
+      height: 100dvh;
       width: 100vw;
       overflow: hidden;
       display: flex;
@@ -378,6 +379,7 @@
       font-weight: 600;
       cursor: pointer;
       outline: none;
+      max-width: 100%;
     }
 
     .topic-select:hover,
@@ -413,6 +415,87 @@
       padding: 2px 8px;
       color: var(--text);
       font-family: monospace;
+    }
+
+    /* スマホ・小型画面向け調整 */
+    @media (max-width: 768px) {
+      main {
+        padding: 2px;
+      }
+
+      .card {
+        padding: 14px;
+      }
+
+      .word-box {
+        padding: 24px 6px 6px;
+        gap: calc(6px * var(--word-scale));
+      }
+
+      .paused-badge {
+        top: 6px;
+        right: 18px;
+        font-size: 0.72rem;
+        padding: 3px 10px;
+      }
+
+      .celebrate-banner,
+      .encouraging-banner {
+        top: 12%;
+        font-size: clamp(1.25rem, 6.2vw, 2.1rem);
+        padding: 8px 18px;
+        border-radius: 10px;
+        border-width: 2px;
+      }
+
+      .topic-title {
+        font-size: calc(clamp(3.2rem, 15vw, 7rem) * var(--word-scale));
+      }
+
+      .char {
+        min-width: calc(clamp(2.2rem, 11vw, 5.2rem) * var(--word-scale));
+        height: calc(clamp(4.5rem, 22vw, 10rem) * var(--word-scale));
+        font-size: calc(clamp(4.5rem, 22vw, 10rem) * var(--word-scale));
+      }
+
+      .space-gap {
+        width: calc(10px * var(--word-scale));
+      }
+
+      .blank-circle {
+        width: calc(clamp(4.6rem, 22.5vw, 10.2rem) * var(--word-scale));
+        height: calc(clamp(4.6rem, 22.5vw, 10.2rem) * var(--word-scale));
+        font-size: calc(clamp(3.6rem, 18vw, 8rem) * var(--word-scale));
+        box-shadow: 0 6px 18px rgba(255, 255, 255, 0.3);
+      }
+
+      footer {
+        padding: 6px 8px;
+        gap: 8px;
+        font-size: 0.78rem;
+      }
+
+      .footer-controls {
+        gap: 8px 10px;
+        justify-content: flex-start;
+      }
+
+      .topic-wrap {
+        width: 100%;
+        justify-content: space-between;
+        margin-left: 0;
+      }
+
+      .topic-select {
+        flex: 1;
+        font-size: 0.85rem;
+        padding: 6px 8px;
+      }
+
+      kbd {
+        padding: 1px 5px;
+        font-size: 0.72rem;
+      }
     }
   </style>
 </head>
@@ -679,6 +762,10 @@
     const card1 = document.getElementById("card-1");
     const word1 = document.getElementById("word-1");
 
+    function isMobileViewport() {
+      return window.innerWidth <= 768;
+    }
+
     function hasValidTopic() {
       return Boolean(selectedTopic && TOPIC_ITEMS[selectedTopic]);
     }
@@ -721,8 +808,9 @@
       if (lane.cardEl.offsetParent === null) return;
       const cw = lane.cardEl.clientWidth;
       const ch = lane.cardEl.clientHeight;
-      const pad = 12;
-      const thick = 22;
+      const mobile = isMobileViewport();
+      const pad = mobile ? 7 : 12;
+      const thick = mobile ? 12 : 22;
       const halfT = thick * 0.5;
       const x0 = pad;
       const y0 = pad;
@@ -858,6 +946,15 @@
     }
 
     function getBaseScaleByLength(charCount) {
+      if (isMobileViewport()) {
+        if (charCount <= 4) return 1.05;
+        if (charCount === 5) return 0.95;
+        if (charCount === 6) return 0.85;
+        if (charCount === 7) return 0.74;
+        if (charCount === 8) return 0.65;
+        if (charCount === 9) return 0.58;
+        return 0.50;
+      }
       if (charCount <= 4) return 1.15;
       if (charCount === 5) return 1.12;
       if (charCount === 6) return 1.04;
@@ -868,6 +965,13 @@
     }
 
     function getTopicScaleByLength(charCount) {
+      if (isMobileViewport()) {
+        if (charCount <= 7) return 1.12;
+        if (charCount <= 10) return 0.95;
+        if (charCount <= 13) return 0.78;
+        if (charCount <= 16) return 0.65;
+        return 0.55;
+      }
       if (charCount <= 7) return 1.35;
       if (charCount <= 10) return 1.18;
       if (charCount <= 13) return 1.02;
@@ -884,8 +988,8 @@
       container.style.setProperty("--word-scale", scale.toFixed(3));
 
       let guard = 0;
-      while ((container.scrollWidth > maxWidth || container.scrollHeight > maxHeight) && scale > 0.30 && guard < 40) {
-        scale = Math.max(0.30, scale * 0.94);
+      while ((container.scrollWidth > maxWidth || container.scrollHeight > maxHeight) && scale > 0.25 && guard < 45) {
+        scale = Math.max(0.25, scale * 0.94);
         container.style.setProperty("--word-scale", scale.toFixed(3));
         guard++;
       }
