@@ -62,7 +62,7 @@
       display: flex;
       justify-content: center;
       align-items: center;
-      padding: 28px;
+      padding: 34px;
       box-shadow: 0 12px 36px rgba(0, 0, 0, 0.65);
       transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.25s ease, box-shadow 0.25s ease;
       --glow-strength: 0.25;
@@ -79,19 +79,19 @@
       border-color: rgba(148, 163, 184, 0.38);
     }
 
-    /* 正解ストップ時（やったねモード） */
+    /* 正解ストップ時 */
     .card.answered-celebrate {
-      border-color: rgba(56, 189, 248, 0.92);
+      border-color: rgba(250, 204, 21, 0.92);
       box-shadow:
-        0 0 38px rgba(56, 189, 248, 0.32),
+        0 0 38px rgba(250, 204, 21, 0.3),
         0 12px 36px rgba(0, 0, 0, 0.65);
     }
 
-    /* 前向きで優しい応援モード（タイムアップ時） */
+    /* タイムアップ時の応援モード */
     .card.encouraging {
-      border-color: rgba(52, 211, 153, 0.88);
+      border-color: rgba(251, 113, 133, 0.88);
       box-shadow:
-        0 0 36px rgba(52, 211, 153, 0.3),
+        0 0 36px rgba(251, 113, 133, 0.28),
         0 12px 36px rgba(0, 0, 0, 0.65);
     }
 
@@ -107,8 +107,8 @@
 
     .lane-seg {
       position: absolute;
-      height: 22px;
-      margin-top: -11px;
+      height: 20px;
+      margin-top: -10px;
       border-radius: 0;
       background: rgba(255, 255, 255, 0.09);
       box-shadow: inset -1px 0 0 rgba(7, 13, 25, 0.65);
@@ -124,7 +124,7 @@
         0 0 calc(14px + var(--glow-strength) * 24px) color-mix(in srgb, var(--seg-color) 75%, transparent);
     }
 
-    /* 内枠（直角の四角・絶対に2行にしない・単語を少し下に配置） */
+    /* 内枠（直角の四角・絶対に2行にしない・上下左右対称で中央配置） */
     .word-box {
       position: relative;
       z-index: 2;
@@ -134,8 +134,8 @@
       align-items: center;
       justify-content: center;
       flex-wrap: nowrap;
-      gap: calc(16px * var(--word-scale));
-      padding: 38px 8px 6px;
+      gap: calc(4px * var(--word-scale));
+      padding: 12px;
       border-radius: 0;
       background: #000000;
       border: 2px solid rgba(255, 255, 255, 0.25);
@@ -143,6 +143,14 @@
       overflow: hidden;
       transition: border-color 0.25s ease, background-color 0.25s ease;
       --word-scale: 1;
+    }
+
+    .word-box.bible-mode {
+      gap: calc(2.5px * var(--word-scale));
+    }
+
+    .word-box.number-mode {
+      gap: 0;
     }
 
     .word-box:hover {
@@ -154,23 +162,27 @@
     }
 
     .word-box.answered-celebrate {
-      border-color: rgba(56, 189, 248, 0.85);
+      border-color: rgba(250, 204, 21, 0.85);
       background: #000000;
     }
 
     .word-box.encouraging {
-      border-color: rgba(52, 211, 153, 0.78);
+      border-color: rgba(251, 113, 133, 0.82);
       background: #000000;
     }
 
     .paused-badge {
       position: absolute;
-      top: 8px;
-      right: 34px;
-      font-size: 0.95rem;
+      top: 52px;
+      right: 54px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.9rem;
       font-weight: 900;
       letter-spacing: 0.08em;
-      padding: 4px 14px;
+      line-height: 1.1;
+      padding: 5px 14px;
       border-radius: 999px;
       background: var(--warn);
       color: #0f172a;
@@ -182,163 +194,219 @@
       z-index: 6;
     }
 
-    /* スペースで正解ストップした時は「やったね！」バナーを出すので PAUSED バッジは隠す */
-    .card.paused:not(.encouraging):not(.blank-standby):not(.topic-banner-standby):not(.answered-celebrate) .paused-badge {
+    .card.paused:not(.encouraging):not(.blank-standby):not(.mode-banner-standby):not(.answered-celebrate) .paused-badge {
       opacity: 1;
       transform: translateY(0) scale(1);
     }
 
-    /* 正解ストップ時の「やったね！」バナー */
+    /* 成功時：内枠の左上に均等な余白で表示するバナー */
     .celebrate-banner {
       position: absolute;
-      top: 14%;
-      left: 50%;
-      font-size: clamp(2.2rem, 4.8vw, 4.0rem);
+      top: 72px;
+      left: 58px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: clamp(1.3rem, 2.4vw, 2.2rem);
       font-weight: 900;
       letter-spacing: 0.03em;
-      padding: 12px 36px;
-      border-radius: 14px;
-      background: linear-gradient(135deg, #38bdf8 0%, #34d399 100%);
-      color: #06131c;
-      border: 3px solid #f0f9ff;
+      line-height: 1.15;
+      padding: 8px 22px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #facc15 0%, #fb923c 100%);
+      color: #1c1205;
+      border: 3px solid #fef9c3;
       box-shadow:
-        0 14px 36px rgba(56, 189, 248, 0.45),
-        0 0 30px rgba(52, 211, 153, 0.35);
+        0 14px 36px rgba(251, 146, 60, 0.45),
+        0 0 28px rgba(250, 204, 21, 0.35);
       pointer-events: none;
       opacity: 0;
-      transform: translate(-150vw, -24px) rotate(-18deg) scale(0.5);
+      transform: translate(-120vw, -16px) rotate(-20deg) scale(0.55);
       z-index: 8;
       white-space: nowrap;
     }
 
     .card.answered-celebrate .celebrate-banner {
       opacity: 1;
-      animation: zoomAndSway 2.4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+      animation: popTopLeftSkew 2.2s cubic-bezier(0.16, 1, 0.3, 1) forwards;
     }
 
-    /* ビュンと飛び出してヒュヒュヒュッと揺れる応援バナー（タイムアップ時） */
+    /* 時間切れ時：内枠の右上に均等な余白で表示するバナー */
     .encouraging-banner {
       position: absolute;
-      top: 14%;
-      left: 50%;
-      font-size: clamp(2.2rem, 4.8vw, 4.0rem);
+      top: 72px;
+      right: 58px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: clamp(1.3rem, 2.4vw, 2.2rem);
       font-weight: 900;
       letter-spacing: 0.03em;
-      padding: 12px 34px;
-      border-radius: 14px;
-      background: linear-gradient(135deg, #34d399 0%, #38bdf8 100%);
-      color: #06141a;
-      border: 3px solid #ecfdf5;
+      line-height: 1.15;
+      padding: 8px 22px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #fb7185 0%, #e11d48 100%);
+      color: #fff1f2;
+      border: 3px solid #ffe4e6;
       box-shadow:
-        0 14px 36px rgba(52, 211, 153, 0.45),
-        0 0 28px rgba(56, 189, 248, 0.35);
+        0 14px 36px rgba(225, 29, 72, 0.45),
+        0 0 28px rgba(251, 113, 133, 0.35);
       pointer-events: none;
       opacity: 0;
-      transform: translate(-150vw, -24px) rotate(-18deg) scale(0.5);
+      transform: translate(120vw, -16px) rotate(20deg) scale(0.55);
       z-index: 8;
       white-space: nowrap;
     }
 
     .card.encouraging .encouraging-banner {
       opacity: 1;
-      animation: zoomAndSway 2.4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+      animation: popRightSkew 2.2s cubic-bezier(0.16, 1, 0.3, 1) forwards;
     }
 
-    @keyframes zoomAndSway {
+    @keyframes popTopLeftSkew {
       0% {
         opacity: 0;
-        transform: translate(-140vw, -28px) rotate(-22deg) scale(0.55);
+        transform: translate(-110vw, -16px) rotate(-20deg) scale(0.55);
       }
       18% {
         opacity: 1;
-        transform: translate(-50%, 0) rotate(6deg) scale(1.12);
+        transform: translate(0, 0) rotate(-3deg) scale(1.07);
       }
-      28% {
-        transform: translate(-50%, -4px) rotate(-5deg) scale(1.03);
+      35% {
+        transform: translate(2px, -2px) rotate(-7deg) scale(1.02);
       }
-      38% {
-        transform: translate(-50%, 3px) rotate(5deg) scale(1.05);
+      55% {
+        transform: translate(0, 2px) rotate(-4deg) scale(1.02);
       }
-      48% {
-        transform: translate(-50%, -3px) rotate(-4deg) scale(1.02);
-      }
-      58% {
-        transform: translate(-50%, 2px) rotate(4deg) scale(1.04);
-      }
-      68% {
-        transform: translate(-50%, -2px) rotate(-3deg) scale(1.01);
-      }
-      78% {
-        transform: translate(-50%, 2px) rotate(3deg) scale(1.02);
+      75% {
+        transform: translate(1px, -1px) rotate(-6deg) scale(1.01);
       }
       100% {
         opacity: 1;
-        transform: translate(-50%, 0) rotate(0deg) scale(1);
+        transform: translate(0, 0) rotate(-5deg) scale(1);
       }
     }
 
-    /* トピック選択時に中央へ大きく表示するインドネシア語トピック名（約1.5倍スケール） */
-    .topic-title {
+    @keyframes popRightSkew {
+      0% {
+        opacity: 0;
+        transform: translate(110vw, -16px) rotate(20deg) scale(0.55);
+      }
+      18% {
+        opacity: 1;
+        transform: translate(0, 0) rotate(3deg) scale(1.07);
+      }
+      35% {
+        transform: translate(-2px, -2px) rotate(7deg) scale(1.02);
+      }
+      55% {
+        transform: translate(0, 2px) rotate(4deg) scale(1.02);
+      }
+      75% {
+        transform: translate(-1px, -1px) rotate(6deg) scale(1.01);
+      }
+      100% {
+        opacity: 1;
+        transform: translate(0, 0) rotate(5deg) scale(1);
+      }
+    }
+
+    /* モード選択時に中央へ大きく表示するモード名 */
+    .mode-title {
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      font-size: calc(clamp(16.5rem, 33vw, 36rem) * var(--word-scale));
+      font-size: calc(100px * var(--word-scale));
       font-weight: 900;
       color: var(--accent);
       letter-spacing: 0.02em;
-      line-height: 1.02;
+      line-height: 1.08;
       text-shadow: 0 0 42px rgba(56, 189, 248, 0.38);
       white-space: nowrap;
       flex-shrink: 0;
       z-index: 2;
     }
 
-    /* 真ん中の文字＆白丸（ひと回り大きく・長い単語の時だけ `--word-scale` で調整） */
+    /* 単語（動詞・名詞・作文・聖書）用の文字 */
     .char {
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      min-width: calc(clamp(15rem, 30vw, 31rem) * var(--word-scale));
-      height: calc(clamp(25rem, 66vh, 62rem) * var(--word-scale));
-      font-size: calc(clamp(25rem, 66vh, 62rem) * var(--word-scale));
+      font-size: calc(100px * var(--word-scale));
       font-weight: 900;
       color: var(--text);
-      line-height: 1;
+      line-height: 1.08;
+      letter-spacing: 0.01em;
+      white-space: nowrap;
+      flex-shrink: 0;
+      z-index: 2;
+    }
+
+    /* 数字モード（1〜100）用の超特大文字 */
+    .number-display {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: calc(100px * var(--word-scale));
+      font-weight: 900;
+      color: var(--text);
+      line-height: 1.04;
+      letter-spacing: -0.02em;
+      white-space: nowrap;
       flex-shrink: 0;
       z-index: 2;
     }
 
     .space-gap {
-      width: calc(26px * var(--word-scale));
+      width: calc(28px * var(--word-scale));
       flex-shrink: 0;
     }
 
-    .blank-circle {
+    /* 空欄スロット：他と完全に同じサイズ・ベースライン＋すっきりした下線バー */
+    .blank-slot {
+      position: relative;
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      width: calc(clamp(25.5rem, 67vh, 63rem) * var(--word-scale));
-      height: calc(clamp(25.5rem, 67vh, 63rem) * var(--word-scale));
-      border-radius: 50%;
-      background: #ffffff;
-      color: #0f172a;
-      font-size: calc(clamp(20rem, 53vh, 50rem) * var(--word-scale));
+      min-width: calc(60px * var(--word-scale));
+      margin: 0 calc(2px * var(--word-scale));
+      font-size: calc(100px * var(--word-scale));
       font-weight: 900;
-      line-height: 1;
+      line-height: 1.08;
+      white-space: nowrap;
       flex-shrink: 0;
-      box-shadow: 0 10px 32px rgba(255, 255, 255, 0.35);
-      transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.2s ease, box-shadow 0.2s ease;
       z-index: 2;
     }
 
-    .word-box.encouraging:not(.revealed) .blank-circle {
-      box-shadow: 0 0 28px rgba(52, 211, 153, 0.5);
+    .blank-slot::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: calc(18px * var(--word-scale));
+      height: calc(11px * var(--word-scale));
+      border-radius: calc(6px * var(--word-scale));
+      background: var(--accent);
+      transition: opacity 0.14s ease, background-color 0.2s ease;
     }
 
-    .word-box.revealed .blank-circle {
-      background: var(--playful);
-      color: #0f172a;
-      transform: scale(1.05);
+    .blank-char {
+      color: var(--playful);
+      opacity: 0;
+      text-shadow: 0 0 calc(24px * var(--word-scale)) rgba(52, 211, 153, 0.28);
+      transition: opacity 0.14s ease;
+    }
+
+    .word-box.encouraging:not(.revealed) .blank-slot::after {
+      background: #fb7185;
+    }
+
+    .word-box.revealed .blank-slot::after {
+      opacity: 0;
+    }
+
+    .word-box.revealed .blank-char {
+      opacity: 1;
     }
 
     footer {
@@ -362,14 +430,14 @@
       flex: 1;
     }
 
-    .topic-wrap {
+    .mode-wrap {
       display: inline-flex;
       align-items: center;
       gap: 8px;
       margin-left: auto;
     }
 
-    .topic-select {
+    .mode-select {
       background: var(--card);
       color: var(--text);
       border: 1px solid rgba(255, 255, 255, 0.24);
@@ -382,8 +450,8 @@
       max-width: 100%;
     }
 
-    .topic-select:hover,
-    .topic-select:focus {
+    .mode-select:hover,
+    .mode-select:focus {
       border-color: var(--accent);
     }
 
@@ -424,49 +492,36 @@
       }
 
       .card {
-        padding: 14px;
+        padding: 20px;
       }
 
       .word-box {
-        padding: 24px 6px 6px;
-        gap: calc(6px * var(--word-scale));
+        padding: 8px;
       }
 
       .paused-badge {
-        top: 6px;
-        right: 18px;
+        top: 32px;
+        right: 32px;
         font-size: 0.72rem;
         padding: 3px 10px;
       }
 
-      .celebrate-banner,
-      .encouraging-banner {
-        top: 12%;
-        font-size: clamp(1.25rem, 6.2vw, 2.1rem);
-        padding: 8px 18px;
+      .celebrate-banner {
+        top: 44px;
+        left: 36px;
+        font-size: clamp(1rem, 4.2vw, 1.45rem);
+        padding: 5px 14px;
         border-radius: 10px;
         border-width: 2px;
       }
 
-      .topic-title {
-        font-size: calc(clamp(3.2rem, 15vw, 7rem) * var(--word-scale));
-      }
-
-      .char {
-        min-width: calc(clamp(2.2rem, 11vw, 5.2rem) * var(--word-scale));
-        height: calc(clamp(4.5rem, 22vw, 10rem) * var(--word-scale));
-        font-size: calc(clamp(4.5rem, 22vw, 10rem) * var(--word-scale));
-      }
-
-      .space-gap {
-        width: calc(10px * var(--word-scale));
-      }
-
-      .blank-circle {
-        width: calc(clamp(4.6rem, 22.5vw, 10.2rem) * var(--word-scale));
-        height: calc(clamp(4.6rem, 22.5vw, 10.2rem) * var(--word-scale));
-        font-size: calc(clamp(3.6rem, 18vw, 8rem) * var(--word-scale));
-        box-shadow: 0 6px 18px rgba(255, 255, 255, 0.3);
+      .encouraging-banner {
+        top: 44px;
+        right: 36px;
+        font-size: clamp(1rem, 4.2vw, 1.45rem);
+        padding: 5px 14px;
+        border-radius: 10px;
+        border-width: 2px;
       }
 
       footer {
@@ -480,13 +535,13 @@
         justify-content: flex-start;
       }
 
-      .topic-wrap {
+      .mode-wrap {
         width: 100%;
         justify-content: space-between;
         margin-left: 0;
       }
 
-      .topic-select {
+      .mode-select {
         flex: 1;
         font-size: 0.85rem;
         padding: 6px 8px;
@@ -515,234 +570,203 @@
       <button id="reset-foot-btn" type="button" class="foot-btn"><kbd>R</kbd> Reset</button>
     </div>
 
-    <div class="topic-wrap" onclick="event.stopPropagation()">
-      <label for="topic-select">Topic:</label>
-      <select id="topic-select" class="topic-select" aria-label="Topic">
-        <option value="" selected>Choose a topic...</option>
-        <option value="fruit_spirit">Fruit of the Spirit</option>
-        <option value="bible_hebrew">Bible Books (Hebrew)</option>
-        <option value="bible_greek">Bible Books (Greek)</option>
-        <option value="people">People</option>
-        <option value="perhimpunan">Perhimpunan</option>
-        <option value="pekerjaan_injil">Ministry &amp; Preaching</option>
-        <option value="body">Body Parts</option>
-        <option value="verbs">Basic Verbs</option>
-        <option value="adjectives">Adjectives</option>
-        <option value="colors">Colors</option>
-        <option value="numbers">Numbers</option>
-        <option value="days">Days of the Week</option>
-        <option value="months">Months</option>
+    <div class="mode-wrap" onclick="event.stopPropagation()">
+      <label for="mode-select">Step:</label>
+      <select id="mode-select" class="mode-select" aria-label="Step">
+        <option value="" selected>Choose a step...</option>
+        <option value="verbs">1. Verbs (5s)</option>
+        <option value="nouns">2. Nouns (5s)</option>
+        <option value="sentences">3. Make Sentences (10s)</option>
+        <option value="numbers_1_9">4. Numbers 1–9 (5s)</option>
+        <option value="numbers_tens">5. Numbers 10–100 (10s)</option>
+        <option value="numbers_1_100">6. Numbers 1–100 Random (10s)</option>
+        <option value="hebrew_bible">7. Hebrew Bible (7s)</option>
+        <option value="greek_scriptures">8. Greek Scriptures (7s)</option>
+        <option value="chapters_verses">9. Chapters & Verses (10s)</option>
       </select>
     </div>
   </footer>
 
   <script>
-    const TIME_LIMIT_MS = 10000;
+    const SHORT_TIME_LIMIT_MS = 5000;
+    const BIBLE_BOOK_TIME_LIMIT_MS = 7000;
+    const LONG_TIME_LIMIT_MS = 10000;
     const SEGMENT_COUNT = 360;
 
-    // トピック選択時に中央へ表示するインドネシア語タイトル
-    const TOPIC_LABELS_ID = {
-      fruit_spirit: "Buah Roh",
-      bible_hebrew: "Kitab Ibrani",
-      bible_greek: "Kitab Yunani",
-      people: "Tokoh Alkitab",
-      perhimpunan: "Perhimpunan",
-      pekerjaan_injil: "Pekerjaan Pengabaran",
-      body: "Anggota Tubuh",
+    // ステップ選択時に中央へ表示するインドネシア語タイトル
+    const MODE_LABELS_ID = {
       verbs: "Kata Kerja",
-      adjectives: "Kata Sifat",
-      colors: "Warna",
-      numbers: "Angka",
-      days: "Nama Hari",
-      months: "Nama Bulan"
+      nouns: "Kata Benda",
+      sentences: "Buat Kalimat",
+      numbers_1_9: "Angka",
+      numbers_tens: "Angka",
+      numbers_1_100: "Angka",
+      hebrew_bible: "Alkitab Ibrani",
+      greek_scriptures: "Kitab Yunani",
+      chapters_verses: "Pasal & Ayat"
     };
 
-    // 各アイテムは必ず1文字だけ白丸（blank）にし、固有名詞は頭文字を大文字にする
-    const TOPIC_ITEMS = {
-      fruit_spirit: [
-        { word: "kasih",    blank: 2 },
-        { word: "sukacita", blank: 3 },
-        { word: "damai",    blank: 2 },
-        { word: "sabar",    blank: 2 },
-        { word: "murah",    blank: 2 },
-        { word: "baik",     blank: 1 },
-        { word: "setia",    blank: 2 },
-        { word: "lembut",   blank: 2 },
-        { word: "kuasa",    blank: 2 }
-      ],
-      bible_hebrew: [
-        { word: "Kejadian",  blank: 3 },
-        { word: "Keluaran",  blank: 3 },
-        { word: "Imamat",    blank: 2 },
-        { word: "Bilangan",  blank: 3 },
-        { word: "Ulangan",   blank: 3 },
-        { word: "Yosua",     blank: 2 },
-        { word: "Hakim",     blank: 2 },
-        { word: "Rut",       blank: 1 },
-        { word: "Samuel",    blank: 2 },
-        { word: "Raja",      blank: 1 },
-        { word: "Mazmur",    blank: 2 },
-        { word: "Amsal",     blank: 2 },
-        { word: "Ayub",      blank: 1 },
-        { word: "Yesaya",    blank: 2 },
-        { word: "Yeremia",   blank: 3 },
-        { word: "Yehezkiel", blank: 4 },
-        { word: "Daniel",    blank: 2 },
-        { word: "Yunus",     blank: 2 },
-        { word: "Maleakhi",  blank: 3 }
-      ],
-      bible_greek: [
-        { word: "Matius",     blank: 2 },
-        { word: "Markus",     blank: 2 },
-        { word: "Lukas",      blank: 2 },
-        { word: "Yohanes",    blank: 3 },
-        { word: "Kisah",      blank: 2 },
-        { word: "Roma",       blank: 1 },
-        { word: "Korintus",   blank: 3 },
-        { word: "Galatia",    blank: 3 },
-        { word: "Efesus",     blank: 2 },
-        { word: "Filipi",     blank: 2 },
-        { word: "Kolose",     blank: 2 },
-        { word: "Tesalonika", blank: 4 },
-        { word: "Timotius",   blank: 3 },
-        { word: "Titus",      blank: 2 },
-        { word: "Filemon",    blank: 3 },
-        { word: "Ibrani",     blank: 2 },
-        { word: "Yakobus",    blank: 3 },
-        { word: "Petrus",     blank: 2 },
-        { word: "Yudas",      blank: 2 },
-        { word: "Wahyu",      blank: 2 }
-      ],
-      people: [
-        { word: "Nuh",     blank: 1 },
-        { word: "Abraham", blank: 3 },
-        { word: "Musa",    blank: 1 },
-        { word: "Rut",     blank: 1 },
-        { word: "Daud",    blank: 1 },
-        { word: "Ester",   blank: 2 },
-        { word: "Daniel",  blank: 2 },
-        { word: "Maria",   blank: 2 },
-        { word: "Petrus",  blank: 2 },
-        { word: "Paulus",  blank: 2 }
-      ],
-      perhimpunan: [
-        { word: "Perhimpunan", blank: 4 },
-        { word: "sidang",      blank: 2 },
-        { word: "doa",         blank: 1 },
-        { word: "lagu",        blank: 1 },
-        { word: "khotbah",     blank: 3 },
-        { word: "ayat",        blank: 1 },
-        { word: "baca",        blank: 1 },
-        { word: "jawab",       blank: 2 },
-        { word: "catatan",     blank: 3 },
-        { word: "penatua",     blank: 3 }
-      ],
-      pekerjaan_injil: [
-        { word: "Perintis", blank: 3 },
-        { word: "brosur",   blank: 2 },
-        { word: "majalah",  blank: 3 },
-        { word: "kabar",    blank: 2 },
-        { word: "ajak",     blank: 1 },
-        { word: "rumah",    blank: 2 },
-        { word: "jalan",    blank: 2 },
-        { word: "tanya",    blank: 2 },
-        { word: "dengar",   blank: 2 },
-        { word: "bicara",   blank: 2 }
-      ],
-      body: [
-        { word: "kepala",  blank: 2 },
-        { word: "mata",    blank: 1 },
-        { word: "telinga", blank: 3 },
-        { word: "hidung",  blank: 2 },
-        { word: "mulut",   blank: 2 },
-        { word: "gigi",    blank: 1 },
-        { word: "lidah",   blank: 2 },
-        { word: "leher",   blank: 2 },
-        { word: "bahu",    blank: 1 },
-        { word: "tangan",  blank: 2 },
-        { word: "jari",    blank: 1 },
-        { word: "dada",    blank: 1 },
-        { word: "perut",   blank: 2 },
-        { word: "kaki",    blank: 1 },
-        { word: "kulit",   blank: 2 }
-      ],
-      verbs: [
-        { word: "makan",  blank: 2 },
-        { word: "minum",  blank: 2 },
-        { word: "pergi",  blank: 2 },
-        { word: "datang", blank: 2 },
-        { word: "pulang", blank: 2 },
-        { word: "lihat",  blank: 2 },
-        { word: "dengar", blank: 2 },
-        { word: "bicara", blank: 2 },
-        { word: "baca",   blank: 1 },
-        { word: "tulis",  blank: 2 }
-      ],
-      adjectives: [
-        { word: "besar",  blank: 2 },
-        { word: "kecil",  blank: 2 },
-        { word: "baru",   blank: 1 },
-        { word: "lama",   blank: 1 },
-        { word: "baik",   blank: 1 },
-        { word: "bagus",  blank: 2 },
-        { word: "senang", blank: 2 },
-        { word: "mudah",  blank: 2 },
-        { word: "sulit",  blank: 2 },
-        { word: "panas",  blank: 2 }
-      ],
-      colors: [
-        { word: "merah",  blank: 2 },
-        { word: "biru",   blank: 1 },
-        { word: "kuning", blank: 2 },
-        { word: "hijau",  blank: 2 },
-        { word: "putih",  blank: 2 },
-        { word: "hitam",  blank: 2 },
-        { word: "coklat", blank: 2 }
-      ],
-      numbers: [
-        { word: "satu",         blank: 1 },
-        { word: "dua",          blank: 1 },
-        { word: "tiga",         blank: 2 },
-        { word: "empat",        blank: 2 },
-        { word: "lima",         blank: 2 },
-        { word: "enam",         blank: 1 },
-        { word: "tujuh",        blank: 2 },
-        { word: "delapan",      blank: 3 },
-        { word: "sembilan",     blank: 4 },
-        { word: "seratus",      blank: 3 },
-        { word: "sepuluh ribu", blank: 3 }
-      ],
-      days: [
-        { word: "Senin",  blank: 2 },
-        { word: "Selasa", blank: 2 },
-        { word: "Rabu",   blank: 1 },
-        { word: "Kamis",  blank: 2 },
-        { word: "Jumat",  blank: 2 },
-        { word: "Sabtu",  blank: 2 },
-        { word: "Minggu", blank: 2 }
-      ],
-      months: [
-        { word: "Januari",   blank: 3 },
-        { word: "Februari",  blank: 3 },
-        { word: "Maret",     blank: 2 },
-        { word: "April",     blank: 2 },
-        { word: "Mei",       blank: 1 },
-        { word: "Juni",      blank: 1 },
-        { word: "Juli",      blank: 1 },
-        { word: "Agustus",   blank: 3 },
-        { word: "September", blank: 4 },
-        { word: "Oktober",   blank: 3 },
-        { word: "November",  blank: 3 },
-        { word: "Desember",  blank: 3 }
-      ]
+    // 1. 動詞 5語（空欄あり・5秒）
+    const VERB_ITEMS = [
+      { word: "baca",   blank: 1, showBlank: true }, // 読む
+      { word: "lihat",  blank: 2, showBlank: true }, // 見る
+      { word: "dengar", blank: 2, showBlank: true }, // 聞く
+      { word: "bicara", blank: 2, showBlank: true }, // 話す
+      { word: "datang", blank: 2, showBlank: true }  // 来る
+    ];
+
+    // 2. 伝道で使う名詞 5語（空欄あり・5秒）
+    const NOUN_ITEMS = [
+      { word: "ayat",    blank: 1, showBlank: true }, // 聖句
+      { word: "brosur",  blank: 2, showBlank: true }, // ブロシュアー
+      { word: "risalah", blank: 3, showBlank: true }, // トラクト／パンフレット
+      { word: "rumah",   blank: 2, showBlank: true }, // 家
+      { word: "nama",    blank: 1, showBlank: true }  // 名前
+    ];
+
+    // 3. 動詞＋名詞がランダムに出る作文用（空欄なし・10秒）
+    const SENTENCE_ITEMS = [
+      ...VERB_ITEMS.map((item) => ({ word: item.word, blank: -1, showBlank: false })),
+      ...NOUN_ITEMS.map((item) => ({ word: item.word, blank: -1, showBlank: false }))
+    ];
+
+    // 4. 1〜9 のランダム練習（5秒）
+    const NUMBERS_1_9_ITEMS = Array.from({ length: 9 }, (_, i) => ({
+      word: String(i + 1),
+      blank: -1,
+      showBlank: false
+    }));
+
+    // 5. 10〜100 の10刻み練習（10, 20, ..., 100・10秒）
+    const NUMBERS_TENS_ITEMS = Array.from({ length: 10 }, (_, i) => ({
+      word: String((i + 1) * 10),
+      blank: -1,
+      showBlank: false
+    }));
+
+    // 6. 1〜100 のランダム練習（10秒）
+    const NUMBERS_1_100_ITEMS = Array.from({ length: 100 }, (_, i) => ({
+      word: String(i + 1),
+      blank: -1,
+      showBlank: false
+    }));
+
+    // 7. ヘブライ語聖書 書名・全39書（空欄あり・7秒）
+    const HEBREW_BIBLE_ITEMS = [
+      { word: "Kejadian",     blank: 2, showBlank: true }, // 創世記
+      { word: "Keluaran",     blank: 3, showBlank: true }, // 出エジプト記
+      { word: "Imamat",       blank: 2, showBlank: true }, // レビ記
+      { word: "Bilangan",     blank: 3, showBlank: true }, // 民数記
+      { word: "Ulangan",      blank: 2, showBlank: true }, // 申命記
+      { word: "Yosua",        blank: 2, showBlank: true }, // ヨシュア記
+      { word: "Hakim-hakim",  blank: 2, showBlank: true }, // 士師記
+      { word: "Rut",          blank: 1, showBlank: true }, // ルツ記
+      { word: "1 Samuel",     blank: 4, showBlank: true }, // サムエル記上
+      { word: "2 Samuel",     blank: 4, showBlank: true }, // サムエル記下
+      { word: "1 Raja-raja",  blank: 4, showBlank: true }, // 列王記上
+      { word: "2 Raja-raja",  blank: 4, showBlank: true }, // 列王記下
+      { word: "1 Tawarikh",   blank: 4, showBlank: true }, // 歴代誌上
+      { word: "2 Tawarikh",   blank: 4, showBlank: true }, // 歴代誌下
+      { word: "Ezra",         blank: 1, showBlank: true }, // エズラ記
+      { word: "Nehemia",      blank: 3, showBlank: true }, // ネヘミヤ記
+      { word: "Ester",        blank: 2, showBlank: true }, // エステル記
+      { word: "Ayub",         blank: 2, showBlank: true }, // ヨブ記
+      { word: "Mazmur",       blank: 2, showBlank: true }, // 詩編
+      { word: "Amsal",        blank: 2, showBlank: true }, // 箴言
+      { word: "Pengkhotbah",  blank: 4, showBlank: true }, // 伝道者の書
+      { word: "Kidung Agung", blank: 3, showBlank: true }, // 雅歌
+      { word: "Yesaya",       blank: 2, showBlank: true }, // イザヤ書
+      { word: "Yeremia",      blank: 3, showBlank: true }, // エレミヤ書
+      { word: "Ratapan",      blank: 3, showBlank: true }, // 哀歌
+      { word: "Yehezkiel",    blank: 3, showBlank: true }, // エゼキエル書
+      { word: "Daniel",       blank: 2, showBlank: true }, // ダニエル書
+      { word: "Hosea",        blank: 2, showBlank: true }, // ホセア書
+      { word: "Yoel",         blank: 2, showBlank: true }, // ヨエル書
+      { word: "Amos",         blank: 2, showBlank: true }, // アモス書
+      { word: "Obaja",        blank: 2, showBlank: true }, // オバデヤ書
+      { word: "Yunus",        blank: 2, showBlank: true }, // ヨナ書
+      { word: "Mikha",        blank: 2, showBlank: true }, // ミカ書
+      { word: "Nahum",        blank: 2, showBlank: true }, // ナホム書
+      { word: "Habakuk",      blank: 3, showBlank: true }, // ハバクク書
+      { word: "Zefanya",      blank: 3, showBlank: true }, // ゼファニヤ書
+      { word: "Hagai",        blank: 2, showBlank: true }, // ハガイ書
+      { word: "Zakharia",     blank: 3, showBlank: true }, // ゼカリヤ書
+      { word: "Maleakhi",     blank: 3, showBlank: true }  // マラキ書
+    ];
+
+    // 8. ギリシャ語聖書 書名・全27書（空欄あり・7秒）
+    const GREEK_SCRIPTURES_ITEMS = [
+      { word: "Matius",       blank: 2, showBlank: true }, // マタイ
+      { word: "Markus",       blank: 2, showBlank: true }, // マルコ
+      { word: "Lukas",        blank: 2, showBlank: true }, // ルカ
+      { word: "Yohanes",      blank: 3, showBlank: true }, // ヨハネ
+      { word: "Kisah",        blank: 2, showBlank: true }, // 使徒
+      { word: "Roma",         blank: 2, showBlank: true }, // ローマ
+      { word: "1 Korintus",   blank: 4, showBlank: true }, // コリント第一
+      { word: "2 Korintus",   blank: 4, showBlank: true }, // コリント第二
+      { word: "Galatia",      blank: 3, showBlank: true }, // ガラテヤ
+      { word: "Efesus",       blank: 2, showBlank: true }, // エフェソ
+      { word: "Filipi",       blank: 2, showBlank: true }, // フィリピ
+      { word: "Kolose",       blank: 2, showBlank: true }, // コロサイ
+      { word: "1 Tesalonika", blank: 4, showBlank: true }, // テサロニケ第一
+      { word: "2 Tesalonika", blank: 4, showBlank: true }, // テサロニケ第二
+      { word: "1 Timotius",   blank: 4, showBlank: true }, // テモテ第一
+      { word: "2 Timotius",   blank: 4, showBlank: true }, // テモテ第二
+      { word: "Titus",        blank: 2, showBlank: true }, // テトス
+      { word: "Filemon",      blank: 3, showBlank: true }, // フィレモン
+      { word: "Ibrani",       blank: 2, showBlank: true }, // ヘブライ
+      { word: "Yakobus",      blank: 3, showBlank: true }, // ヤコブ
+      { word: "1 Petrus",     blank: 4, showBlank: true }, // ペテロ第一
+      { word: "2 Petrus",     blank: 4, showBlank: true }, // ペテロ第二
+      { word: "1 Yohanes",    blank: 4, showBlank: true }, // ヨハネ第一
+      { word: "2 Yohanes",    blank: 4, showBlank: true }, // ヨハネ第二
+      { word: "3 Yohanes",    blank: 4, showBlank: true }, // ヨハネ第三
+      { word: "Yudas",        blank: 2, showBlank: true }, // ユダ
+      { word: "Wahyu",        blank: 2, showBlank: true }  // 啓示
+    ];
+
+    // 9. 単一節の超有名聖句 20個（空欄なし・10秒）
+    const CHAPTERS_VERSES_ITEMS = [
+      "Kejadian 1:1",
+      "Keluaran 3:14",
+      "Keluaran 20:13",
+      "Imamat 19:18",
+      "Ulangan 6:5",
+      "Yosua 24:15",
+      "Mazmur 23:1",
+      "Mazmur 37:29",
+      "Mazmur 83:18",
+      "Amsal 3:5",
+      "Matius 5:3",
+      "Matius 6:9",
+      "Matius 24:14",
+      "Matius 28:19",
+      "Yohanes 3:16",
+      "Yohanes 14:6",
+      "Yohanes 17:3",
+      "Kisah 20:35",
+      "Roma 6:23",
+      "Wahyu 21:4"
+    ].map((word) => ({ word, blank: -1, showBlank: false }));
+
+    const MODE_ITEMS = {
+      verbs: VERB_ITEMS,
+      nouns: NOUN_ITEMS,
+      sentences: SENTENCE_ITEMS,
+      numbers_1_9: NUMBERS_1_9_ITEMS,
+      numbers_tens: NUMBERS_TENS_ITEMS,
+      numbers_1_100: NUMBERS_1_100_ITEMS,
+      hebrew_bible: HEBREW_BIBLE_ITEMS,
+      greek_scriptures: GREEK_SCRIPTURES_ITEMS,
+      chapters_verses: CHAPTERS_VERSES_ITEMS
     };
 
-    let selectedTopic = "";
+    let selectedMode = "";
     let soundOn = true;
     let isSpinning = false;
     let isPaused = true;
     let isBlankStandby = true;
-    let isTopicBannerStandby = false;
+    let isModeBannerStandby = false;
     let revealed = false;
     let answeredCelebrate = false;
     let encouragingEnd = false;
@@ -758,7 +782,7 @@
     const stopLabel = document.getElementById("stop-label");
     const spaceActionLabel = document.getElementById("space-action-label");
     const soundLabel = document.getElementById("sound-label");
-    const topicSelect = document.getElementById("topic-select");
+    const modeSelect = document.getElementById("mode-select");
     const card1 = document.getElementById("card-1");
     const word1 = document.getElementById("word-1");
 
@@ -766,16 +790,48 @@
       return window.innerWidth <= 768;
     }
 
-    function hasValidTopic() {
-      return Boolean(selectedTopic && TOPIC_ITEMS[selectedTopic]);
+    function isNumberMode() {
+      return selectedMode === "numbers_1_9" || selectedMode === "numbers_tens" || selectedMode === "numbers_1_100";
+    }
+
+    function isBibleTextMode() {
+      return (
+        selectedMode === "hebrew_bible" ||
+        selectedMode === "greek_scriptures" ||
+        selectedMode === "chapters_verses"
+      );
+    }
+
+    function hasValidMode() {
+      return Boolean(selectedMode && MODE_ITEMS[selectedMode]);
+    }
+
+    function getTimeLimitMs() {
+      if (selectedMode === "hebrew_bible" || selectedMode === "greek_scriptures") {
+        return BIBLE_BOOK_TIME_LIMIT_MS;
+      }
+      if (
+        selectedMode === "sentences" ||
+        selectedMode === "numbers_tens" ||
+        selectedMode === "numbers_1_100" ||
+        selectedMode === "chapters_verses"
+      ) {
+        return LONG_TIME_LIMIT_MS;
+      }
+      return SHORT_TIME_LIMIT_MS;
     }
 
     function getActiveItems() {
-      return hasValidTopic() ? TOPIC_ITEMS[selectedTopic] : [];
+      if (!hasValidMode()) return [];
+      return MODE_ITEMS[selectedMode] || [];
     }
 
-    function getActiveTopicLabelId() {
-      return hasValidTopic() ? (TOPIC_LABELS_ID[selectedTopic] || "") : "";
+    function getItemKey(item) {
+      return item ? (item.word || "") : "";
+    }
+
+    function getActiveModeLabelId() {
+      return hasValidMode() ? (MODE_LABELS_ID[selectedMode] || "") : "";
     }
 
     function createLaneContainer(cardEl, wordEl) {
@@ -809,8 +865,8 @@
       const cw = lane.cardEl.clientWidth;
       const ch = lane.cardEl.clientHeight;
       const mobile = isMobileViewport();
-      const pad = mobile ? 7 : 12;
-      const thick = mobile ? 12 : 22;
+      const pad = mobile ? 4 : 7;
+      const thick = mobile ? 12 : 20;
       const halfT = thick * 0.5;
       const x0 = pad;
       const y0 = pad;
@@ -894,15 +950,15 @@
       const approach = Math.max(0, (ratio - 0.666) / 0.334);
       const glowStrength = (isEncouraging || isCelebrate) ? 1.45 : 0.25 + approach * 1.25;
 
-      let color = "#38bdf8"; // 0〜1/3: 青
+      let color = "#38bdf8";
       if (isEncouraging) {
-        color = "#34d399"; // タイムアップ応援: エメラルドグリーン
+        color = "#fb7185";
       } else if (isCelebrate) {
-        color = "#38bdf8"; // 正解ストップ: 鮮やかなスカイブルー
+        color = "#facc15";
       } else if (ratio >= 2 / 3) {
-        color = "#f87171"; // 2/3〜1: 赤
+        color = "#f87171";
       } else if (ratio >= 1 / 3) {
-        color = "#facc15"; // 1/3〜2/3: 黄
+        color = "#facc15";
       }
 
       return { color, glowStrength };
@@ -932,121 +988,159 @@
     }
 
     function syncStopUi() {
-      const isStandby = isBlankStandby || isTopicBannerStandby;
+      const isStandby = isBlankStandby || isModeBannerStandby;
       const isTimerRunning = !isStandby && !isPaused && !encouragingEnd && !answeredCelebrate;
       stopLabel.textContent = isPaused ? "Resume" : "Pause";
       stopBtn.classList.toggle("active", !isStandby && isPaused && !answeredCelebrate);
       spaceActionLabel.textContent = isTimerRunning ? "Stop & Answer" : "Next Word";
       card1.classList.toggle("paused", !isStandby && isPaused);
       card1.classList.toggle("blank-standby", isBlankStandby);
-      card1.classList.toggle("topic-banner-standby", isTopicBannerStandby);
+      card1.classList.toggle("mode-banner-standby", isModeBannerStandby);
       card1.classList.toggle("answered-celebrate", answeredCelebrate);
       word1.classList.toggle("paused", !isStandby && isPaused);
       word1.classList.toggle("answered-celebrate", answeredCelebrate);
+      word1.classList.toggle("number-mode", !isStandby && isNumberMode());
+      word1.classList.toggle("bible-mode", !isStandby && isBibleTextMode());
     }
 
-    function getBaseScaleByLength(charCount) {
-      if (isMobileViewport()) {
-        if (charCount <= 4) return 1.05;
-        if (charCount === 5) return 0.95;
-        if (charCount === 6) return 0.85;
-        if (charCount === 7) return 0.74;
-        if (charCount === 8) return 0.65;
-        if (charCount === 9) return 0.58;
-        return 0.50;
+    // 実際の描画矩形（getBoundingClientRect）が枠・バナー・バッジとぶつからない安全領域内に収まるか判定
+    function measureContentFits(container) {
+      const boxRect = container.getBoundingClientRect();
+      if (boxRect.width <= 0 || boxRect.height <= 0) return true;
+
+      const mobile = isMobileViewport();
+      const sideMargin = Math.max(mobile ? 12 : 24, boxRect.width * 0.04);
+      const vMargin = Math.max(mobile ? 28 : 40, boxRect.height * 0.13);
+
+      const safeLeft = boxRect.left + sideMargin;
+      const safeRight = boxRect.right - sideMargin;
+      const safeTop = boxRect.top + vMargin;
+      const safeBottom = boxRect.bottom - vMargin;
+
+      const children = [...container.children];
+      if (children.length === 0) return true;
+
+      let minL = Infinity;
+      let maxR = -Infinity;
+      let minT = Infinity;
+      let maxB = -Infinity;
+
+      for (const el of children) {
+        const r = el.getBoundingClientRect();
+        if (r.width === 0 && r.height === 0) continue;
+        if (r.left < minL) minL = r.left;
+        if (r.right > maxR) maxR = r.right;
+        if (r.top < minT) minT = r.top;
+        if (r.bottom > maxB) maxB = r.bottom;
       }
-      if (charCount <= 4) return 1.15;
-      if (charCount === 5) return 1.12;
-      if (charCount === 6) return 1.04;
-      if (charCount === 7) return 0.90;
-      if (charCount === 8) return 0.78;
-      if (charCount === 9) return 0.70;
-      return 0.62;
+
+      if (minL === Infinity) return true;
+
+      return minL >= safeLeft && maxR <= safeRight && minT >= safeTop && maxB <= safeBottom;
     }
 
-    function getTopicScaleByLength(charCount) {
-      if (isMobileViewport()) {
-        if (charCount <= 7) return 1.12;
-        if (charCount <= 10) return 0.95;
-        if (charCount <= 13) return 0.78;
-        if (charCount <= 16) return 0.65;
-        return 0.55;
+    // 二分探索で安全領域内に収まる最大サイズ（--word-scale）を厳密に算出
+    function fitSingleLine(container) {
+      if (container.clientWidth <= 0 || container.clientHeight <= 0) return;
+      if (container.children.length === 0) return;
+
+      let lo = 0.05;
+      let hi = 16.0;
+
+      container.style.setProperty("--word-scale", hi.toFixed(3));
+      while (measureContentFits(container) && hi < 64) {
+        lo = hi;
+        hi *= 2;
+        container.style.setProperty("--word-scale", hi.toFixed(3));
       }
-      if (charCount <= 7) return 1.35;
-      if (charCount <= 10) return 1.18;
-      if (charCount <= 13) return 1.02;
-      if (charCount <= 16) return 0.86;
-      return 0.74;
-    }
 
-    function fitSingleLine(container, initialScale) {
-      const maxWidth = container.clientWidth - 12;
-      const maxHeight = container.clientHeight - 10;
-      if (maxWidth <= 0 || maxHeight <= 0) return;
-
-      let scale = initialScale;
-      container.style.setProperty("--word-scale", scale.toFixed(3));
-
-      let guard = 0;
-      while ((container.scrollWidth > maxWidth || container.scrollHeight > maxHeight) && scale > 0.25 && guard < 45) {
-        scale = Math.max(0.25, scale * 0.94);
-        container.style.setProperty("--word-scale", scale.toFixed(3));
-        guard++;
+      for (let i = 0; i < 24; i++) {
+        const mid = (lo + hi) * 0.5;
+        container.style.setProperty("--word-scale", mid.toFixed(3));
+        if (measureContentFits(container)) {
+          lo = mid;
+        } else {
+          hi = mid;
+        }
       }
+
+      container.style.setProperty("--word-scale", lo.toFixed(3));
     }
 
     function renderBlankScreen(container) {
+      container.classList.remove("revealed", "encouraging", "answered-celebrate", "paused", "number-mode", "bible-mode");
       container.innerHTML = "";
-      container.classList.remove("revealed", "encouraging", "answered-celebrate", "paused");
     }
 
-    function renderTopicBanner(container, topicLabelId) {
+    function renderModeBanner(container, modeLabelId) {
+      container.classList.remove("revealed", "encouraging", "answered-celebrate", "paused", "number-mode", "bible-mode");
       container.innerHTML = "";
-      container.classList.remove("revealed", "encouraging", "answered-celebrate", "paused");
-      if (!topicLabelId) return;
+      if (!modeLabelId) return;
 
       const titleEl = document.createElement("div");
-      titleEl.className = "topic-title";
-      titleEl.textContent = topicLabelId;
+      titleEl.className = "mode-title";
+      titleEl.textContent = modeLabelId;
       container.appendChild(titleEl);
 
-      const initialScale = getTopicScaleByLength([...topicLabelId].length);
-      container.style.setProperty("--word-scale", initialScale.toFixed(3));
-      fitSingleLine(container, initialScale);
-      requestAnimationFrame(() => fitSingleLine(container, initialScale));
+      fitSingleLine(container);
+      requestAnimationFrame(() => fitSingleLine(container));
     }
 
-    // 1語につき必ず1文字だけを白丸（blank-circle）にする
-    function renderWord(container, item, showAnswer) {
+    function createBlankSlot(ch) {
+      const slot = document.createElement("span");
+      slot.className = "blank-slot";
+      const inner = document.createElement("span");
+      inner.className = "blank-char";
+      inner.textContent = ch;
+      slot.appendChild(inner);
+      return slot;
+    }
+
+    function renderWord(container, item, showAnswer, fixedScale = null) {
       if (!item) {
         renderBlankScreen(container);
         return;
       }
 
+      const isStandby = isBlankStandby || isModeBannerStandby;
+      const numMode = !isStandby && isNumberMode();
+      const bibleMode = !isStandby && isBibleTextMode();
       container.innerHTML = "";
       container.classList.toggle("revealed", showAnswer);
       container.classList.toggle("encouraging", encouragingEnd);
       container.classList.toggle("answered-celebrate", answeredCelebrate);
-      container.classList.toggle("paused", !(isBlankStandby || isTopicBannerStandby) && isPaused);
+      container.classList.toggle("paused", !isStandby && isPaused);
+      container.classList.toggle("number-mode", numMode);
+      container.classList.toggle("bible-mode", bibleMode);
+
+      if (numMode) {
+        const numEl = document.createElement("span");
+        numEl.className = "number-display";
+        numEl.textContent = item.word;
+        container.appendChild(numEl);
+
+        if (fixedScale !== null) {
+          container.style.setProperty("--word-scale", fixedScale.toFixed(3));
+        } else {
+          fitSingleLine(container);
+          requestAnimationFrame(() => fitSingleLine(container));
+        }
+        return;
+      }
 
       const chars = [...item.word];
-      const safeBlankIndex = Math.max(0, Math.min(chars.length - 1, item.blank));
+      const hasBlank = Boolean(item.showBlank && item.blank >= 0);
+      const safeBlankIndex = hasBlank ? Math.max(0, Math.min(chars.length - 1, item.blank)) : -1;
       let blankPlaced = false;
-
-      const initialScale = getBaseScaleByLength(chars.length);
-      container.style.setProperty("--word-scale", initialScale.toFixed(3));
 
       chars.forEach((ch, idx) => {
         if (ch === " ") {
           const sp = document.createElement("span");
           sp.className = "space-gap";
           container.appendChild(sp);
-        } else if (!blankPlaced && idx === safeBlankIndex) {
+        } else if (hasBlank && !blankPlaced && idx === safeBlankIndex) {
           blankPlaced = true;
-          const circle = document.createElement("span");
-          circle.className = "blank-circle";
-          circle.textContent = showAnswer ? ch : "";
-          container.appendChild(circle);
+          container.appendChild(createBlankSlot(ch));
         } else {
           const span = document.createElement("span");
           span.className = "char";
@@ -1055,31 +1149,33 @@
         }
       });
 
-      if (!blankPlaced && container.firstElementChild) {
+      if (hasBlank && !blankPlaced && container.firstElementChild) {
         const firstEl = container.firstElementChild;
         if (!firstEl.classList.contains("space-gap")) {
           const chText = firstEl.textContent || "";
-          const circle = document.createElement("span");
-          circle.className = "blank-circle";
-          circle.textContent = showAnswer ? chText : "";
-          container.replaceChild(circle, firstEl);
+          container.replaceChild(createBlankSlot(chText), firstEl);
         }
       }
 
-      fitSingleLine(container, initialScale);
-      requestAnimationFrame(() => fitSingleLine(container, initialScale));
+      if (fixedScale !== null) {
+        container.style.setProperty("--word-scale", fixedScale.toFixed(3));
+      } else {
+        fitSingleLine(container);
+        requestAnimationFrame(() => fitSingleLine(container));
+      }
     }
 
     function renderCard() {
       if (isBlankStandby) {
         renderBlankScreen(word1);
-      } else if (isTopicBannerStandby) {
-        renderTopicBanner(word1, getActiveTopicLabelId());
+      } else if (isModeBannerStandby) {
+        renderModeBanner(word1, getActiveModeLabelId());
       } else {
         renderWord(word1, current1, revealed);
       }
       rebuildLaneSegments();
-      const ratio = (isBlankStandby || isTopicBannerStandby) ? 0 : Math.min(1, elapsedBeforePause / TIME_LIMIT_MS);
+      const limitMs = getTimeLimitMs();
+      const ratio = (isBlankStandby || isModeBannerStandby) ? 0 : Math.min(1, elapsedBeforePause / limitMs);
       applyLaneProgress(ratio, encouragingEnd, answeredCelebrate);
     }
 
@@ -1090,13 +1186,19 @@
       }
     }
 
+    // タイムアップ時：空欄ありのモードなら自動的に答え（文字）を表示
     function triggerEncouragingFinish() {
+      const limitMs = getTimeLimitMs();
       stopTimerLoop();
-      elapsedBeforePause = TIME_LIMIT_MS;
+      elapsedBeforePause = limitMs;
       isPaused = false;
       answeredCelebrate = false;
       encouragingEnd = true;
+      if (current1 && current1.showBlank) {
+        revealed = true;
+      }
       syncStopUi();
+      renderCard();
       card1.classList.remove("encouraging", "answered-celebrate");
       void card1.offsetWidth;
       card1.classList.add("encouraging");
@@ -1106,9 +1208,10 @@
     }
 
     function updateFrame(now) {
-      if (isSpinning || encouragingEnd || answeredCelebrate || isPaused || isBlankStandby || isTopicBannerStandby) return;
+      if (isSpinning || encouragingEnd || answeredCelebrate || isPaused || isBlankStandby || isModeBannerStandby) return;
+      const limitMs = getTimeLimitMs();
       const elapsed = elapsedBeforePause + (now - timerStart);
-      const ratio = Math.min(1, elapsed / TIME_LIMIT_MS);
+      const ratio = Math.min(1, elapsed / limitMs);
 
       const currentLit = applyLaneProgress(ratio, false, false);
 
@@ -1120,7 +1223,7 @@
         lastLitCount = currentLit;
       }
 
-      if (elapsed >= TIME_LIMIT_MS) {
+      if (elapsed >= limitMs) {
         triggerEncouragingFinish();
         return;
       }
@@ -1133,12 +1236,12 @@
       encouragingEnd = false;
       answeredCelebrate = false;
       isBlankStandby = false;
-      isTopicBannerStandby = false;
+      isModeBannerStandby = false;
       isPaused = false;
       elapsedBeforePause = 0;
       lastLitCount = 0;
       syncStopUi();
-      card1.classList.remove("encouraging", "answered-celebrate", "paused", "blank-standby", "topic-banner-standby");
+      card1.classList.remove("encouraging", "answered-celebrate", "paused", "blank-standby", "mode-banner-standby");
       word1.classList.remove("encouraging", "answered-celebrate", "paused");
       rebuildLaneSegments();
       applyLaneProgress(0, false, false);
@@ -1153,18 +1256,18 @@
       isSpinning = false;
       isPaused = true;
       isBlankStandby = true;
-      isTopicBannerStandby = false;
+      isModeBannerStandby = false;
       elapsedBeforePause = 0;
       lastLitCount = 0;
       revealed = false;
       current1 = null;
-      card1.classList.remove("pop", "spinning", "encouraging", "answered-celebrate", "topic-banner-standby");
+      card1.classList.remove("pop", "spinning", "encouraging", "answered-celebrate", "mode-banner-standby");
       syncStopUi();
       renderCard();
     }
 
-    function enterTopicBannerStandby() {
-      if (!hasValidTopic()) {
+    function enterModeBannerStandby() {
+      if (!hasValidMode()) {
         enterBlankStandby();
         return;
       }
@@ -1174,7 +1277,7 @@
       isSpinning = false;
       isPaused = true;
       isBlankStandby = false;
-      isTopicBannerStandby = true;
+      isModeBannerStandby = true;
       elapsedBeforePause = 0;
       lastLitCount = 0;
       revealed = false;
@@ -1185,8 +1288,9 @@
     }
 
     function stopAndCelebrateAnswer() {
-      if (isSpinning || isBlankStandby || isTopicBannerStandby || !current1) return;
-      elapsedBeforePause = Math.min(TIME_LIMIT_MS, elapsedBeforePause + (performance.now() - timerStart));
+      if (isSpinning || isBlankStandby || isModeBannerStandby || !current1) return;
+      const limitMs = getTimeLimitMs();
+      elapsedBeforePause = Math.min(limitMs, elapsedBeforePause + (performance.now() - timerStart));
       stopTimerLoop();
       isPaused = true;
       revealed = true;
@@ -1203,10 +1307,11 @@
     }
 
     function toggleStop() {
-      if (isSpinning || encouragingEnd || isBlankStandby || isTopicBannerStandby) return;
+      if (isSpinning || encouragingEnd || isBlankStandby || isModeBannerStandby) return;
+      const limitMs = getTimeLimitMs();
       if (!isPaused) {
         isPaused = true;
-        elapsedBeforePause = Math.min(TIME_LIMIT_MS, elapsedBeforePause + (performance.now() - timerStart));
+        elapsedBeforePause = Math.min(limitMs, elapsedBeforePause + (performance.now() - timerStart));
         stopTimerLoop();
         syncStopUi();
         playTick(440, 0.05, 0.07);
@@ -1222,12 +1327,13 @@
     }
 
     function toggleReveal() {
-      if (isSpinning || isBlankStandby || isTopicBannerStandby || !current1) return;
+      if (isSpinning || isBlankStandby || isModeBannerStandby || !current1) return;
       revealed = !revealed;
       renderCard();
       playTick(revealed ? 780 : 520, 0.06, 0.09);
     }
 
+    // 1周するまで被らないプール管理
     function refillPool() {
       pool = [...getActiveItems()];
       for (let i = pool.length - 1; i > 0; i--) {
@@ -1236,10 +1342,10 @@
       }
     }
 
-    function drawOne(excludeWord = null) {
+    function drawOne(excludeKey = null) {
       if (pool.length === 0) refillPool();
       if (pool.length === 0) return null;
-      let idx = pool.findIndex((item) => item.word !== excludeWord);
+      let idx = pool.findIndex((item) => getItemKey(item) !== excludeKey);
       if (idx === -1) {
         refillPool();
         idx = 0;
@@ -1330,14 +1436,28 @@
       });
     }
 
+    // ルーレット回転中に文字サイズがガタガタ変わらないよう、最長単語に収まる一定サイズを算出
+    function getSpinScale(items) {
+      if (!items || items.length === 0) return 1;
+      let longest = items[0];
+      for (const it of items) {
+        if ((it.word || "").length > (longest.word || "").length) {
+          longest = it;
+        }
+      }
+      renderWord(word1, longest, false);
+      const raw = parseFloat(word1.style.getPropertyValue("--word-scale") || "1");
+      return Math.max(0.05, raw * 0.94);
+    }
+
     function spinNext() {
-      if (isSpinning || !hasValidTopic()) return;
+      if (isSpinning || !hasValidMode()) return;
       const items = getActiveItems();
       stopTimerLoop();
       encouragingEnd = false;
       answeredCelebrate = false;
       isBlankStandby = false;
-      isTopicBannerStandby = false;
+      isModeBannerStandby = false;
       isPaused = false;
       elapsedBeforePause = 0;
       isSpinning = true;
@@ -1345,19 +1465,24 @@
       syncStopUi();
       applyLaneProgress(0, false, false);
 
-      const target1 = drawOne();
+      const target1 = drawOne(getItemKey(current1));
+      const spinScale = getSpinScale(items);
 
-      card1.classList.remove("pop", "encouraging", "answered-celebrate", "blank-standby", "topic-banner-standby");
+      card1.classList.remove("pop", "encouraging", "answered-celebrate", "blank-standby", "mode-banner-standby");
       card1.classList.add("spinning");
 
       let step = 0;
       const totalSteps = 8;
+      const showSpinStep = () => {
+        const rnd1 = items[Math.floor(Math.random() * items.length)];
+        renderWord(word1, rnd1, false, spinScale);
+      };
+
+      showSpinStep();
+      playTick(460, 0.035, 0.07);
+
       const roll = setInterval(() => {
         step++;
-        const rnd1 = items[Math.floor(Math.random() * items.length)];
-        renderWord(word1, rnd1, false);
-        playTick(460 + step * 35, 0.035, 0.07);
-
         if (step >= totalSteps) {
           clearInterval(roll);
           current1 = target1;
@@ -1369,17 +1494,20 @@
           playStopChime();
           isSpinning = false;
           startTimer();
+        } else {
+          showSpinStep();
+          playTick(460 + step * 35, 0.035, 0.07);
         }
       }, 75);
     }
 
     function handleSpaceAction() {
       if (isSpinning) return;
-      const isStandby = isBlankStandby || isTopicBannerStandby;
+      const isStandby = isBlankStandby || isModeBannerStandby;
       const isTimerRunning = !isStandby && !isPaused && !encouragingEnd && !answeredCelebrate;
       if (isTimerRunning) {
         stopAndCelebrateAnswer();
-      } else if (hasValidTopic()) {
+      } else if (hasValidMode()) {
         spinNext();
       }
     }
@@ -1390,11 +1518,11 @@
       if (soundOn) playTick(660, 0.06, 0.08);
     }
 
-    function applyTopicChange(newTopic) {
-      selectedTopic = newTopic;
+    function applyModeChange(newMode) {
+      selectedMode = newMode;
       refillPool();
-      if (hasValidTopic()) {
-        enterTopicBannerStandby();
+      if (hasValidMode()) {
+        enterModeBannerStandby();
         playTick(620, 0.05, 0.07);
       } else {
         enterBlankStandby();
@@ -1403,8 +1531,8 @@
 
     function resetAll() {
       refillPool();
-      if (hasValidTopic()) {
-        enterTopicBannerStandby();
+      if (hasValidMode()) {
+        enterModeBannerStandby();
         playTick(580, 0.06, 0.08);
       } else {
         enterBlankStandby();
@@ -1415,10 +1543,16 @@
       renderCard();
     });
 
-    topicSelect.addEventListener("change", (e) => {
+    if (document.fonts && document.fonts.ready) {
+      document.fonts.ready.then(() => {
+        renderCard();
+      });
+    }
+
+    modeSelect.addEventListener("change", (e) => {
       e.stopPropagation();
-      applyTopicChange(e.target.value);
-      topicSelect.blur();
+      applyModeChange(e.target.value);
+      modeSelect.blur();
     });
 
     word1.addEventListener("click", (e) => {
@@ -1438,7 +1572,7 @@
     });
 
     document.addEventListener("keydown", (e) => {
-      if (document.activeElement === topicSelect) return;
+      if (document.activeElement === modeSelect) return;
       if (e.code === "Space") {
         e.preventDefault();
         handleSpaceAction();
