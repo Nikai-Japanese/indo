@@ -657,8 +657,8 @@
       <select id="mode-select" class="mode-select" aria-label="步驟">
         <option value="" selected>請選擇步驟...</option>
         <option value="verbs">1. 動詞 (5秒)</option>
-        <option value="nouns">2. 名詞 (5秒)</option>
-        <option value="greetings">3. 問候與回應 (5秒)</option>
+        <option value="greetings">2. 問候與回應 (5秒)</option>
+        <option value="vocab_practice">3. 遊戲單字練習 (5秒)</option>
         <option value="gesture">4. 比手畫腳 (20秒)</option>
         <option value="numbers_1_9">5. 數字 1–9 (5秒)</option>
         <option value="numbers_tens">6. 數字 10–100 (10秒)</option>
@@ -681,8 +681,8 @@
     // Judul tahap dalam bahasa Indonesia
     const MODE_LABELS_ID = {
       verbs: "Kata Kerja",
-      nouns: "Kata Benda",
       greetings: "Salam & Respons",
+      vocab_practice: "Kosakata",
       gesture: "Tebak Gaya",
       numbers_1_9: "Angka",
       numbers_tens: "Angka",
@@ -701,16 +701,7 @@
       { word: "datang", showBlank: true, meaning: "來" }
     ];
 
-    // 2. Kata Benda (5d)
-    const NOUN_ITEMS = [
-      { word: "ayat",    showBlank: true, meaning: "經文" },
-      { word: "brosur",  showBlank: true, meaning: "冊子" },
-      { word: "risalah", showBlank: true, meaning: "傳單" },
-      { word: "rumah",   showBlank: true, meaning: "家 / 房子" },
-      { word: "nama",    showBlank: true, meaning: "名字" }
-    ];
-
-    // 3. Salam & Respons (5d)
+    // 2. Salam & Respons (5d)
     const GREETING_ITEMS = [
       { word: "Halo",         showBlank: true, meaning: "你好 / 哈囉" },
       { word: "Permisi",      showBlank: true, meaning: "不好意思 / 打擾一下" },
@@ -724,49 +715,41 @@
       { word: "Selamat pagi", showBlank: true, meaning: "早安" }
     ];
 
-    // 4. Tebak Gaya / Permainan Gerakan (20 detik, 40 kata, tanpa bagian kosong)
-    const GESTURE_ITEMS = [
-      { word: "makan",      showBlank: false, meaning: "吃" },
-      { word: "minum",      showBlank: false, meaning: "喝" },
-      { word: "tidur",      showBlank: false, meaning: "睡覺" },
-      { word: "lari",       showBlank: false, meaning: "跑步" },
-      { word: "nyanyi",     showBlank: false, meaning: "唱歌" },
-      { word: "baca",       showBlank: false, meaning: "讀 / 閱讀" },
-      { word: "tulis",      showBlank: false, meaning: "寫 / 寫字" },
-      { word: "masak",      showBlank: false, meaning: "煮菜 / 做飯" },
-      { word: "foto",       showBlank: false, meaning: "拍照 / 照片" },
-      { word: "jalan",      showBlank: false, meaning: "走路" },
-      { word: "besar",      showBlank: false, meaning: "大" },
-      { word: "kecil",      showBlank: false, meaning: "小" },
-      { word: "panas",      showBlank: false, meaning: "熱" },
-      { word: "dingin",     showBlank: false, meaning: "冷" },
-      { word: "enak",       showBlank: false, meaning: "好吃" },
-      { word: "senang",     showBlank: false, meaning: "開心 / 高興" },
-      { word: "marah",      showBlank: false, meaning: "生氣" },
-      { word: "menangis",   showBlank: false, meaning: "哭 / 哭泣" },
-      { word: "capek",      showBlank: false, meaning: "累" },
-      { word: "lapar",      showBlank: false, meaning: "餓" },
-      { word: "kucing",     showBlank: false, meaning: "貓" },
-      { word: "anjing",     showBlank: false, meaning: "狗" },
-      { word: "burung",     showBlank: false, meaning: "鳥" },
-      { word: "ikan",       showBlank: false, meaning: "魚" },
-      { word: "monyet",     showBlank: false, meaning: "猴子" },
-      { word: "gajah",      showBlank: false, meaning: "大象" },
-      { word: "kuda",       showBlank: false, meaning: "馬" },
-      { word: "ular",       showBlank: false, meaning: "蛇" },
-      { word: "mobil",      showBlank: false, meaning: "汽車" },
-      { word: "motor",      showBlank: false, meaning: "機車" },
-      { word: "pesawat",    showBlank: false, meaning: "飛機" },
-      { word: "sepeda",     showBlank: false, meaning: "腳踏車" },
-      { word: "kereta api", showBlank: false, meaning: "火車" },
-      { word: "kapal",      showBlank: false, meaning: "船" },
-      { word: "merah",      showBlank: false, meaning: "紅色" },
-      { word: "biru",       showBlank: false, meaning: "藍色" },
-      { word: "hitam",      showBlank: false, meaning: "黑色" },
-      { word: "putih",      showBlank: false, meaning: "白色" },
-      { word: "rumah",      showBlank: false, meaning: "房子 / 家" },
-      { word: "taman",      showBlank: false, meaning: "公園" }
+    // 18 kata pilihan untuk latihan (langkah 3) & tebak gaya (langkah 4)
+    const GESTURE_BASE_WORDS = [
+      { word: "makan",    meaning: "吃" },
+      { word: "minum",    meaning: "喝" },
+      { word: "tidur",    meaning: "睡覺" },
+      { word: "jalan",    meaning: "走路" },
+      { word: "baca",     meaning: "讀 / 閱讀" },
+      { word: "tulis",    meaning: "寫 / 寫字" },
+      { word: "foto",     meaning: "拍照 / 照片" },
+      { word: "dengar",   meaning: "聽" },
+      { word: "bicara",   meaning: "說 / 說話" },
+      { word: "besar",    meaning: "大" },
+      { word: "kecil",    meaning: "小" },
+      { word: "panas",    meaning: "熱" },
+      { word: "senang",   meaning: "開心 / 高興" },
+      { word: "menangis", meaning: "哭 / 哭泣" },
+      { word: "mobil",    meaning: "汽車" },
+      { word: "motor",    meaning: "機車" },
+      { word: "rumah",    meaning: "家 / 房子" },
+      { word: "taman",    meaning: "公園" }
     ];
+
+    // 3. Latihan Kosakata sebelum Tebak Gaya (5d, 18 kata, dengan bagian kosong)
+    const VOCAB_PRACTICE_ITEMS = GESTURE_BASE_WORDS.map((item) => ({
+      word: item.word,
+      meaning: item.meaning,
+      showBlank: true
+    }));
+
+    // 4. Tebak Gaya / Permainan Gerakan (20d, 18 kata yang sama, tanpa bagian kosong)
+    const GESTURE_ITEMS = GESTURE_BASE_WORDS.map((item) => ({
+      word: item.word,
+      meaning: item.meaning,
+      showBlank: false
+    }));
 
     // 5. Angka 1–9 (5d)
     const NUMBERS_1_9_ITEMS = Array.from({ length: 9 }, (_, i) => ({
@@ -886,8 +869,8 @@
 
     const MODE_ITEMS = {
       verbs: VERB_ITEMS,
-      nouns: NOUN_ITEMS,
       greetings: GREETING_ITEMS,
+      vocab_practice: VOCAB_PRACTICE_ITEMS,
       gesture: GESTURE_ITEMS,
       numbers_1_9: NUMBERS_1_9_ITEMS,
       numbers_tens: NUMBERS_TENS_ITEMS,
