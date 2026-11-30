@@ -981,11 +981,11 @@
 
   <footer>
     <div class="footer-controls">
-      <button id="next-foot-btn" type="button" class="foot-btn"><kbd>Space</kbd> <span id="space-action-label">Mulai / Stop</span></button>
-      <button id="reveal-foot-btn" type="button" class="foot-btn"><kbd>Enter</kbd> Lihat Jawaban</button>
-      <button id="stop-foot-btn" type="button" class="foot-btn"><kbd>P</kbd> <span id="stop-label">Jeda</span></button>
-      <button id="sound-foot-btn" type="button" class="foot-btn"><kbd>S</kbd> <span id="sound-label">Suara Nyala</span></button>
-      <button id="reset-foot-btn" type="button" class="foot-btn"><kbd>R</kbd> Ulangi</button>
+      <button id="next-foot-btn" type="button" class="foot-btn"><kbd>Space</kbd> <span id="space-action-label">開始 / 停止</span></button>
+      <button id="reveal-foot-btn" type="button" class="foot-btn"><kbd>Enter</kbd> 顯示答案</button>
+      <button id="stop-foot-btn" type="button" class="foot-btn"><kbd>P</kbd> <span id="stop-label">暫停</span></button>
+      <button id="sound-foot-btn" type="button" class="foot-btn"><kbd>S</kbd> <span id="sound-label">聲音開</span></button>
+      <button id="reset-foot-btn" type="button" class="foot-btn"><kbd>R</kbd> 重新開始</button>
     </div>
 
     <div class="mode-wrap" onclick="event.stopPropagation()">
@@ -1527,11 +1527,11 @@
       const isStandby = isBlankStandby || isModeBannerStandby;
       const pairActive = isPairDrawMode() && !isStandby;
       const isTimerRunning = !pairActive && !isStandby && !isPaused && !encouragingEnd && !answeredCelebrate;
-      stopLabel.textContent = isPaused ? "Lanjut" : "Jeda";
+      stopLabel.textContent = isPaused ? "繼續" : "暫停";
       stopBtn.classList.toggle("active", !pairActive && !isStandby && isPaused && !answeredCelebrate);
       spaceActionLabel.textContent = isPairDrawMode()
-        ? "Undi Pasangan"
-        : (isTimerRunning ? "Stop & Jawab" : "Kata Berikutnya");
+        ? "抽籤配對"
+        : (isTimerRunning ? "停止作答" : "下一題");
       card1.classList.toggle("paused", !pairActive && !isStandby && isPaused);
       card1.classList.toggle("pair-draw-active", pairActive);
       card1.classList.toggle("blank-standby", isBlankStandby);
@@ -2508,7 +2508,7 @@
 
     function toggleSound() {
       soundOn = !soundOn;
-      soundLabel.textContent = soundOn ? "Suara Nyala" : "Suara Mati";
+      soundLabel.textContent = soundOn ? "聲音開" : "聲音關";
       if (soundOn) playTick(660, 0.06, 0.08);
     }
 
