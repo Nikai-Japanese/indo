@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="id">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Indonesian Speaking Drill</title>
+  <title>Latihan Berbicara Bahasa Indonesia</title>
   <style>
     :root {
       --bg: #070d19;
@@ -47,7 +47,7 @@
       padding: 2px 2px 1px;
     }
 
-    /* 外枠（直角の四角・画面ギリギリまで拡大） */
+    /* Bingkai luar */
     .card {
       position: relative;
       background: #0b1322;
@@ -79,7 +79,6 @@
       border-color: rgba(148, 163, 184, 0.38);
     }
 
-    /* 正解ストップ時 */
     .card.answered-celebrate {
       border-color: rgba(250, 204, 21, 0.92);
       box-shadow:
@@ -87,7 +86,6 @@
         0 12px 36px rgba(0, 0, 0, 0.65);
     }
 
-    /* タイムアップ時の応援モード */
     .card.encouraging {
       border-color: rgba(251, 113, 133, 0.88);
       box-shadow:
@@ -95,7 +93,7 @@
         0 12px 36px rgba(0, 0, 0, 0.65);
     }
 
-    /* 外枠と内枠の「線の間」に並ぶタイマーレーンセグメント群 */
+    /* Jalur segmen timer */
     .lane-segments {
       position: absolute;
       inset: 0;
@@ -124,7 +122,7 @@
         0 0 calc(14px + var(--glow-strength) * 24px) color-mix(in srgb, var(--seg-color) 75%, transparent);
     }
 
-    /* 内枠（直角の四角・絶対に2行にしない・上下左右対称で中央配置） */
+    /* Bingkai dalam */
     .word-box {
       position: relative;
       z-index: 2;
@@ -200,7 +198,6 @@
       transform: translateY(0) scale(1);
     }
 
-    /* 成功時：内枠の左上に均等な余白で表示するバナー */
     .celebrate-banner {
       position: absolute;
       top: 72px;
@@ -232,7 +229,6 @@
       animation: popTopLeftSkew 2.2s cubic-bezier(0.16, 1, 0.3, 1) forwards;
     }
 
-    /* 時間切れ時：内枠の右上に均等な余白で表示するバナー */
     .encouraging-banner {
       position: absolute;
       top: 72px;
@@ -312,7 +308,6 @@
       }
     }
 
-    /* モード選択時に中央へ大きく表示するモード名 */
     .mode-title {
       display: inline-flex;
       align-items: center;
@@ -328,7 +323,6 @@
       z-index: 2;
     }
 
-    /* 単語（動詞・名詞・挨拶・聖書）用の文字 */
     .char {
       display: inline-flex;
       align-items: center;
@@ -343,7 +337,6 @@
       z-index: 2;
     }
 
-    /* 作文モード用 2語ペア表示 */
     .pair-word {
       display: inline-flex;
       align-items: center;
@@ -376,7 +369,6 @@
       z-index: 2;
     }
 
-    /* 数字モード（1〜100）用の超特大文字 */
     .number-display {
       display: inline-flex;
       align-items: center;
@@ -396,7 +388,6 @@
       flex-shrink: 0;
     }
 
-    /* 空欄スロット：他と完全に同じサイズ・ベースライン＋すっきりした下線バー */
     .blank-slot {
       position: relative;
       display: inline-flex;
@@ -538,7 +529,7 @@
     }
 
     /* ============================================================
-       Kahoot!風 スマホ参加型クイズオーバーレイ（ホスト＋スマホ共通）
+       Layar Kuis Langsung Kahoot (Host & HP Peserta)
        ============================================================ */
     .quiz-overlay {
       position: fixed;
@@ -597,6 +588,8 @@
       font-size: 1rem;
       font-weight: 800;
       cursor: pointer;
+      touch-action: manipulation;
+      -webkit-tap-highlight-color: transparent;
       transition: transform 0.12s ease, opacity 0.15s ease, background-color 0.15s ease;
     }
 
@@ -634,10 +627,10 @@
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      padding: 20px;
-      gap: 20px;
+      padding: 16px 22px;
+      gap: 16px;
       width: 100%;
-      max-width: 1200px;
+      max-width: 1320px;
       margin: 0 auto;
     }
 
@@ -694,14 +687,6 @@
       display: block;
     }
 
-    .pin-display {
-      font-size: clamp(2.1rem, 4.5vw, 3.4rem);
-      font-weight: 900;
-      letter-spacing: 0.12em;
-      color: var(--warn);
-      font-family: monospace;
-    }
-
     .players-list {
       display: flex;
       flex-wrap: wrap;
@@ -723,32 +708,54 @@
       background: #000000;
       border: 2px solid rgba(255, 255, 255, 0.25);
       border-radius: 16px;
-      padding: 28px 20px;
+      padding: 20px;
       text-align: center;
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 10px;
+      gap: 12px;
     }
 
     .host-prompt-sub {
       color: var(--accent);
-      font-size: clamp(1rem, 2vw, 1.4rem);
-      font-weight: 700;
-    }
-
-    .host-prompt-main {
-      font-size: clamp(2.6rem, 6vw, 5.2rem);
+      font-size: clamp(1.4rem, 2.8vw, 2.2rem);
       font-weight: 900;
-      line-height: 1.15;
-      color: #ffffff;
-      word-break: break-word;
     }
 
+    .visual-emoji {
+      font-size: clamp(3.6rem, 8vw, 6.2rem);
+      line-height: 1.2;
+      letter-spacing: 0.08em;
+    }
+
+    .visual-color-swatch {
+      width: clamp(100px, 14vw, 150px);
+      height: clamp(100px, 14vw, 150px);
+      border-radius: 26px;
+      border: 4px solid rgba(255, 255, 255, 0.55);
+    }
+
+    .player-visual-emoji {
+      font-size: 2.6rem;
+      line-height: 1.25;
+      letter-spacing: 0.06em;
+    }
+
+    .player-visual-swatch {
+      width: 64px;
+      height: 64px;
+      border-radius: 14px;
+      border: 3px solid rgba(255, 255, 255, 0.55);
+      margin: 4px auto 0;
+    }
+
+    /* 4つの選択肢を大きく表示（モニター側） */
     .choices-grid {
+      flex: 1;
+      min-height: 220px;
       display: grid;
       grid-template-columns: 1fr 1fr;
-      gap: 14px;
+      gap: 16px;
       width: 100%;
     }
 
@@ -756,14 +763,14 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 12px;
-      padding: 18px 20px;
-      border-radius: 14px;
-      font-size: clamp(1.2rem, 2.5vw, 1.9rem);
+      gap: 16px;
+      padding: 24px 28px;
+      border-radius: 18px;
+      font-size: clamp(2rem, 4.2vw, 3.6rem);
       font-weight: 900;
       color: #ffffff;
-      border: 3px solid rgba(255, 255, 255, 0.2);
-      cursor: pointer;
+      border: 3px solid rgba(255, 255, 255, 0.22);
+      cursor: default;
       transition: transform 0.1s ease, opacity 0.2s ease, border-color 0.2s ease;
     }
 
@@ -778,13 +785,13 @@
 
     .choice-tile.correct-mark {
       border-color: #fef08a;
-      box-shadow: 0 0 28px rgba(250, 204, 21, 0.55);
-      transform: scale(1.02);
+      box-shadow: 0 0 32px rgba(250, 204, 21, 0.6);
+      transform: scale(1.015);
     }
 
     .choice-shape {
-      font-size: 1.3em;
-      opacity: 0.9;
+      font-size: 1.05em;
+      opacity: 0.92;
       flex-shrink: 0;
     }
 
@@ -796,36 +803,20 @@
 
     .choice-count {
       background: rgba(0, 0, 0, 0.35);
-      padding: 4px 12px;
+      padding: 6px 16px;
       border-radius: 999px;
-      font-size: 0.85em;
+      font-size: 0.52em;
+      flex-shrink: 0;
     }
 
-    .leaderboard-row {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 10px 16px;
-      background: rgba(255, 255, 255, 0.06);
-      border-radius: 10px;
-      font-size: 1.15rem;
-      font-weight: 800;
-    }
-
-    .leaderboard-row.top1 {
-      background: rgba(250, 204, 21, 0.2);
-      border: 1px solid rgba(250, 204, 21, 0.6);
-      color: #fef08a;
-    }
-
-    /* スマホプレイヤー用大ボタン */
+    /* スマホ側 4つの回答ボタンを大きく・押しやすく */
     .player-choices-grid {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      gap: 12px;
+      gap: 14px;
       width: 100%;
       flex: 1;
-      min-height: 280px;
+      min-height: 320px;
     }
 
     .player-choice-btn {
@@ -833,16 +824,25 @@
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      gap: 8px;
-      padding: 18px 12px;
-      border-radius: 16px;
-      border: 3px solid rgba(255, 255, 255, 0.25);
+      gap: 10px;
+      padding: 20px 12px;
+      min-height: 110px;
+      border-radius: 18px;
+      border: 3px solid rgba(255, 255, 255, 0.28);
       color: #ffffff;
-      font-size: clamp(1.15rem, 4.8vw, 1.7rem);
+      font-size: clamp(1.7rem, 6.8vw, 2.6rem);
       font-weight: 900;
+      line-height: 1.15;
       cursor: pointer;
       text-align: center;
       word-break: break-word;
+      touch-action: manipulation;
+      -webkit-tap-highlight-color: transparent;
+      appearance: none;
+    }
+
+    .player-choice-btn span {
+      pointer-events: none;
     }
 
     .player-choice-btn.c0 { background: #e11d48; }
@@ -851,7 +851,7 @@
     .player-choice-btn.c3 { background: #059669; }
 
     .player-choice-btn:active {
-      transform: scale(0.97);
+      transform: scale(0.96);
     }
 
     .player-result-banner {
@@ -874,7 +874,6 @@
       color: #fff1f2;
     }
 
-    /* スマホ・小型画面向け調整 */
     @media (max-width: 768px) {
       main {
         padding: 2px;
@@ -946,8 +945,14 @@
         grid-template-columns: 1fr;
       }
 
+      .quiz-body {
+        padding: 12px;
+        gap: 12px;
+      }
+
       .player-choices-grid {
-        grid-template-columns: 1fr;
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
       }
     }
   </style>
@@ -961,41 +966,41 @@
 
   <footer>
     <div class="footer-controls">
-      <button id="next-foot-btn" type="button" class="foot-btn"><kbd>Space</kbd> <span id="space-action-label">Start / Stop</span></button>
-      <button id="reveal-foot-btn" type="button" class="foot-btn"><kbd>Enter</kbd> Reveal</button>
-      <button id="stop-foot-btn" type="button" class="foot-btn"><kbd>P</kbd> <span id="stop-label">Pause</span></button>
-      <button id="sound-foot-btn" type="button" class="foot-btn"><kbd>S</kbd> <span id="sound-label">Sound On</span></button>
-      <button id="reset-foot-btn" type="button" class="foot-btn"><kbd>R</kbd> Reset</button>
+      <button id="next-foot-btn" type="button" class="foot-btn"><kbd>Space</kbd> <span id="space-action-label">Mulai / Stop</span></button>
+      <button id="reveal-foot-btn" type="button" class="foot-btn"><kbd>Enter</kbd> Lihat Jawaban</button>
+      <button id="stop-foot-btn" type="button" class="foot-btn"><kbd>P</kbd> <span id="stop-label">Jeda</span></button>
+      <button id="sound-foot-btn" type="button" class="foot-btn"><kbd>S</kbd> <span id="sound-label">Suara Nyala</span></button>
+      <button id="reset-foot-btn" type="button" class="foot-btn"><kbd>R</kbd> Ulangi</button>
     </div>
 
     <div class="mode-wrap" onclick="event.stopPropagation()">
-      <label for="mode-select">Step:</label>
-      <select id="mode-select" class="mode-select" aria-label="Step">
-        <option value="" selected>Choose a step...</option>
-        <option value="verbs">1. Verbs (5s)</option>
-        <option value="nouns">2. Nouns (5s)</option>
-        <option value="greetings">3. Greetings & Responses (5s)</option>
-        <option value="sentences">4. Make Sentences (10s)</option>
-        <option value="numbers_1_9">5. Numbers 1–9 (5s)</option>
-        <option value="numbers_tens">6. Numbers 10–100 (10s)</option>
-        <option value="numbers_1_100">7. Numbers 1–100 Random (10s)</option>
-        <option value="hebrew_bible">8. Hebrew Bible (7s)</option>
-        <option value="greek_scriptures">9. Greek Scriptures (7s)</option>
-        <option value="chapters_verses">10. Chapters & Verses (10s)</option>
+      <label for="mode-select">Tahap:</label>
+      <select id="mode-select" class="mode-select" aria-label="Tahap">
+        <option value="" selected>Pilih tahap...</option>
+        <option value="verbs">1. Kata Kerja (5d)</option>
+        <option value="nouns">2. Kata Benda (5d)</option>
+        <option value="greetings">3. Salam & Respons (5d)</option>
+        <option value="sentences">4. Buat Kalimat (10d)</option>
+        <option value="numbers_1_9">5. Angka 1–9 (5d)</option>
+        <option value="numbers_tens">6. Angka 10–100 (10d)</option>
+        <option value="numbers_1_100">7. Angka 1–100 Acak (10d)</option>
+        <option value="hebrew_bible">8. Alkitab Ibrani (7d)</option>
+        <option value="greek_scriptures">9. Kitab Yunani (7d)</option>
+        <option value="chapters_verses">10. Pasal & Ayat (10d)</option>
       </select>
-      <button id="quiz-open-btn" type="button" class="quiz-launch-btn">Quiz (Kahoot)</button>
+      <button id="quiz-open-btn" type="button" class="quiz-launch-btn">Kuis (Kahoot)</button>
     </div>
   </footer>
 
-  <!-- Kahoot!風 スマホ参加型クイズ用オーバーレイ -->
+  <!-- Overlay Kuis Kahoot -->
   <div id="quiz-overlay" class="quiz-overlay" onclick="event.stopPropagation()">
     <div class="quiz-topbar">
       <div class="quiz-brand">
-        <span>Indonesian Live Quiz</span>
-        <span id="quiz-status-pill" class="quiz-pill">Setup</span>
+        <span id="quiz-brand-title">Kuis Bahasa Indonesia</span>
+        <span id="quiz-status-pill" class="quiz-pill">Pengaturan</span>
       </div>
       <div style="display:flex; gap:10px; align-items:center;">
-        <button id="quiz-close-btn" type="button" class="quiz-btn secondary">Back to Drill</button>
+        <button id="quiz-close-btn" type="button" class="quiz-btn secondary">Kembali ke Latihan</button>
       </div>
     </div>
     <div id="quiz-body" class="quiz-body"></div>
@@ -1007,14 +1012,32 @@
     const LONG_TIME_LIMIT_MS = 10000;
     const SEGMENT_COUNT = 360;
 
-    // 公開用サイトURL（LINE共有リンク・QRコードのベースURL）
+    // URL Publik untuk tautan LINE & QR Code
     const PUBLIC_BASE_URL = "https://nikai-japanese.github.io/indo/";
 
-    // Firebase Realtime Database URL をここに貼っておくと毎回入力不要になります
-    // 例: "https://my-indonesian-quiz-default-rtdb.asia-southeast1.firebasedatabase.app"
+    // Tempel URL Firebase Realtime Database di sini jika ingin tersimpan permanen
     const FIREBASE_DB_URL = "";
 
-    // ステップ選択時に中央へ表示するインドネシア語タイトル
+    // Daftar nama siswa (urut abjad A-Z)
+    const STUDENT_NAMES = [
+      "Haru",
+      "Kim",
+      "Koko",
+      "Mawar",
+      "Melati",
+      "Nora",
+      "Olivia",
+      "Puni",
+      "Samuel",
+      "Sara",
+      "Suli",
+      "Vika",
+      "Yani",
+      "Yiling",
+      "Yolan"
+    ];
+
+    // Judul tahap dalam bahasa Indonesia
     const MODE_LABELS_ID = {
       verbs: "Kata Kerja",
       nouns: "Kata Benda",
@@ -1028,73 +1051,72 @@
       chapters_verses: "Pasal & Ayat"
     };
 
-    // 1. 動詞 5語（空欄あり・5秒）
+    // 1. Kata Kerja (5d)
     const VERB_ITEMS = [
-      { word: "baca",   blank: 1, showBlank: true, meaning: "読む" },
-      { word: "lihat",  blank: 2, showBlank: true, meaning: "見る" },
-      { word: "dengar", blank: 2, showBlank: true, meaning: "聞く" },
-      { word: "bicara", blank: 2, showBlank: true, meaning: "話す" },
-      { word: "datang", blank: 2, showBlank: true, meaning: "来る" }
+      { word: "baca",   blank: 1, showBlank: true },
+      { word: "lihat",  blank: 2, showBlank: true },
+      { word: "dengar", blank: 2, showBlank: true },
+      { word: "bicara", blank: 2, showBlank: true },
+      { word: "datang", blank: 2, showBlank: true }
     ];
 
-    // 2. 伝道で使う名詞 5語（空欄あり・5秒）
+    // 2. Kata Benda (5d)
     const NOUN_ITEMS = [
-      { word: "ayat",    blank: 1, showBlank: true, meaning: "聖句" },
-      { word: "brosur",  blank: 2, showBlank: true, meaning: "ブロシュアー" },
-      { word: "risalah", blank: 3, showBlank: true, meaning: "パンフレット / トラクト" },
-      { word: "rumah",   blank: 2, showBlank: true, meaning: "家" },
-      { word: "nama",    blank: 1, showBlank: true, meaning: "名前" }
+      { word: "ayat",    blank: 1, showBlank: true },
+      { word: "brosur",  blank: 2, showBlank: true },
+      { word: "risalah", blank: 3, showBlank: true },
+      { word: "rumah",   blank: 2, showBlank: true },
+      { word: "nama",    blank: 1, showBlank: true }
     ];
 
-    // 3. 挨拶と相槌 10語（空欄あり・5秒）
+    // 3. Salam & Respons (5d)
     const GREETING_ITEMS = [
-      { word: "Halo",         blank: 1, showBlank: true, meaning: "こんにちは / ハロー" },
-      { word: "Permisi",      blank: 3, showBlank: true, meaning: "すみません / 失礼します" },
-      { word: "Maaf",         blank: 1, showBlank: true, meaning: "ごめんなさい / すみません" },
-      { word: "Silakan",      blank: 2, showBlank: true, meaning: "どうぞ" },
-      { word: "Baik",         blank: 1, showBlank: true, meaning: "はい / 元気です" },
-      { word: "Betul",        blank: 2, showBlank: true, meaning: "その通りです" },
-      { word: "Terima kasih", blank: 4, showBlank: true, meaning: "ありがとうございます" },
-      { word: "Sama-sama",    blank: 6, showBlank: true, meaning: "どういたしまして" },
-      { word: "Apa kabar",    blank: 5, showBlank: true, meaning: "お元気ですか" },
-      { word: "Selamat pagi", blank: 2, showBlank: true, meaning: "おはようございます" }
+      { word: "Halo",         blank: 1, showBlank: true },
+      { word: "Permisi",      blank: 3, showBlank: true },
+      { word: "Maaf",         blank: 1, showBlank: true },
+      { word: "Silakan",      blank: 2, showBlank: true },
+      { word: "Baik",         blank: 1, showBlank: true },
+      { word: "Betul",        blank: 2, showBlank: true },
+      { word: "Terima kasih", blank: 4, showBlank: true },
+      { word: "Sama-sama",    blank: 6, showBlank: true },
+      { word: "Apa kabar",    blank: 5, showBlank: true },
+      { word: "Selamat pagi", blank: 2, showBlank: true }
     ];
 
-    // 4. 2語ペアで作る作文用（10秒）
+    // 4. Buat Kalimat - 2 Kata (10d)
     const SENTENCE_ITEMS = [
-      { pair: ["mau",   "baca"],    meaning: "読みたい" },
-      { pair: ["bisa",  "baca"],    meaning: "読める" },
-      { pair: ["boleh", "baca"],    meaning: "読んでもいい" },
-      { pair: ["saya",  "baca"],    meaning: "私は読む" },
-      { pair: ["mau",   "lihat"],   meaning: "見たい" },
-      { pair: ["bisa",  "lihat"],   meaning: "見られる" },
-      { pair: ["boleh", "lihat"],   meaning: "見てもいい" },
-      { pair: ["mau",   "dengar"],  meaning: "聞きたい" },
-      { pair: ["bisa",  "dengar"],  meaning: "聞ける" },
-      { pair: ["saya",  "dengar"],  meaning: "私は聞く" },
-      { pair: ["mau",   "bicara"],  meaning: "話したい" },
-      { pair: ["bisa",  "bicara"],  meaning: "話せる" },
-      { pair: ["boleh", "bicara"],  meaning: "話してもいい" },
-      { pair: ["mau",   "datang"],  meaning: "来たい" },
-      { pair: ["bisa",  "datang"],  meaning: "来られる" },
-      { pair: ["boleh", "datang"],  meaning: "来てもいい" },
-      { pair: ["baca",  "ayat"],    meaning: "聖句を読む" },
-      { pair: ["lihat", "ayat"],    meaning: "聖句を見る" },
-      { pair: ["ini",   "brosur"],  meaning: "これはブロシュアー" },
-      { pair: ["baca",  "brosur"],  meaning: "ブロシュアーを読む" },
-      { pair: ["ini",   "risalah"], meaning: "これはパンフレット" },
-      { pair: ["baca",  "risalah"], meaning: "パンフレットを読む" },
-      { pair: ["datang", "rumah"],  meaning: "家に来る" },
-      { pair: ["nama",  "saya"],    meaning: "私の名前" }
+      { pair: ["mau",   "baca"] },
+      { pair: ["bisa",  "baca"] },
+      { pair: ["boleh", "baca"] },
+      { pair: ["saya",  "baca"] },
+      { pair: ["mau",   "lihat"] },
+      { pair: ["bisa",  "lihat"] },
+      { pair: ["boleh", "lihat"] },
+      { pair: ["mau",   "dengar"] },
+      { pair: ["bisa",  "dengar"] },
+      { pair: ["saya",  "dengar"] },
+      { pair: ["mau",   "bicara"] },
+      { pair: ["bisa",  "bicara"] },
+      { pair: ["boleh", "bicara"] },
+      { pair: ["mau",   "datang"] },
+      { pair: ["bisa",  "datang"] },
+      { pair: ["boleh", "datang"] },
+      { pair: ["baca",  "ayat"] },
+      { pair: ["lihat", "ayat"] },
+      { pair: ["ini",   "brosur"] },
+      { pair: ["baca",  "brosur"] },
+      { pair: ["ini",   "risalah"] },
+      { pair: ["baca",  "risalah"] },
+      { pair: ["datang", "rumah"] },
+      { pair: ["nama",  "saya"] }
     ].map((item) => ({
       word: `${item.pair[0]} + ${item.pair[1]}`,
       pair: item.pair,
-      meaning: item.meaning,
       blank: -1,
       showBlank: false
     }));
 
-    // 5. 1〜9 のランダム練習（5秒）
+    // 5. Angka 1–9 (5d)
     const NUMBERS_1_9_ITEMS = Array.from({ length: 9 }, (_, i) => ({
       word: String(i + 1),
       num: i + 1,
@@ -1102,7 +1124,7 @@
       showBlank: false
     }));
 
-    // 6. 10〜100 の10刻み練習（10, 20, ..., 100・10秒）
+    // 6. Angka 10–100 (10d)
     const NUMBERS_TENS_ITEMS = Array.from({ length: 10 }, (_, i) => ({
       word: String((i + 1) * 10),
       num: (i + 1) * 10,
@@ -1110,7 +1132,7 @@
       showBlank: false
     }));
 
-    // 7. 1〜100 のランダム練習（10秒）
+    // 7. Angka 1–100 Acak (10d)
     const NUMBERS_1_100_ITEMS = Array.from({ length: 100 }, (_, i) => ({
       word: String(i + 1),
       num: i + 1,
@@ -1118,103 +1140,103 @@
       showBlank: false
     }));
 
-    // 8. ヘブライ語聖書 書名・全39書（空欄あり・7秒）
+    // 8. Alkitab Ibrani (7d)
     const HEBREW_BIBLE_ITEMS = [
-      { word: "Kejadian",     blank: 2, showBlank: true, meaning: "創世記" },
-      { word: "Keluaran",     blank: 3, showBlank: true, meaning: "出エジプト記" },
-      { word: "Imamat",       blank: 2, showBlank: true, meaning: "レビ記" },
-      { word: "Bilangan",     blank: 3, showBlank: true, meaning: "民数記" },
-      { word: "Ulangan",      blank: 2, showBlank: true, meaning: "申命記" },
-      { word: "Yosua",        blank: 2, showBlank: true, meaning: "ヨシュア記" },
-      { word: "Hakim-hakim",  blank: 2, showBlank: true, meaning: "士師記" },
-      { word: "Rut",          blank: 1, showBlank: true, meaning: "ルツ記" },
-      { word: "1 Samuel",     blank: 4, showBlank: true, meaning: "サムエル記第一" },
-      { word: "2 Samuel",     blank: 4, showBlank: true, meaning: "サムエル記第二" },
-      { word: "1 Raja-raja",  blank: 4, showBlank: true, meaning: "列王記第一" },
-      { word: "2 Raja-raja",  blank: 4, showBlank: true, meaning: "列王記第二" },
-      { word: "1 Tawarikh",   blank: 4, showBlank: true, meaning: "歴代誌第一" },
-      { word: "2 Tawarikh",   blank: 4, showBlank: true, meaning: "歴代誌第二" },
-      { word: "Ezra",         blank: 1, showBlank: true, meaning: "エズラ記" },
-      { word: "Nehemia",      blank: 3, showBlank: true, meaning: "ネヘミヤ記" },
-      { word: "Ester",        blank: 2, showBlank: true, meaning: "エステル記" },
-      { word: "Ayub",         blank: 2, showBlank: true, meaning: "ヨブ記" },
-      { word: "Mazmur",       blank: 2, showBlank: true, meaning: "詩編" },
-      { word: "Amsal",        blank: 2, showBlank: true, meaning: "箴言" },
-      { word: "Pengkhotbah",  blank: 4, showBlank: true, meaning: "伝道の書" },
-      { word: "Kidung Agung", blank: 3, showBlank: true, meaning: "ソロモンの雅歌" },
-      { word: "Yesaya",       blank: 2, showBlank: true, meaning: "イザヤ書" },
-      { word: "Yeremia",      blank: 3, showBlank: true, meaning: "エレミヤ書" },
-      { word: "Ratapan",      blank: 3, showBlank: true, meaning: "哀歌" },
-      { word: "Yehezkiel",    blank: 3, showBlank: true, meaning: "エゼキエル書" },
-      { word: "Daniel",       blank: 2, showBlank: true, meaning: "ダニエル書" },
-      { word: "Hosea",        blank: 2, showBlank: true, meaning: "ホセア書" },
-      { word: "Yoel",         blank: 2, showBlank: true, meaning: "ヨエル書" },
-      { word: "Amos",         blank: 2, showBlank: true, meaning: "アモス書" },
-      { word: "Obaja",        blank: 2, showBlank: true, meaning: "オバデヤ書" },
-      { word: "Yunus",        blank: 2, showBlank: true, meaning: "ヨナ書" },
-      { word: "Mikha",        blank: 2, showBlank: true, meaning: "ミカ書" },
-      { word: "Nahum",        blank: 2, showBlank: true, meaning: "ナホム書" },
-      { word: "Habakuk",      blank: 3, showBlank: true, meaning: "ハバクク書" },
-      { word: "Zefanya",      blank: 3, showBlank: true, meaning: "ゼパニヤ書" },
-      { word: "Hagai",        blank: 2, showBlank: true, meaning: "ハガイ書" },
-      { word: "Zakharia",     blank: 3, showBlank: true, meaning: "ゼカリヤ書" },
-      { word: "Maleakhi",     blank: 3, showBlank: true, meaning: "マラキ書" }
+      { word: "Kejadian",     blank: 2, showBlank: true },
+      { word: "Keluaran",     blank: 3, showBlank: true },
+      { word: "Imamat",       blank: 2, showBlank: true },
+      { word: "Bilangan",     blank: 3, showBlank: true },
+      { word: "Ulangan",      blank: 2, showBlank: true },
+      { word: "Yosua",        blank: 2, showBlank: true },
+      { word: "Hakim-hakim",  blank: 2, showBlank: true },
+      { word: "Rut",          blank: 1, showBlank: true },
+      { word: "1 Samuel",     blank: 4, showBlank: true },
+      { word: "2 Samuel",     blank: 4, showBlank: true },
+      { word: "1 Raja-raja",  blank: 4, showBlank: true },
+      { word: "2 Raja-raja",  blank: 4, showBlank: true },
+      { word: "1 Tawarikh",   blank: 4, showBlank: true },
+      { word: "2 Tawarikh",   blank: 4, showBlank: true },
+      { word: "Ezra",         blank: 1, showBlank: true },
+      { word: "Nehemia",      blank: 3, showBlank: true },
+      { word: "Ester",        blank: 2, showBlank: true },
+      { word: "Ayub",         blank: 2, showBlank: true },
+      { word: "Mazmur",       blank: 2, showBlank: true },
+      { word: "Amsal",        blank: 2, showBlank: true },
+      { word: "Pengkhotbah",  blank: 4, showBlank: true },
+      { word: "Kidung Agung", blank: 3, showBlank: true },
+      { word: "Yesaya",       blank: 2, showBlank: true },
+      { word: "Yeremia",      blank: 3, showBlank: true },
+      { word: "Ratapan",      blank: 3, showBlank: true },
+      { word: "Yehezkiel",    blank: 3, showBlank: true },
+      { word: "Daniel",       blank: 2, showBlank: true },
+      { word: "Hosea",        blank: 2, showBlank: true },
+      { word: "Yoel",         blank: 2, showBlank: true },
+      { word: "Amos",         blank: 2, showBlank: true },
+      { word: "Obaja",        blank: 2, showBlank: true },
+      { word: "Yunus",        blank: 2, showBlank: true },
+      { word: "Mikha",        blank: 2, showBlank: true },
+      { word: "Nahum",        blank: 2, showBlank: true },
+      { word: "Habakuk",      blank: 3, showBlank: true },
+      { word: "Zefanya",      blank: 3, showBlank: true },
+      { word: "Hagai",        blank: 2, showBlank: true },
+      { word: "Zakharia",     blank: 3, showBlank: true },
+      { word: "Maleakhi",     blank: 3, showBlank: true }
     ];
 
-    // 9. ギリシャ語聖書 書名・全27書（空欄あり・7秒）
+    // 9. Kitab Yunani (7d)
     const GREEK_SCRIPTURES_ITEMS = [
-      { word: "Matius",       blank: 2, showBlank: true, meaning: "マタイの福音書" },
-      { word: "Markus",       blank: 2, showBlank: true, meaning: "マルコの福音書" },
-      { word: "Lukas",        blank: 2, showBlank: true, meaning: "ルカの福音書" },
-      { word: "Yohanes",      blank: 3, showBlank: true, meaning: "ヨハネの福音書" },
-      { word: "Kisah",        blank: 2, showBlank: true, meaning: "使徒の活動" },
-      { word: "Roma",         blank: 2, showBlank: true, meaning: "ローマ人への手紙" },
-      { word: "1 Korintus",   blank: 4, showBlank: true, meaning: "コリント第一" },
-      { word: "2 Korintus",   blank: 4, showBlank: true, meaning: "コリント第二" },
-      { word: "Galatia",      blank: 3, showBlank: true, meaning: "ガラテヤ" },
-      { word: "Efesus",       blank: 2, showBlank: true, meaning: "エフェソス" },
-      { word: "Filipi",       blank: 2, showBlank: true, meaning: "フィリピ" },
-      { word: "Kolose",       blank: 2, showBlank: true, meaning: "コロサイ" },
-      { word: "1 Tesalonika", blank: 4, showBlank: true, meaning: "テサロニケ第一" },
-      { word: "2 Tesalonika", blank: 4, showBlank: true, meaning: "テサロニケ第二" },
-      { word: "1 Timotius",   blank: 4, showBlank: true, meaning: "テモテ第一" },
-      { word: "2 Timotius",   blank: 4, showBlank: true, meaning: "テモテ第二" },
-      { word: "Titus",        blank: 2, showBlank: true, meaning: "テトス" },
-      { word: "Filemon",      blank: 3, showBlank: true, meaning: "フィレモン" },
-      { word: "Ibrani",       blank: 2, showBlank: true, meaning: "ヘブライ人への手紙" },
-      { word: "Yakobus",      blank: 3, showBlank: true, meaning: "ヤコブ" },
-      { word: "1 Petrus",     blank: 4, showBlank: true, meaning: "ペテロ第一" },
-      { word: "2 Petrus",     blank: 4, showBlank: true, meaning: "ペテロ第二" },
-      { word: "1 Yohanes",    blank: 4, showBlank: true, meaning: "ヨハネ第一" },
-      { word: "2 Yohanes",    blank: 4, showBlank: true, meaning: "ヨハネ第二" },
-      { word: "3 Yohanes",    blank: 4, showBlank: true, meaning: "ヨハネ第三" },
-      { word: "Yudas",        blank: 2, showBlank: true, meaning: "ユダ" },
-      { word: "Wahyu",        blank: 2, showBlank: true, meaning: "ヨハネの啓示" }
+      { word: "Matius",       blank: 2, showBlank: true },
+      { word: "Markus",       blank: 2, showBlank: true },
+      { word: "Lukas",        blank: 2, showBlank: true },
+      { word: "Yohanes",      blank: 3, showBlank: true },
+      { word: "Kisah",        blank: 2, showBlank: true },
+      { word: "Roma",         blank: 2, showBlank: true },
+      { word: "1 Korintus",   blank: 4, showBlank: true },
+      { word: "2 Korintus",   blank: 4, showBlank: true },
+      { word: "Galatia",      blank: 3, showBlank: true },
+      { word: "Efesus",       blank: 2, showBlank: true },
+      { word: "Filipi",       blank: 2, showBlank: true },
+      { word: "Kolose",       blank: 2, showBlank: true },
+      { word: "1 Tesalonika", blank: 4, showBlank: true },
+      { word: "2 Tesalonika", blank: 4, showBlank: true },
+      { word: "1 Timotius",   blank: 4, showBlank: true },
+      { word: "2 Timotius",   blank: 4, showBlank: true },
+      { word: "Titus",        blank: 2, showBlank: true },
+      { word: "Filemon",      blank: 3, showBlank: true },
+      { word: "Ibrani",       blank: 2, showBlank: true },
+      { word: "Yakobus",      blank: 3, showBlank: true },
+      { word: "1 Petrus",     blank: 4, showBlank: true },
+      { word: "2 Petrus",     blank: 4, showBlank: true },
+      { word: "1 Yohanes",    blank: 4, showBlank: true },
+      { word: "2 Yohanes",    blank: 4, showBlank: true },
+      { word: "3 Yohanes",    blank: 4, showBlank: true },
+      { word: "Yudas",        blank: 2, showBlank: true },
+      { word: "Wahyu",        blank: 2, showBlank: true }
     ];
 
-    // 10. 単一節の超有名聖句 20個（空欄なし・10秒）
+    // 10. Pasal & Ayat (10d)
     const CHAPTERS_VERSES_ITEMS = [
-      { word: "Kejadian 1:1",   meaning: "創世記 1章1節" },
-      { word: "Keluaran 3:14",  meaning: "出エジプト記 3章14節" },
-      { word: "Keluaran 20:13", meaning: "出エジプト記 20章13節" },
-      { word: "Imamat 19:18",   meaning: "レビ記 19章18節" },
-      { word: "Ulangan 6:5",    meaning: "申命記 6章5節" },
-      { word: "Yosua 24:15",    meaning: "ヨシュア記 24章15節" },
-      { word: "Mazmur 23:1",    meaning: "詩編 23編1節" },
-      { word: "Mazmur 37:29",   meaning: "詩編 37編29節" },
-      { word: "Mazmur 83:18",   meaning: "詩編 83編18節" },
-      { word: "Amsal 3:5",      meaning: "箴言 3章5節" },
-      { word: "Matius 5:3",     meaning: "マタイ 5章3節" },
-      { word: "Matius 6:9",     meaning: "マタイ 6章9節" },
-      { word: "Matius 24:14",   meaning: "マタイ 24章14節" },
-      { word: "Matius 28:19",   meaning: "マタイ 28章19節" },
-      { word: "Yohanes 3:16",   meaning: "ヨハネ 3章16節" },
-      { word: "Yohanes 14:6",   meaning: "ヨハネ 14章6節" },
-      { word: "Yohanes 17:3",   meaning: "ヨハネ 17章3節" },
-      { word: "Kisah 20:35",    meaning: "使徒 20章35節" },
-      { word: "Roma 6:23",      meaning: "ローマ 6章23節" },
-      { word: "Wahyu 21:4",     meaning: "啓示 21章4節" }
-    ].map((item) => ({ word: item.word, meaning: item.meaning, blank: -1, showBlank: false }));
+      "Kejadian 1:1",
+      "Keluaran 3:14",
+      "Keluaran 20:13",
+      "Imamat 19:18",
+      "Ulangan 6:5",
+      "Yosua 24:15",
+      "Mazmur 23:1",
+      "Mazmur 37:29",
+      "Mazmur 83:18",
+      "Amsal 3:5",
+      "Matius 5:3",
+      "Matius 6:9",
+      "Matius 24:14",
+      "Matius 28:19",
+      "Yohanes 3:16",
+      "Yohanes 14:6",
+      "Yohanes 17:3",
+      "Kisah 20:35",
+      "Roma 6:23",
+      "Wahyu 21:4"
+    ].map((word) => ({ word, blank: -1, showBlank: false }));
 
     const MODE_ITEMS = {
       verbs: VERB_ITEMS,
@@ -1227,6 +1249,147 @@
       hebrew_bible: HEBREW_BIBLE_ITEMS,
       greek_scriptures: GREEK_SCRIPTURES_ITEMS,
       chapters_verses: CHAPTERS_VERSES_ITEMS
+    };
+
+    /* ============================================================
+       Bank Soal Khusus Kahoot (3 Kategori, Masing-masing 5 Soal)
+       ============================================================ */
+    const KAHOOT_CATEGORIES = {
+      what: {
+        label: "1. Apa ini? (5 soal)",
+        questions: [
+          {
+            promptId: "Apa ini?",
+            promptZh: "這是什麼？",
+            visualType: "emoji",
+            visualValue: "📚",
+            answer: "buku",
+            choices: ["buku", "rumah", "kursi", "mobil"]
+          },
+          {
+            promptId: "Apa ini?",
+            promptZh: "這是什麼？",
+            visualType: "emoji",
+            visualValue: "🏠",
+            answer: "rumah",
+            choices: ["rumah", "buku", "meja", "pintu"]
+          },
+          {
+            promptId: "Apa ini?",
+            promptZh: "這是什麼？",
+            visualType: "emoji",
+            visualValue: "🪑",
+            answer: "kursi",
+            choices: ["kursi", "meja", "tas", "kunci"]
+          },
+          {
+            promptId: "Apa ini?",
+            promptZh: "這是什麼？",
+            visualType: "emoji",
+            visualValue: "🚗",
+            answer: "mobil",
+            choices: ["mobil", "sepeda", "rumah", "buku"]
+          },
+          {
+            promptId: "Apa ini?",
+            promptZh: "這是什麼？",
+            visualType: "emoji",
+            visualValue: "🍎",
+            answer: "apel",
+            choices: ["apel", "pisang", "air", "roti"]
+          }
+        ]
+      },
+      color: {
+        label: "2. Apa warna ini? (5 soal)",
+        questions: [
+          {
+            promptId: "Apa warna ini?",
+            promptZh: "這是什麼顏色？",
+            visualType: "color",
+            visualValue: "#ef4444",
+            answer: "merah",
+            choices: ["merah", "biru", "kuning", "hijau"]
+          },
+          {
+            promptId: "Apa warna ini?",
+            promptZh: "這是什麼顏色？",
+            visualType: "color",
+            visualValue: "#3b82f6",
+            answer: "biru",
+            choices: ["biru", "merah", "hijau", "putih"]
+          },
+          {
+            promptId: "Apa warna ini?",
+            promptZh: "這是什麼顏色？",
+            visualType: "color",
+            visualValue: "#facc15",
+            answer: "kuning",
+            choices: ["kuning", "merah", "biru", "hitam"]
+          },
+          {
+            promptId: "Apa warna ini?",
+            promptZh: "這是什麼顏色？",
+            visualType: "color",
+            visualValue: "#22c55e",
+            answer: "hijau",
+            choices: ["hijau", "kuning", "biru", "putih"]
+          },
+          {
+            promptId: "Apa warna ini?",
+            promptZh: "這是什麼顏色？",
+            visualType: "color",
+            visualValue: "#ffffff",
+            answer: "putih",
+            choices: ["putih", "hitam", "merah", "kuning"]
+          }
+        ]
+      },
+      count: {
+        label: "3. Ada berapa ini? (5 soal)",
+        questions: [
+          {
+            promptId: "Ada berapa ini?",
+            promptZh: "這有幾個？",
+            visualType: "emoji",
+            visualValue: "📚 📚",
+            answer: "dua",
+            choices: ["satu", "dua", "tiga", "empat"]
+          },
+          {
+            promptId: "Ada berapa ini?",
+            promptZh: "這有幾個？",
+            visualType: "emoji",
+            visualValue: "🍎 🍎 🍎",
+            answer: "tiga",
+            choices: ["dua", "tiga", "empat", "lima"]
+          },
+          {
+            promptId: "Ada berapa ini?",
+            promptZh: "這有幾個？",
+            visualType: "emoji",
+            visualValue: "⭐ ⭐ ⭐ ⭐ ⭐",
+            answer: "lima",
+            choices: ["tiga", "empat", "lima", "enam"]
+          },
+          {
+            promptId: "Ada berapa ini?",
+            promptZh: "這有幾個？",
+            visualType: "emoji",
+            visualValue: "🌸 🌸 🌸\n🌸 🌸 🌸",
+            answer: "enam",
+            choices: ["empat", "lima", "enam", "tujuh"]
+          },
+          {
+            promptId: "Ada berapa ini?",
+            promptZh: "這有幾個？",
+            visualType: "emoji",
+            visualValue: "🎈 🎈 🎈 🎈\n🎈 🎈 🎈 🎈",
+            answer: "delapan",
+            choices: ["enam", "tujuh", "delapan", "sembilan"]
+          }
+        ]
+      }
     };
 
     let selectedMode = "";
@@ -1313,7 +1476,7 @@
 
       const pausedBadge = document.createElement("div");
       pausedBadge.className = "paused-badge";
-      pausedBadge.textContent = "PAUSED";
+      pausedBadge.textContent = "JEDA";
       cardEl.appendChild(pausedBadge);
 
       const celebrateBanner = document.createElement("div");
@@ -1331,7 +1494,6 @@
 
     const lane = createLaneContainer(card1, word1);
 
-    // 「上の真ん中」からスタートして「時計回り」に周回するセグメント配置
     function rebuildLaneSegments() {
       if (lane.cardEl.offsetParent === null) return;
       const cw = lane.cardEl.clientWidth;
@@ -1462,9 +1624,9 @@
     function syncStopUi() {
       const isStandby = isBlankStandby || isModeBannerStandby;
       const isTimerRunning = !isStandby && !isPaused && !encouragingEnd && !answeredCelebrate;
-      stopLabel.textContent = isPaused ? "Resume" : "Pause";
+      stopLabel.textContent = isPaused ? "Lanjut" : "Jeda";
       stopBtn.classList.toggle("active", !isStandby && isPaused && !answeredCelebrate);
-      spaceActionLabel.textContent = isTimerRunning ? "Stop & Answer" : "Next Word";
+      spaceActionLabel.textContent = isTimerRunning ? "Stop & Jawab" : "Kata Berikutnya";
       card1.classList.toggle("paused", !isStandby && isPaused);
       card1.classList.toggle("blank-standby", isBlankStandby);
       card1.classList.toggle("mode-banner-standby", isModeBannerStandby);
@@ -1476,7 +1638,6 @@
       word1.classList.toggle("bible-mode", !isStandby && isBibleTextMode());
     }
 
-    // 実際の描画矩形（getBoundingClientRect）が枠・バナー・バッジとぶつからない安全領域内に収まるか判定
     function measureContentFits(container) {
       const boxRect = container.getBoundingClientRect();
       if (boxRect.width <= 0 || boxRect.height <= 0) return true;
@@ -1512,7 +1673,6 @@
       return minL >= safeLeft && maxR <= safeRight && minT >= safeTop && maxB <= safeBottom;
     }
 
-    // 二分探索で安全領域内に収まる最大サイズ（--word-scale）を厳密に算出
     function fitSingleLine(container) {
       if (container.clientWidth <= 0 || container.clientHeight <= 0) return;
       if (container.children.length === 0) return;
@@ -1687,7 +1847,6 @@
       }
     }
 
-    // タイムアップ時：空欄ありのモードなら自動的に答え（文字）を表示
     function triggerEncouragingFinish() {
       const limitMs = getTimeLimitMs();
       stopTimerLoop();
@@ -1834,7 +1993,6 @@
       playTick(revealed ? 780 : 520, 0.06, 0.09);
     }
 
-    // 1周するまで被らないプール管理
     function refillPool() {
       pool = [...getActiveItems()];
       for (let i = pool.length - 1; i > 0; i--) {
@@ -1937,7 +2095,6 @@
       });
     }
 
-    // ルーレット回転中に文字サイズがガタガタ変わらないよう、最長単語に収まる一定サイズを算出
     function getSpinScale(items) {
       if (!items || items.length === 0) return 1;
       let longest = items[0];
@@ -2015,7 +2172,7 @@
 
     function toggleSound() {
       soundOn = !soundOn;
-      soundLabel.textContent = soundOn ? "Sound On" : "Muted";
+      soundLabel.textContent = soundOn ? "Suara Nyala" : "Suara Mati";
       if (soundOn) playTick(660, 0.06, 0.08);
     }
 
@@ -2041,17 +2198,18 @@
     }
 
     /* ============================================================
-       Kahoot!風 スマホ参加型ライブクイズ（Firebase RTDB REST API）
+       Kuis Langsung Kahoot (Host = Indonesia, HP Peserta = 繁體中文)
        ============================================================ */
     const quizOverlay = document.getElementById("quiz-overlay");
     const quizBody = document.getElementById("quiz-body");
+    const quizBrandTitle = document.getElementById("quiz-brand-title");
     const quizStatusPill = document.getElementById("quiz-status-pill");
     const quizOpenBtn = document.getElementById("quiz-open-btn");
     const quizCloseBtn = document.getElementById("quiz-close-btn");
 
     const SHAPES = ["▲", "◆", "●", "■"];
     let quizOverlayOpen = false;
-    let quizRole = "host"; // "host" | "player"
+    let quizRole = "host";
     let quizDbUrl = "";
     let quizPin = "";
     let quizPollTimer = null;
@@ -2059,17 +2217,13 @@
     let hostQuestions = [];
     let hostQIndex = 0;
     let hostTimeLeft = 0;
-    let hostStepKey = "greetings";
-    let hostQCount = 8;
+    let hostCategoryKey = "what";
     let hostQSec = 10;
 
     let playerId = localStorage.getItem("id_drill_player_id") || ("p_" + Math.random().toString(36).slice(2, 10));
     localStorage.setItem("id_drill_player_id", playerId);
     let playerName = localStorage.getItem("id_drill_player_name") || "";
-    let playerJoined = false;
-    let playerScore = 0;
     let playerLastQIndex = -1;
-    let playerSeenQAt = 0;
     let playerSelectedChoice = -1;
     let playerLastRoom = null;
 
@@ -2081,18 +2235,6 @@
       return normalizeDbUrl(FIREBASE_DB_URL || localStorage.getItem("id_drill_firebase_url") || "");
     }
 
-    function numberToIndonesian(n) {
-      const ones = ["", "satu", "dua", "tiga", "empat", "lima", "enam", "tujuh", "delapan", "sembilan"];
-      if (n <= 9) return ones[n];
-      if (n === 10) return "sepuluh";
-      if (n === 11) return "sebelas";
-      if (n < 20) return `${ones[n - 10]} belas`;
-      if (n === 100) return "seratus";
-      const t = Math.floor(n / 10);
-      const o = n % 10;
-      return o === 0 ? `${ones[t]} puluh` : `${ones[t]} puluh ${ones[o]}`;
-    }
-
     function shuffleArray(arr) {
       const copy = [...arr];
       for (let i = copy.length - 1; i > 0; i--) {
@@ -2102,42 +2244,46 @@
       return copy;
     }
 
-    function buildQuizQuestions(stepKey, count) {
-      const items = shuffleArray(MODE_ITEMS[stepKey] || GREETING_ITEMS);
-      const picked = items.slice(0, Math.min(count, items.length));
+    function buildKahootQuestions(categoryKey) {
+      let rawList = [];
+      if (categoryKey === "all") {
+        rawList = [
+          ...KAHOOT_CATEGORIES.what.questions,
+          ...KAHOOT_CATEGORIES.color.questions,
+          ...KAHOOT_CATEGORIES.count.questions
+        ];
+      } else {
+        rawList = [...((KAHOOT_CATEGORIES[categoryKey] && KAHOOT_CATEGORIES[categoryKey].questions) || KAHOOT_CATEGORIES.what.questions)];
+      }
 
-      return picked.map((target) => {
-        if (stepKey === "numbers_1_9" || stepKey === "numbers_tens" || stepKey === "numbers_1_100") {
-          const allNums = (MODE_ITEMS[stepKey] || []).map((x) => x.num);
-          const distractors = shuffleArray(allNums.filter((n) => n !== target.num)).slice(0, 3);
-          const opts = shuffleArray([target.num, ...distractors]).map((n) => String(n));
-          const correctIndex = opts.indexOf(String(target.num));
-          return {
-            prompt: numberToIndonesian(target.num),
-            promptSub: "このインドネシア語の数字はどれ？",
-            choices: opts,
-            correctIndex
-          };
-        }
-
-        const poolOthers = (MODE_ITEMS[stepKey] || []).filter((x) => x.word !== target.word);
-        const distractors = shuffleArray(poolOthers).slice(0, 3).map((x) => x.word);
-        const opts = shuffleArray([target.word, ...distractors]);
-        const correctIndex = opts.indexOf(target.word);
-
+      return rawList.map((q) => {
+        const shuffledChoices = shuffleArray(q.choices);
         return {
-          prompt: target.meaning || target.word,
-          promptSub: "正しいインドネシア語を選ぼう！",
-          choices: opts,
-          correctIndex
+          promptId: q.promptId,
+          promptZh: q.promptZh,
+          visualType: q.visualType,
+          visualValue: q.visualValue,
+          choices: shuffledChoices,
+          correctIndex: shuffledChoices.indexOf(q.answer)
         };
       });
     }
 
+    function renderVisualHtml(q, isHost) {
+      if (q.visualType === "color") {
+        const cls = isHost ? "visual-color-swatch" : "player-visual-swatch";
+        const glow = q.visualValue === "#ffffff" ? "rgba(255,255,255,0.28)" : `${q.visualValue}55`;
+        return `<div class="${cls}" style="background:${escapeHtml(q.visualValue)}; box-shadow:0 0 32px ${glow};"></div>`;
+      }
+      const cls = isHost ? "visual-emoji" : "player-visual-emoji";
+      const formatted = escapeHtml(q.visualValue || "").replace(/\n/g, "<br>");
+      return `<div class="${cls}">${formatted}</div>`;
+    }
+
     async function fbFetch(path, method = "GET", body = undefined) {
       const base = normalizeDbUrl(quizDbUrl);
-      if (!base) throw new Error("Firebase URL is empty");
-      const opts = { method };
+      if (!base) throw new Error("URL Firebase kosong");
+      const opts = { method, cache: "no-store" };
       if (body !== undefined) {
         opts.headers = { "Content-Type": "application/json" };
         opts.body = JSON.stringify(body);
@@ -2193,11 +2339,20 @@
       return url.toString();
     }
 
+    function getCategoryLabel(catKey) {
+      if (catKey === "all") return "Semua Kategori (15 soal)";
+      return (KAHOOT_CATEGORIES[catKey] && KAHOOT_CATEGORIES[catKey].label) || "";
+    }
+
+    /* ---------------- Host (Layar Kelas - Bahasa Indonesia) ---------------- */
     function openHostSetup() {
       stopQuizLoops();
       quizRole = "host";
       quizDbUrl = getStoredDbUrl();
-      quizStatusPill.textContent = "Host Setup";
+      quizBrandTitle.textContent = "Kuis Bahasa Indonesia";
+      quizStatusPill.textContent = "Pengaturan";
+      quizCloseBtn.style.display = "inline-flex";
+      quizCloseBtn.textContent = "Kembali ke Latihan";
       quizOverlayOpen = true;
       quizOverlay.classList.add("open");
       if (!isPaused) toggleStop();
@@ -2205,50 +2360,35 @@
       quizBody.innerHTML = `
         <div class="quiz-card" style="max-width:680px;">
           <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
-            <h2 style="font-size:1.6rem; font-weight:900;">Kahoot!風 スマホ参加クイズ（ホスト設定）</h2>
+            <h2 style="font-size:1.6rem; font-weight:900;">Pengaturan Kuis (Kahoot)</h2>
             <span class="quiz-pill" style="color:var(--accent);">${escapeHtml(PUBLIC_BASE_URL)}</span>
           </div>
           <p style="color:var(--muted); line-height:1.5;">
-            発行された「参加リンク」をLINEグループ等に送るだけで、生徒が自分のスマホから4択クイズに参加できます。<br>
-            初回のみ Firebase Realtime Database のURLを入力してください。
+            Kirim tautan bergabung ke grup LINE agar peserta bisa langsung ikut dari HP masing-masing.<br>
+            Masukkan URL Firebase Realtime Database untuk pertama kali.
           </p>
 
           <div>
-            <label style="display:block; margin-bottom:6px; font-weight:700;">Firebase Realtime Database URL</label>
+            <label style="display:block; margin-bottom:6px; font-weight:700;">URL Firebase Realtime Database</label>
             <input id="host-db-input" class="quiz-input" type="url" placeholder="https://xxxxx-default-rtdb.asia-southeast1.firebasedatabase.app" value="${escapeHtml(quizDbUrl)}" />
           </div>
 
-          <div style="display:grid; grid-template-columns: 1fr 1fr 1fr; gap:12px;">
+          <div style="display:grid; grid-template-columns: 2fr 1fr; gap:12px;">
             <div>
-              <label style="display:block; margin-bottom:6px; font-weight:700;">出題ステップ</label>
-              <select id="host-step-select" class="quiz-input">
-                <option value="greetings">3. Greetings (挨拶・相槌)</option>
-                <option value="verbs">1. Verbs (動詞)</option>
-                <option value="nouns">2. Nouns (名詞)</option>
-                <option value="sentences">4. Make Sentences (2語)</option>
-                <option value="numbers_1_9">5. Numbers 1–9</option>
-                <option value="numbers_tens">6. Numbers 10–100</option>
-                <option value="numbers_1_100">7. Numbers 1–100</option>
-                <option value="hebrew_bible">8. Hebrew Bible</option>
-                <option value="greek_scriptures">9. Greek Scriptures</option>
-                <option value="chapters_verses">10. Chapters & Verses</option>
+              <label style="display:block; margin-bottom:6px; font-weight:700;">Kategori Kuis</label>
+              <select id="host-cat-select" class="quiz-input">
+                <option value="what">1. Apa ini? (5 soal)</option>
+                <option value="color">2. Apa warna ini? (5 soal)</option>
+                <option value="count">3. Ada berapa ini? (5 soal)</option>
+                <option value="all">Semua 3 Kategori (15 soal)</option>
               </select>
             </div>
             <div>
-              <label style="display:block; margin-bottom:6px; font-weight:700;">問題数</label>
-              <select id="host-qcount-select" class="quiz-input">
-                <option value="5">5問</option>
-                <option value="8" selected>8問</option>
-                <option value="10">10問</option>
-                <option value="15">15問</option>
-              </select>
-            </div>
-            <div>
-              <label style="display:block; margin-bottom:6px; font-weight:700;">1問の時間</label>
+              <label style="display:block; margin-bottom:6px; font-weight:700;">Waktu per Soal</label>
               <select id="host-qsec-select" class="quiz-input">
-                <option value="7">7秒</option>
-                <option value="10" selected>10秒</option>
-                <option value="15">15秒</option>
+                <option value="7">7 detik</option>
+                <option value="10" selected>10 detik</option>
+                <option value="15">15 detik</option>
               </select>
             </div>
           </div>
@@ -2256,19 +2396,19 @@
           <div id="host-setup-error" style="color:#fb7185; font-weight:700; display:none;"></div>
 
           <div style="display:flex; gap:12px; justify-content:flex-end; flex-wrap:wrap;">
-            <button id="host-create-btn" type="button" class="quiz-btn">ルームを作成する (Create Room)</button>
+            <button id="host-create-btn" type="button" class="quiz-btn">Buat Ruangan</button>
           </div>
         </div>
       `;
 
-      const stepSel = document.getElementById("host-step-select");
-      if (hasValidMode()) stepSel.value = selectedMode;
+      const catSel = document.getElementById("host-cat-select");
+      catSel.value = hostCategoryKey;
 
       document.getElementById("host-create-btn").addEventListener("click", async () => {
         const dbInput = normalizeDbUrl(document.getElementById("host-db-input").value);
         const errEl = document.getElementById("host-setup-error");
         if (!dbInput || !dbInput.startsWith("https://")) {
-          errEl.textContent = "https:// で始まる Firebase Realtime Database URL を入力してください。";
+          errEl.textContent = "Masukkan URL Firebase Realtime Database yang dimulai dengan https://.";
           errEl.style.display = "block";
           return;
         }
@@ -2276,18 +2416,17 @@
         quizDbUrl = dbInput;
         localStorage.setItem("id_drill_firebase_url", quizDbUrl);
 
-        hostStepKey = stepSel.value;
-        hostQCount = parseInt(document.getElementById("host-qcount-select").value, 10) || 8;
+        hostCategoryKey = catSel.value;
         hostQSec = parseInt(document.getElementById("host-qsec-select").value, 10) || 10;
         quizPin = String(Math.floor(1000 + Math.random() * 9000));
-        hostQuestions = buildQuizQuestions(hostStepKey, hostQCount);
+        hostQuestions = buildKahootQuestions(hostCategoryKey);
         hostQIndex = 0;
 
         try {
           await fbFetch(`/rooms/${quizPin}.json`, "PUT", {
             createdAt: Date.now(),
             status: "lobby",
-            step: hostStepKey,
+            category: hostCategoryKey,
             qIndex: 0,
             totalQ: hostQuestions.length,
             timeLimitSec: hostQSec,
@@ -2296,7 +2435,7 @@
           });
           renderHostLobby();
         } catch (err) {
-          errEl.textContent = `接続に失敗しました (${err.message})。Firebaseがテストモードになっているか確認してください。`;
+          errEl.textContent = `Gagal terhubung (${err.message}). Pastikan Firebase sudah dalam mode uji (test mode).`;
           errEl.style.display = "block";
         }
       });
@@ -2304,7 +2443,7 @@
 
     function renderHostLobby() {
       stopQuizLoops();
-      quizStatusPill.textContent = `Lobby · PIN ${quizPin}`;
+      quizStatusPill.textContent = `Lobi · PIN ${quizPin}`;
       const joinUrl = getJoinUrl();
       const qrSrc = `https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=${encodeURIComponent(joinUrl)}`;
 
@@ -2312,28 +2451,28 @@
         <div class="quiz-card">
           <div class="quiz-lobby-grid">
             <div style="display:flex; flex-direction:column; align-items:center; gap:12px; text-align:center;">
-              <div style="font-size:1.15rem; font-weight:800; color:var(--text);">参加リンクをLINE等に送って入室</div>
+              <div style="font-size:1.15rem; font-weight:800; color:var(--text);">Kirim tautan ini ke grup LINE untuk bergabung</div>
               <button id="host-copy-link-btn" type="button" class="quiz-btn" style="width:100%; max-width:340px; padding:14px 18px; font-size:1.08rem;">
-                参加リンクをコピー (LINE用)
+                Salin Tautan (untuk LINE)
               </button>
               <div style="font-size:0.8rem; color:var(--muted); word-break:break-all; max-width:340px;">${escapeHtml(joinUrl)}</div>
               <div class="qr-box" style="margin-top:4px;">
-                <img src="${qrSrc}" alt="Join QR Code" />
-                <div style="color:#0f172a; font-weight:900; font-size:0.9rem;">QRでも参加可 · PIN ${quizPin}</div>
+                <img src="${qrSrc}" alt="QR Code" />
+                <div style="color:#0f172a; font-weight:900; font-size:0.9rem;">Atau pindai QR · PIN ${quizPin}</div>
               </div>
             </div>
 
             <div style="display:flex; flex-direction:column; gap:14px; height:100%;">
               <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
-                <h3 style="font-size:1.4rem; font-weight:900;">参加者 (<span id="host-player-count">0</span>人)</h3>
-                <span class="quiz-pill">${escapeHtml(MODE_LABELS_ID[hostStepKey] || hostStepKey)} · ${hostQuestions.length}問</span>
+                <h3 style="font-size:1.4rem; font-weight:900;">Peserta (<span id="host-player-count">0</span> orang)</h3>
+                <span class="quiz-pill">${escapeHtml(getCategoryLabel(hostCategoryKey))}</span>
               </div>
               <div id="host-players-list" class="players-list">
-                <span style="color:var(--muted);">参加者を待っています…</span>
+                <span style="color:var(--muted);">Menunggu peserta masuk…</span>
               </div>
               <div style="margin-top:auto; display:flex; gap:12px; justify-content:flex-end;">
-                <button id="host-back-setup-btn" type="button" class="quiz-btn secondary">戻る</button>
-                <button id="host-start-quiz-btn" type="button" class="quiz-btn success">クイズ開始！ (Start)</button>
+                <button id="host-back-setup-btn" type="button" class="quiz-btn secondary">Kembali</button>
+                <button id="host-start-quiz-btn" type="button" class="quiz-btn success">Mulai Kuis!</button>
               </div>
             </div>
           </div>
@@ -2344,14 +2483,14 @@
       copyBtn.addEventListener("click", async () => {
         try {
           await copyText(joinUrl);
-          copyBtn.textContent = "コピーしました！（LINEにそのまま貼れます）";
+          copyBtn.textContent = "Tersalin! (Siap ditempel di LINE)";
           copyBtn.classList.add("success");
           setTimeout(() => {
-            copyBtn.textContent = "参加リンクをコピー (LINE用)";
+            copyBtn.textContent = "Salin Tautan (untuk LINE)";
             copyBtn.classList.remove("success");
           }, 2500);
         } catch (_) {
-          window.prompt("このURLをコピーして共有してください:", joinUrl);
+          window.prompt("Salin tautan ini untuk dibagikan:", joinUrl);
         }
       });
 
@@ -2369,7 +2508,7 @@
           if (listEl) {
             listEl.innerHTML = players.length
               ? players.map((p) => `<span class="player-chip">${escapeHtml(p.name)}</span>`).join("")
-              : `<span style="color:var(--muted);">参加者を待っています…</span>`;
+              : `<span style="color:var(--muted);">Menunggu peserta masuk…</span>`;
           }
         } catch (_) {}
       };
@@ -2386,7 +2525,7 @@
       }
 
       hostTimeLeft = hostQSec;
-      quizStatusPill.textContent = `Q${hostQIndex + 1} / ${hostQuestions.length}`;
+      quizStatusPill.textContent = `Soal ${hostQIndex + 1} / ${hostQuestions.length}`;
 
       await fbFetch(`/rooms/${quizPin}.json`, "PATCH", {
         status: "question",
@@ -2394,22 +2533,24 @@
         totalQ: hostQuestions.length,
         qStartAt: Date.now(),
         timeLimitSec: hostQSec,
-        prompt: q.prompt,
-        promptSub: q.promptSub,
+        promptId: q.promptId,
+        promptZh: q.promptZh,
+        visualType: q.visualType,
+        visualValue: q.visualValue,
         choices: q.choices,
         correctIndex: q.correctIndex
       });
 
       quizBody.innerHTML = `
         <div style="width:100%; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
-          <span class="quiz-pill" style="font-size:1.1rem;">第 ${hostQIndex + 1} 問 / ${hostQuestions.length}</span>
-          <span id="host-timer-pill" class="quiz-pill" style="font-size:1.3rem; color:var(--warn);">残り ${hostTimeLeft} 秒</span>
-          <span id="host-ans-pill" class="quiz-pill" style="font-size:1.1rem;">回答数: 0 / 0</span>
+          <span class="quiz-pill" style="font-size:1.1rem;">Soal ${hostQIndex + 1} / ${hostQuestions.length}</span>
+          <span id="host-timer-pill" class="quiz-pill" style="font-size:1.3rem; color:var(--warn);">Sisa ${hostTimeLeft} detik</span>
+          <span id="host-ans-pill" class="quiz-pill" style="font-size:1.1rem;">Sudah menjawab: 0 / 0</span>
         </div>
 
         <div class="host-prompt-box" style="width:100%;">
-          <div class="host-prompt-sub">${escapeHtml(q.promptSub)}</div>
-          <div class="host-prompt-main">${escapeHtml(q.prompt)}</div>
+          <div class="host-prompt-sub">${escapeHtml(q.promptId)}</div>
+          ${renderVisualHtml(q, true)}
         </div>
 
         <div class="choices-grid">
@@ -2421,8 +2562,9 @@
           `).join("")}
         </div>
 
-        <div style="width:100%; display:flex; justify-content:flex-end;">
-          <button id="host-reveal-now-btn" type="button" class="quiz-btn warn">締め切って答えを表示 (Reveal)</button>
+        <div style="width:100%; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+          <span style="color:var(--muted); font-size:0.95rem; font-weight:700;">Peserta memilih jawaban dari HP masing-masing</span>
+          <button id="host-reveal-now-btn" type="button" class="quiz-btn warn">Tutup & Lihat Jawaban</button>
         </div>
       `;
 
@@ -2432,7 +2574,7 @@
       hostQuestionTimer = setInterval(() => {
         hostTimeLeft--;
         const tEl = document.getElementById("host-timer-pill");
-        if (tEl) tEl.textContent = `残り ${Math.max(0, hostTimeLeft)} 秒`;
+        if (tEl) tEl.textContent = `Sisa ${Math.max(0, hostTimeLeft)} detik`;
         if (hostTimeLeft <= 3 && hostTimeLeft > 0) playTick(780, 0.04, 0.05);
         if (hostTimeLeft <= 0) {
           revealHostQuestion();
@@ -2447,7 +2589,7 @@
           const ansMap = (room.answers && room.answers[hostQIndex]) || {};
           const ansCount = Object.keys(ansMap).length;
           const aEl = document.getElementById("host-ans-pill");
-          if (aEl) aEl.textContent = `回答数: ${ansCount} / ${totalPlayers}`;
+          if (aEl) aEl.textContent = `Sudah menjawab: ${ansCount} / ${totalPlayers}`;
           if (totalPlayers > 0 && ansCount >= totalPlayers) {
             revealHostQuestion();
           }
@@ -2474,13 +2616,13 @@
         }
       });
 
-      const players = Object.values((room && room.players) || {}).sort((a, b) => (b.score || 0) - (a.score || 0)).slice(0, 5);
       const isLast = hostQIndex >= hostQuestions.length - 1;
 
       quizBody.innerHTML = `
         <div class="host-prompt-box" style="width:100%; padding:18px;">
-          <div class="host-prompt-sub">${escapeHtml(q.prompt)}</div>
-          <div class="host-prompt-main" style="color:var(--playful);">正解: ${escapeHtml(q.choices[q.correctIndex])}</div>
+          <div class="host-prompt-sub">${escapeHtml(q.promptId)}</div>
+          ${renderVisualHtml(q, false)}
+          <div style="font-size:clamp(2.4rem, 5.5vw, 4.2rem); font-weight:900; color:var(--playful);">Jawaban benar: ${escapeHtml(q.choices[q.correctIndex])}</div>
         </div>
 
         <div class="choices-grid">
@@ -2488,26 +2630,14 @@
             <div class="choice-tile c${idx} ${idx === q.correctIndex ? "correct-mark" : "dimmed"}">
               <span class="choice-shape">${SHAPES[idx]}</span>
               <span class="choice-label">${escapeHtml(c)}</span>
-              <span class="choice-count">${counts[idx]}人</span>
+              <span class="choice-count">${counts[idx]} orang</span>
             </div>
           `).join("")}
         </div>
 
-        <div class="quiz-card" style="padding:16px 20px;">
-          <div style="font-weight:900; font-size:1.1rem; color:var(--warn);">現在のトップ5 (Leaderboard)</div>
-          <div style="display:flex; flex-direction:column; gap:8px;">
-            ${players.length ? players.map((p, i) => `
-              <div class="leaderboard-row ${i === 0 ? "top1" : ""}">
-                <span>#${i + 1} ${escapeHtml(p.name)}</span>
-                <span>${p.score || 0} pts</span>
-              </div>
-            `).join("") : `<div style="color:var(--muted);">まだスコアがありません</div>`}
-          </div>
-        </div>
-
         <div style="width:100%; display:flex; justify-content:flex-end;">
           <button id="host-next-q-btn" type="button" class="quiz-btn success">
-            ${isLast ? "最終結果を見る (Final Results)" : "次の問題へ (Next Question)"}
+            ${isLast ? "Selesai" : "Soal Berikutnya"}
           </button>
         </div>
       `;
@@ -2524,7 +2654,7 @@
 
     async function finishHostQuiz() {
       stopQuizLoops();
-      quizStatusPill.textContent = "Final Results";
+      quizStatusPill.textContent = "Selesai";
       await fbFetch(`/rooms/${quizPin}.json`, "PATCH", { status: "finished" });
       playStopChime();
 
@@ -2533,22 +2663,20 @@
         room = await fbFetch(`/rooms/${quizPin}.json`);
       } catch (_) {}
 
-      const players = Object.values((room && room.players) || {}).sort((a, b) => (b.score || 0) - (a.score || 0));
+      const players = Object.values((room && room.players) || {});
 
       quizBody.innerHTML = `
-        <div class="quiz-card" style="max-width:740px; text-align:center;">
-          <div style="font-size:2.2rem; font-weight:900; color:var(--warn);">Bagus! Mantap! 最終結果</div>
-          <div style="display:flex; flex-direction:column; gap:10px; margin-top:8px;">
-            ${players.length ? players.map((p, i) => `
-              <div class="leaderboard-row ${i === 0 ? "top1" : ""}">
-                <span>#${i + 1} ${escapeHtml(p.name)}</span>
-                <span>${p.score || 0} pts</span>
-              </div>
-            `).join("") : `<div style="color:var(--muted);">参加者がいませんでした</div>`}
-          </div>
-          <div style="display:flex; gap:12px; justify-content:center; margin-top:12px; flex-wrap:wrap;">
-            <button id="host-play-again-btn" type="button" class="quiz-btn">別のステップでもう1回</button>
-            <button id="host-exit-btn" type="button" class="quiz-btn secondary">ドリル画面に戻る</button>
+        <div class="quiz-card" style="max-width:780px; text-align:center; padding:36px 24px;">
+          <div style="font-size:clamp(2.4rem, 5vw, 3.8rem); font-weight:900; color:var(--warn);">Luar biasa! Hebat sekali!</div>
+          <div style="font-size:clamp(1.3rem, 2.6vw, 1.8rem); font-weight:800; color:var(--playful);">Semua sudah berusaha dengan sangat baik!</div>
+          ${players.length ? `
+            <div class="players-list" style="justify-content:center; margin-top:8px;">
+              ${players.map((p) => `<span class="player-chip">${escapeHtml(p.name)}</span>`).join("")}
+            </div>
+          ` : ""}
+          <div style="display:flex; gap:12px; justify-content:center; margin-top:16px; flex-wrap:wrap;">
+            <button id="host-play-again-btn" type="button" class="quiz-btn">Main Lagi (Pilih Tema Lain)</button>
+            <button id="host-exit-btn" type="button" class="quiz-btn secondary">Kembali ke Latihan</button>
           </div>
         </div>
       `;
@@ -2557,50 +2685,59 @@
       document.getElementById("host-exit-btn").addEventListener("click", closeQuizOverlay);
     }
 
-    /* ---------------- スマホ参加者ビュー ---------------- */
+    /* ---------------- Peserta HP (繁體中文) ---------------- */
     function openPlayerJoin(prefillPin = "", prefillDb = "") {
       stopQuizLoops();
       quizRole = "player";
       quizDbUrl = normalizeDbUrl(prefillDb || getStoredDbUrl());
       if (prefillDb) localStorage.setItem("id_drill_firebase_url", quizDbUrl);
       quizPin = prefillPin || quizPin;
-      quizStatusPill.textContent = quizPin ? `Room ${quizPin}` : "Join Quiz";
+      quizBrandTitle.textContent = "印尼語搶答測驗";
+      quizStatusPill.textContent = quizPin ? `房間 ${quizPin}` : "加入測驗";
+      quizCloseBtn.style.display = "none";
       quizOverlayOpen = true;
       quizOverlay.classList.add("open");
 
+      const nameOptionsHtml = STUDENT_NAMES.map((name) =>
+        `<option value="${escapeHtml(name)}" ${playerName === name ? "selected" : ""}>${escapeHtml(name)}</option>`
+      ).join("");
+
       quizBody.innerHTML = `
         <div class="quiz-card" style="max-width:460px;">
-          <h2 style="font-size:1.5rem; font-weight:900; text-align:center;">クイズに参加しよう！</h2>
+          <h2 style="font-size:1.5rem; font-weight:900; text-align:center;">加入印尼語測驗！</h2>
           <div>
-            <label style="display:block; margin-bottom:6px; font-weight:700;">ルーム番号 (4桁PIN)</label>
+            <label style="display:block; margin-bottom:6px; font-weight:700;">房間號碼（4位數 PIN）</label>
             <input id="player-pin-input" class="quiz-input" type="tel" maxlength="4" placeholder="1234" value="${escapeHtml(quizPin)}" />
           </div>
           <div>
-            <label style="display:block; margin-bottom:6px; font-weight:700;">お名前 / ニックネーム</label>
-            <input id="player-name-input" class="quiz-input" type="text" maxlength="16" placeholder="例: Kenji" value="${escapeHtml(playerName)}" />
+            <label style="display:block; margin-bottom:6px; font-weight:700;">請選擇您的名字</label>
+            <select id="player-name-select" class="quiz-input">
+              <option value="">請選擇您的名字...</option>
+              ${nameOptionsHtml}
+            </select>
           </div>
           <div id="player-join-error" style="color:#fb7185; font-weight:700; display:none;"></div>
-          <button id="player-join-btn" type="button" class="quiz-btn success" style="width:100%; padding:14px; font-size:1.15rem;">参加する (Join)</button>
+          <button id="player-join-btn" type="button" class="quiz-btn success" style="width:100%; padding:14px; font-size:1.15rem;">加入測驗</button>
         </div>
       `;
 
       document.getElementById("player-join-btn").addEventListener("click", async () => {
         const pinVal = document.getElementById("player-pin-input").value.trim();
-        const nameVal = document.getElementById("player-name-input").value.trim();
+        const nameVal = document.getElementById("player-name-select").value.trim();
         const errEl = document.getElementById("player-join-error");
 
         if (!quizDbUrl) {
-          errEl.textContent = "DB接続情報がありません。ホストから送られた参加リンクから開き直してください。";
+          errEl.textContent = "缺少資料庫連線資訊，請從老師傳送的參加連結重新開啟。";
           errEl.style.display = "block";
           return;
         }
         if (!/^\d{4}$/.test(pinVal)) {
-          errEl.textContent = "4桁のルーム番号を入力してください。";
+          errEl.textContent = "請輸入 4 位數的房間號碼。";
           errEl.style.display = "block";
           return;
         }
         if (!nameVal) {
-          errEl.textContent = "お名前を入力してください。";
+          errEl.textContent = "請先選擇您的名字。";
           errEl.style.display = "block";
           return;
         }
@@ -2613,22 +2750,19 @@
         try {
           const room = await fbFetch(`/rooms/${quizPin}.json`);
           if (!room) {
-            errEl.textContent = "そのルーム番号が見つかりません。";
+            errEl.textContent = "找不到該房間號碼。";
             errEl.style.display = "block";
             return;
           }
-          playerScore = (room.players && room.players[playerId] && room.players[playerId].score) || 0;
           await fbFetch(`/rooms/${quizPin}/players/${playerId}.json`, "PUT", {
-            name: playerName,
-            score: playerScore
+            name: playerName
           });
-          playerJoined = true;
           playerLastQIndex = -1;
           playerSelectedChoice = -1;
           playerLastRoom = null;
           startPlayerPolling();
         } catch (err) {
-          errEl.textContent = `参加に失敗しました (${err.message})`;
+          errEl.textContent = `加入失敗 (${err.message})`;
           errEl.style.display = "block";
         }
       });
@@ -2649,24 +2783,28 @@
 
     function renderPlayerState(room) {
       const qIdx = room.qIndex || 0;
-      const stateKey = `${room.status}_${qIdx}_${playerSelectedChoice}`;
-      if (playerLastRoom === stateKey) return;
+
+      if (room.status === "lobby") {
+        playerLastQIndex = -1;
+        playerSelectedChoice = -1;
+      }
 
       if (room.status === "question" && playerLastQIndex !== qIdx) {
         playerLastQIndex = qIdx;
         playerSelectedChoice = -1;
-        playerSeenQAt = Date.now();
       }
 
-      playerLastRoom = `${room.status}_${qIdx}_${playerSelectedChoice}`;
-      quizStatusPill.textContent = `${playerName} · ${playerScore} pts`;
+      const stateKey = `${room.status}_${qIdx}_${playerSelectedChoice}`;
+      if (playerLastRoom === stateKey) return;
+      playerLastRoom = stateKey;
+      quizStatusPill.textContent = playerName;
 
       if (room.status === "lobby") {
         quizBody.innerHTML = `
           <div class="quiz-card" style="max-width:460px; text-align:center;">
-            <div style="font-size:1.7rem; font-weight:900; color:var(--playful);">参加完了！</div>
-            <div style="font-size:1.15rem; font-weight:700;">${escapeHtml(playerName)} さん</div>
-            <p style="color:var(--muted);">前の画面でクイズが始まるのをお待ちください…</p>
+            <div style="font-size:1.7rem; font-weight:900; color:var(--playful);">已成功加入！</div>
+            <div style="font-size:1.25rem; font-weight:800;">${escapeHtml(playerName)}</div>
+            <p style="color:var(--muted);">請等待大螢幕開始測驗…</p>
           </div>
         `;
         return;
@@ -2674,10 +2812,12 @@
 
       if (room.status === "question") {
         if (playerSelectedChoice >= 0) {
+          const pickedText = (room.choices && room.choices[playerSelectedChoice]) || "";
           quizBody.innerHTML = `
             <div class="quiz-card" style="max-width:460px; text-align:center;">
-              <div style="font-size:1.6rem; font-weight:900; color:var(--accent);">回答を送信しました！</div>
-              <div style="font-size:1.1rem; color:var(--muted);">結果が出るまでそのままお待ちください…</div>
+              <div style="font-size:1.6rem; font-weight:900; color:var(--accent);">已送出答案！</div>
+              <div style="font-size:2rem; font-weight:900; color:#ffffff;">${escapeHtml(pickedText)}</div>
+              <div id="player-send-status" style="font-size:1.05rem; color:var(--muted);">請稍候，等待揭曉結果…</div>
             </div>
           `;
           return;
@@ -2686,8 +2826,9 @@
         const choices = room.choices || [];
         quizBody.innerHTML = `
           <div style="width:100%; text-align:center;">
-            <div style="font-weight:800; color:var(--muted); margin-bottom:4px;">第 ${qIdx + 1} 問 / ${room.totalQ || ""}</div>
-            <div style="font-size:1.35rem; font-weight:900; color:#ffffff;">${escapeHtml(room.prompt || "")}</div>
+            <div style="font-weight:800; color:var(--muted); margin-bottom:4px;">第 ${qIdx + 1} 題 / ${room.totalQ || ""}</div>
+            <div style="font-size:1.45rem; font-weight:900; color:#ffffff; margin-bottom:6px;">${escapeHtml(room.promptZh || room.promptId || "")}</div>
+            ${renderVisualHtml(room, false)}
           </div>
           <div class="player-choices-grid">
             ${choices.map((c, idx) => `
@@ -2700,32 +2841,26 @@
         `;
 
         quizBody.querySelectorAll(".player-choice-btn").forEach((btn) => {
-          btn.addEventListener("click", async () => {
+          btn.addEventListener("click", async (e) => {
+            e.preventDefault();
+            e.stopPropagation();
             if (playerSelectedChoice >= 0) return;
             const choiceIdx = parseInt(btn.dataset.choice, 10);
             playerSelectedChoice = choiceIdx;
-            const elapsedMs = Math.max(0, Date.now() - playerSeenQAt);
-            const limitMs = (room.timeLimitSec || 10) * 1000;
-            const isCorrect = choiceIdx === room.correctIndex;
-            const pts = isCorrect ? Math.round(500 + 500 * Math.max(0, 1 - elapsedMs / limitMs)) : 0;
-
-            if (pts > 0) {
-              playerScore += pts;
-            }
             playerLastRoom = "";
             renderPlayerState(room);
 
             try {
               await fbFetch(`/rooms/${quizPin}/answers/${qIdx}/${playerId}.json`, "PUT", {
-                choice: choiceIdx,
-                points: pts
+                choice: choiceIdx
               });
-              if (pts > 0) {
-                await fbFetch(`/rooms/${quizPin}/players/${playerId}.json`, "PATCH", {
-                  score: playerScore
-                });
+            } catch (err) {
+              const st = document.getElementById("player-send-status");
+              if (st) {
+                st.style.color = "#fb7185";
+                st.textContent = `傳送失敗，請確認網路連線 (${err.message})`;
               }
-            } catch (_) {}
+            }
           });
         });
         return;
@@ -2734,34 +2869,24 @@
       if (room.status === "reveal") {
         const myAns = room.answers && room.answers[qIdx] && room.answers[qIdx][playerId];
         const isCorrect = myAns && myAns.choice === room.correctIndex;
-        const pts = (myAns && myAns.points) || 0;
-        const playersSorted = Object.entries(room.players || {}).sort((a, b) => (b[1].score || 0) - (a[1].score || 0));
-        const rank = playersSorted.findIndex(([id]) => id === playerId) + 1;
 
         quizBody.innerHTML = `
           <div class="player-result-banner ${isCorrect ? "win" : "lose"}" style="max-width:480px;">
-            <div style="font-size:2rem; font-weight:900;">${isCorrect ? "Benar! 正解！" : "Kurang tepat!"}</div>
-            <div style="font-size:1.3rem; font-weight:800;">${isCorrect ? `+${pts} pts` : `正解: ${escapeHtml((room.choices || [])[room.correctIndex] || "")}`}</div>
-            <div style="font-size:1.1rem; font-weight:700; opacity:0.92;">合計: ${playerScore} pts ${rank > 0 ? `(現在 ${rank}位)` : ""}</div>
+            <div style="font-size:2rem; font-weight:900;">${isCorrect ? "太棒了！答對了！" : "加油！再接再厲"}</div>
+            <div style="font-size:1.5rem; font-weight:900;">正確答案：${escapeHtml((room.choices || [])[room.correctIndex] || "")}</div>
           </div>
-          <div style="color:var(--muted); font-weight:700;">次の問題をお待ちください…</div>
+          <div style="color:var(--muted); font-weight:700;">請等待下一題…</div>
         `;
         return;
       }
 
       if (room.status === "finished") {
-        const playersSorted = Object.entries(room.players || {}).sort((a, b) => (b[1].score || 0) - (a[1].score || 0));
-        const rank = playersSorted.findIndex(([id]) => id === playerId) + 1;
-
         quizBody.innerHTML = `
-          <div class="quiz-card" style="max-width:460px; text-align:center;">
-            <div style="font-size:2rem; font-weight:900; color:var(--warn);">お疲れさまでした！</div>
-            <div style="font-size:1.5rem; font-weight:900;">最終順位: ${rank > 0 ? `${rank}位` : "-"}</div>
-            <div style="font-size:1.25rem; font-weight:800; color:var(--playful);">${playerScore} pts</div>
-            <button id="player-rejoin-btn" type="button" class="quiz-btn secondary" style="margin-top:8px;">別のルームに参加</button>
+          <div class="quiz-card" style="max-width:460px; text-align:center; padding:32px 22px;">
+            <div style="font-size:2rem; font-weight:900; color:var(--warn);">辛苦了！大家都很棒！</div>
+            <div style="font-size:1.25rem; font-weight:800; color:var(--playful);">感謝你的參與，表現非常出色！</div>
           </div>
         `;
-        document.getElementById("player-rejoin-btn").addEventListener("click", () => openPlayerJoin("", quizDbUrl));
       }
     }
 
@@ -2783,7 +2908,7 @@
     });
 
     /* ============================================================
-       イベント設定
+       Pengaturan Event
        ============================================================ */
     window.addEventListener("resize", () => {
       if (!quizOverlayOpen) renderCard();
@@ -2840,7 +2965,7 @@
     refillPool();
     enterBlankStandby();
 
-    // URLに ?room=XXXX がついていたら自動でスマホ参加者画面を開く
+    // Buka halaman peserta otomatis jika URL berisi ?room=XXXX
     const urlParams = new URLSearchParams(window.location.search);
     const paramRoom = urlParams.get("room");
     const paramDb = urlParams.get("db");
