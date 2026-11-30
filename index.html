@@ -325,6 +325,21 @@
       z-index: 2;
     }
 
+    .mode-subtitle {
+      position: absolute;
+      left: 24px;
+      right: 24px;
+      bottom: clamp(14px, 3.5vh, 30px);
+      text-align: center;
+      font-size: clamp(1.35rem, 3vw, 2.5rem);
+      font-weight: 800;
+      color: #94a3b8;
+      letter-spacing: 0.08em;
+      line-height: 1.2;
+      pointer-events: none;
+      z-index: 3;
+    }
+
     .char {
       display: inline-flex;
       align-items: center;
@@ -909,6 +924,12 @@
       pair_draw: "Pilih Pasangan"
     };
 
+    const MODE_SUBTITLES = {
+      numbers_1_9: "1-9",
+      numbers_tens: "10-100",
+      numbers_1_100: "1-100"
+    };
+
     // Daftar siswa untuk undian pasangan (18 orang, tanpa Vika; tambah/hapus nama di sini)
     const PAIR_STUDENTS = [
       "Kim",
@@ -1209,6 +1230,10 @@
       return hasValidMode() ? (MODE_LABELS_ID[selectedMode] || "") : "";
     }
 
+    function getActiveModeSubtitle() {
+      return hasValidMode() ? (MODE_SUBTITLES[selectedMode] || "") : "";
+    }
+
     function pickRandomBlanks(word) {
       const chars = [...(word || "")];
       const letterIndices = [];
@@ -1453,7 +1478,7 @@
       container.innerHTML = "";
     }
 
-    function renderModeBanner(container, modeLabelId) {
+    function renderModeBanner(container, modeLabelId, subtitle = "") {
       clearPairStageDom();
       container.classList.remove("revealed", "encouraging", "answered-celebrate", "paused", "number-mode", "pair-mode", "bible-mode");
       container.innerHTML = "";
@@ -1466,6 +1491,13 @@
       titleEl.textContent = modeLabelId;
       line.appendChild(titleEl);
       container.appendChild(line);
+
+      if (subtitle) {
+        const subEl = document.createElement("div");
+        subEl.className = "mode-subtitle";
+        subEl.textContent = subtitle;
+        container.appendChild(subEl);
+      }
 
       fitSingleLine(container, line);
       requestAnimationFrame(() => fitSingleLine(container, line));
@@ -1695,8 +1727,8 @@
     function renderCard() {
       if (isBlankStandby) {
         renderBlankScreen(word1);
-      } else if (isModeBannerStandby) {
-        renderModeBanner(word1, getActiveModeLabelId());
+} else if (isModeBannerStandby) {
+        renderModeBanner(word1, getActiveModeLabelId(), getActiveModeSubtitle());
       } else if (isPairDrawMode()) {
         renderPairStage(word1, pairState);
       } else {
