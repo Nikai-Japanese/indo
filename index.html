@@ -450,13 +450,11 @@
       max-width: 100%;
     }
 
-    /* Efek berputar */
     .pair-slot.spinning {
       border-color: rgba(148, 163, 184, 0.55);
       box-shadow: inset 0 0 28px rgba(56, 189, 248, 0.08);
     }
 
-    /* Efek menanti giliran Penyiar (kiri) setelah orang Indo (kanan) sudah berhenti tegas */
     .pair-slot.suspense {
       border-color: rgba(251, 191, 36, 0.92);
       box-shadow:
@@ -481,7 +479,6 @@
       to { transform: scale(1.022); }
     }
 
-    /* orang Indo terkunci (kanan - berhenti tegas tanpa animasi goyang) */
     .pair-slot.locked-indo {
       border-color: var(--accent);
       background: linear-gradient(180deg, rgba(14, 41, 66, 0.94) 0%, rgba(7, 17, 34, 0.98) 100%);
@@ -504,7 +501,6 @@
       text-shadow: 0 0 26px rgba(56, 189, 248, 0.42);
     }
 
-    /* Penyiar terkunci (kiri - berhenti tegas setelah jeda) */
     .pair-slot.locked-penyiar {
       border-color: var(--playful);
       background: linear-gradient(180deg, rgba(10, 50, 40, 0.94) 0%, rgba(6, 20, 18, 0.98) 100%);
@@ -738,7 +734,7 @@
       position: absolute;
       right: 0;
       bottom: calc(100% + 8px);
-      min-width: max(100%, 260px);
+      min-width: max(100%, 275px);
       max-height: calc(100dvh - 70px);
       overflow-y: auto;
       background: #0f172a;
@@ -761,6 +757,20 @@
       opacity: 1;
       pointer-events: auto;
       transform: translateY(0) scaleY(1);
+    }
+
+    .mode-group-label {
+      padding: 8px 10px 4px;
+      margin-top: 4px;
+      border-top: 1px solid rgba(148, 163, 184, 0.22);
+      font-size: 0.78rem;
+      font-weight: 800;
+      color: var(--accent);
+      letter-spacing: 0.08em;
+      text-align: center;
+      pointer-events: none;
+      user-select: none;
+      white-space: nowrap;
     }
 
     .mode-option {
@@ -811,6 +821,50 @@
     .foot-btn.active {
       color: var(--warn);
       font-weight: 700;
+    }
+
+    /* Checkbox untuk fitur huruf kosong */
+    .blank-toggle-wrap {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(148, 163, 184, 0.14);
+      border: 1px solid rgba(148, 163, 184, 0.4);
+      color: var(--muted);
+      border-radius: 6px;
+      padding: 4px 10px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease, opacity 0.15s ease;
+    }
+
+    .blank-toggle-wrap input[type="checkbox"] {
+      accent-color: var(--playful);
+      width: 15px;
+      height: 15px;
+      margin: 0;
+      cursor: pointer;
+    }
+
+    .blank-toggle-wrap.active:not(.disabled) {
+      background: rgba(52, 211, 153, 0.16);
+      border-color: rgba(52, 211, 153, 0.55);
+      color: var(--playful);
+    }
+
+    .blank-toggle-wrap.disabled {
+      opacity: 0.38;
+      background: rgba(100, 116, 139, 0.12);
+      border-color: rgba(148, 163, 184, 0.22);
+      color: #64748b;
+      cursor: not-allowed;
+      filter: grayscale(100%);
+    }
+
+    .blank-toggle-wrap.disabled input[type="checkbox"] {
+      cursor: not-allowed;
     }
 
     .meaning-toggle-btn {
@@ -937,12 +991,14 @@
       .mode-wrap {
         width: 100%;
         justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 6px;
         margin-left: 0;
       }
 
       .mode-dropdown {
         flex: 1;
-        min-width: 0;
+        min-width: 135px;
       }
 
       .mode-trigger {
@@ -997,19 +1053,42 @@
         </button>
         <div id="mode-menu" class="mode-menu" role="listbox" aria-label="步驟">
           <button type="button" class="mode-option selected" data-value="" role="option" aria-selected="true">請選擇步驟...</button>
-          <button type="button" class="mode-option" data-value="verbs" role="option">1. 動詞 (5秒)</button>
-          <button type="button" class="mode-option" data-value="greetings" role="option">2. 問候與回應 (5秒)</button>
-          <button type="button" class="mode-option" data-value="vocab_practice" role="option">3. 遊戲單字練習 (5秒)</button>
-          <button type="button" class="mode-option" data-value="gesture" role="option">4. 比手畫腳 (20秒)</button>
-          <button type="button" class="mode-option" data-value="numbers_1_9" role="option">5. 數字 1–9 (5秒)</button>
-          <button type="button" class="mode-option" data-value="numbers_tens" role="option">6. 數字 10–100 (10秒)</button>
-          <button type="button" class="mode-option" data-value="numbers_1_100" role="option">7. 數字 1–100 隨機 (10秒)</button>
-          <button type="button" class="mode-option" data-value="hebrew_bible" role="option">8. 希伯來語聖經 (7秒)</button>
-          <button type="button" class="mode-option" data-value="greek_scriptures" role="option">9. 希臘語聖經 (7秒)</button>
-          <button type="button" class="mode-option" data-value="chapters_verses" role="option">10. 經文章節 (10秒)</button>
-          <button type="button" class="mode-option" data-value="pair_draw" role="option">11. 雙人配對抽籤</button>
+          <button type="button" class="mode-option" data-value="pair_draw" role="option">1. 雙人配對抽籤</button>
+          <button type="button" class="mode-option" data-value="gesture" role="option">2. 比手畫腳 (20秒)</button>
+
+          <div class="mode-group-label" aria-hidden="true">── 數字 ──</div>
+          <button type="button" class="mode-option" data-value="numbers_1_9" role="option">3. 數字 1–9 (5秒)</button>
+          <button type="button" class="mode-option" data-value="numbers_tens" role="option">4. 數字 10–100 (10秒)</button>
+          <button type="button" class="mode-option" data-value="numbers_1_100" role="option">5. 數字 1–100 隨機 (10秒)</button>
+
+          <div class="mode-group-label" aria-hidden="true">── 聖經 ──</div>
+          <button type="button" class="mode-option" data-value="hebrew_bible" role="option">6. 希伯來語聖經 (7秒)</button>
+          <button type="button" class="mode-option" data-value="greek_scriptures" role="option">7. 希臘語聖經 (7秒)</button>
+          <button type="button" class="mode-option" data-value="chapters_verses" role="option">8. 經文章節 (10秒)</button>
+
+          <div class="mode-group-label" aria-hidden="true">── 日常詞彙練習 ──</div>
+          <button type="button" class="mode-option" data-value="greetings" role="option">9. 問候與回應 (5秒)</button>
+          <button type="button" class="mode-option" data-value="verbs" role="option">10. 常用動詞 (5秒)</button>
+          <button type="button" class="mode-option" data-value="adverbs" role="option">11. 常用副詞 (5秒)</button>
+          <button type="button" class="mode-option" data-value="adjectives" role="option">12. 常用形容詞 (5秒)</button>
+          <button type="button" class="mode-option" data-value="food_drink_fruit" role="option">13. 食物、飲料與水果 (5秒)</button>
+          <button type="button" class="mode-option" data-value="time_date" role="option">14. 時間與日期 (5秒)</button>
+          <button type="button" class="mode-option" data-value="places" role="option">15. 地點 (5秒)</button>
+          <button type="button" class="mode-option" data-value="family" role="option">16. 家人與稱謂 (5秒)</button>
+          <button type="button" class="mode-option" data-value="body_health" role="option">17. 身體與健康 (5秒)</button>
+          <button type="button" class="mode-option" data-value="colors_items" role="option">18. 顏色與日常用品 (5秒)</button>
+          <button type="button" class="mode-option" data-value="jobs_people" role="option">19. 職業與人物 (5秒)</button>
+
+          <div class="mode-group-label" aria-hidden="true">── JW詞彙 ──</div>
+          <button type="button" class="mode-option" data-value="jw_meeting" role="option">20. JW：聚會 (10秒)</button>
+          <button type="button" class="mode-option" data-value="jw_ministry" role="option">21. JW：傳道 (10秒)</button>
+          <button type="button" class="mode-option" data-value="jw_other" role="option">22. JW：其他 (10秒)</button>
         </div>
       </div>
+      <label id="blank-toggle-wrap" class="blank-toggle-wrap" title="切換是否顯示字母填空">
+        <input id="blank-toggle-checkbox" type="checkbox" />
+        <span>填空</span>
+      </label>
       <button id="meaning-toggle-btn" type="button" class="meaning-toggle-btn">中文翻譯：關</button>
     </div>
   </footer>
@@ -1023,9 +1102,7 @@
 
     // Judul tahap dalam bahasa Indonesia
     const MODE_LABELS_ID = {
-      verbs: "Kata Kerja",
-      greetings: "Salam & Respons",
-      vocab_practice: "Kosakata",
+      pair_draw: "Pilih Pasangan",
       gesture: "Tebak Gaya",
       numbers_1_9: "Angka",
       numbers_tens: "Angka",
@@ -1033,13 +1110,30 @@
       hebrew_bible: "Alkitab Ibrani",
       greek_scriptures: "Kitab Yunani",
       chapters_verses: "Pasal & Ayat",
-      pair_draw: "Pilih Pasangan"
+      greetings: "Salam & Respons",
+      verbs: "Kata Kerja",
+      adverbs: "Kata Keterangan",
+      adjectives: "Kata Sifat",
+      food_drink_fruit: "Makanan & Minuman",
+      time_date: "Waktu & Hari",
+      places: "Tempat",
+      family: "Keluarga",
+      body_health: "Tubuh & Kesehatan",
+      colors_items: "Warna & Benda",
+      jobs_people: "Pekerjaan & Orang",
+      jw_meeting: "Perhimpunan",
+      jw_ministry: "Dinas",
+      jw_other: "Istilah Rohani"
     };
 
     const MODE_SUBTITLES = {
       numbers_1_9: "1-9",
       numbers_tens: "10-100",
-      numbers_1_100: "1-100"
+      numbers_1_100: "1-100",
+      food_drink_fruit: "Makanan, Minuman & Buah",
+      jw_meeting: "Saksi-Saksi Yehuwa",
+      jw_ministry: "Saksi-Saksi Yehuwa",
+      jw_other: "Saksi-Saksi Yehuwa"
     };
 
     // Daftar siswa untuk undian pasangan (18 orang, tanpa Vika; tambah/hapus nama di sini)
@@ -1067,31 +1161,8 @@
     // Kakak-beradik yang wajib selalu berpasangan dalam 1 putaran
     const FIXED_BROTHERS = ["Samuel", "Koko"];
 
-    // 1. Kata Kerja (5d)
-    const VERB_ITEMS = [
-      { word: "baca",   showBlank: true, meaning: "讀 / 閱讀" },
-      { word: "lihat",  showBlank: true, meaning: "看" },
-      { word: "dengar", showBlank: true, meaning: "聽" },
-      { word: "bicara", showBlank: true, meaning: "說 / 說話" },
-      { word: "datang", showBlank: true, meaning: "來" }
-    ];
-
-    // 2. Salam & Respons (5d)
-    const GREETING_ITEMS = [
-      { word: "Halo",         showBlank: true, meaning: "你好 / 哈囉" },
-      { word: "Permisi",      showBlank: true, meaning: "不好意思 / 打擾一下" },
-      { word: "Maaf",         showBlank: true, meaning: "對不起 / 抱歉" },
-      { word: "Silakan",      showBlank: true, meaning: "請" },
-      { word: "Baik",         showBlank: true, meaning: "好的 / 我很好" },
-      { word: "Betul",        showBlank: true, meaning: "沒錯 / 對的" },
-      { word: "Terima kasih", showBlank: true, meaning: "謝謝" },
-      { word: "Sama-sama",    showBlank: true, meaning: "不客氣" },
-      { word: "Apa kabar",    showBlank: true, meaning: "你好嗎" },
-      { word: "Selamat pagi", showBlank: true, meaning: "早安" }
-    ];
-
-    // 18 kata pilihan untuk latihan (langkah 3) & tebak gaya (langkah 4)
-    const GESTURE_BASE_WORDS = [
+    // 2. Tebak Gaya / Permainan Gerakan (20d, 18 kata)
+    const GESTURE_ITEMS = [
       { word: "makan",    meaning: "吃" },
       { word: "minum",    meaning: "喝" },
       { word: "tidur",    meaning: "睡覺" },
@@ -1112,113 +1183,96 @@
       { word: "taman",    meaning: "公園" }
     ];
 
-    // 3. Latihan Kosakata sebelum Tebak Gaya (5d, 18 kata, dengan bagian kosong)
-    const VOCAB_PRACTICE_ITEMS = GESTURE_BASE_WORDS.map((item) => ({
-      word: item.word,
-      meaning: item.meaning,
-      showBlank: true
-    }));
-
-    // 4. Tebak Gaya / Permainan Gerakan (20d, 18 kata yang sama, tanpa bagian kosong)
-    const GESTURE_ITEMS = GESTURE_BASE_WORDS.map((item) => ({
-      word: item.word,
-      meaning: item.meaning,
-      showBlank: false
-    }));
-
-    // 5. Angka 1–9 (5d)
+    // 3. Angka 1–9 (5d)
     const NUMBERS_1_9_ITEMS = Array.from({ length: 9 }, (_, i) => ({
-      word: String(i + 1),
-      showBlank: false
+      word: String(i + 1)
     }));
 
-    // 6. Angka 10–100 (10d)
+    // 4. Angka 10–100 (10d)
     const NUMBERS_TENS_ITEMS = Array.from({ length: 10 }, (_, i) => ({
-      word: String((i + 1) * 10),
-      showBlank: false
+      word: String((i + 1) * 10)
     }));
 
-    // 7. Angka 1–100 Acak (10d)
+    // 5. Angka 1–100 Acak (10d)
     const NUMBERS_1_100_ITEMS = Array.from({ length: 100 }, (_, i) => ({
-      word: String(i + 1),
-      showBlank: false
+      word: String(i + 1)
     }));
 
-    // 8. Alkitab Ibrani (7d)
+    // 6. Alkitab Ibrani (7d)
     const HEBREW_BIBLE_ITEMS = [
-      { word: "Kejadian",     showBlank: true, meaning: "創世記" },
-      { word: "Keluaran",     showBlank: true, meaning: "出埃及記" },
-      { word: "Imamat",       showBlank: true, meaning: "利未記" },
-      { word: "Bilangan",     showBlank: true, meaning: "民數記" },
-      { word: "Ulangan",      showBlank: true, meaning: "申命記" },
-      { word: "Yosua",        showBlank: true, meaning: "約書亞記" },
-      { word: "Hakim-hakim",  showBlank: true, meaning: "士師記" },
-      { word: "Rut",          showBlank: true, meaning: "路得記" },
-      { word: "1 Samuel",     showBlank: true, meaning: "撒母耳記上" },
-      { word: "2 Samuel",     showBlank: true, meaning: "撒母耳記下" },
-      { word: "1 Raja-raja",  showBlank: true, meaning: "列王紀上" },
-      { word: "2 Raja-raja",  showBlank: true, meaning: "列王紀下" },
-      { word: "1 Tawarikh",   showBlank: true, meaning: "歷代志上" },
-      { word: "2 Tawarikh",   showBlank: true, meaning: "歷代志下" },
-      { word: "Ezra",         showBlank: true, meaning: "以斯拉記" },
-      { word: "Nehemia",      showBlank: true, meaning: "尼希米記" },
-      { word: "Ester",        showBlank: true, meaning: "以斯帖記" },
-      { word: "Ayub",         showBlank: true, meaning: "約伯記" },
-      { word: "Mazmur",       showBlank: true, meaning: "詩篇" },
-      { word: "Amsal",        showBlank: true, meaning: "箴言" },
-      { word: "Pengkhotbah",  showBlank: true, meaning: "傳道書" },
-      { word: "Kidung Agung", showBlank: true, meaning: "雅歌" },
-      { word: "Yesaya",       showBlank: true, meaning: "以賽亞書" },
-      { word: "Yeremia",      showBlank: true, meaning: "耶利米書" },
-      { word: "Ratapan",      showBlank: true, meaning: "耶利米哀歌" },
-      { word: "Yehezkiel",    showBlank: true, meaning: "以西結書" },
-      { word: "Daniel",       showBlank: true, meaning: "但以理書" },
-      { word: "Hosea",        showBlank: true, meaning: "何西阿書" },
-      { word: "Yoel",         showBlank: true, meaning: "約珥書" },
-      { word: "Amos",         showBlank: true, meaning: "阿摩司書" },
-      { word: "Obaja",        showBlank: true, meaning: "俄巴底亞書" },
-      { word: "Yunus",        showBlank: true, meaning: "約拿書" },
-      { word: "Mikha",        showBlank: true, meaning: "彌迦書" },
-      { word: "Nahum",        showBlank: true, meaning: "那鴻書" },
-      { word: "Habakuk",      showBlank: true, meaning: "哈巴谷書" },
-      { word: "Zefanya",      showBlank: true, meaning: "西番雅書" },
-      { word: "Hagai",        showBlank: true, meaning: "哈該書" },
-      { word: "Zakharia",     showBlank: true, meaning: "撒迦利亞書" },
-      { word: "Maleakhi",     showBlank: true, meaning: "瑪拉基書" }
+      { word: "Kejadian",     meaning: "創世記" },
+      { word: "Keluaran",     meaning: "出埃及記" },
+      { word: "Imamat",       meaning: "利未記" },
+      { word: "Bilangan",     meaning: "民數記" },
+      { word: "Ulangan",      meaning: "申命記" },
+      { word: "Yosua",        meaning: "約書亞記" },
+      { word: "Hakim-hakim",  meaning: "士師記" },
+      { word: "Rut",          meaning: "路得記" },
+      { word: "1 Samuel",     meaning: "撒母耳記上" },
+      { word: "2 Samuel",     meaning: "撒母耳記下" },
+      { word: "1 Raja-raja",  meaning: "列王紀上" },
+      { word: "2 Raja-raja",  meaning: "列王紀下" },
+      { word: "1 Tawarikh",   meaning: "歷代志上" },
+      { word: "2 Tawarikh",   meaning: "歷代志下" },
+      { word: "Ezra",         meaning: "以斯拉記" },
+      { word: "Nehemia",      meaning: "尼希米記" },
+      { word: "Ester",        meaning: "以斯帖記" },
+      { word: "Ayub",         meaning: "約伯記" },
+      { word: "Mazmur",       meaning: "詩篇" },
+      { word: "Amsal",        meaning: "箴言" },
+      { word: "Pengkhotbah",  meaning: "傳道書" },
+      { word: "Kidung Agung", meaning: "雅歌" },
+      { word: "Yesaya",       meaning: "以賽亞書" },
+      { word: "Yeremia",      meaning: "耶利米書" },
+      { word: "Ratapan",      meaning: "耶利米哀歌" },
+      { word: "Yehezkiel",    meaning: "以西結書" },
+      { word: "Daniel",       meaning: "但以理書" },
+      { word: "Hosea",        meaning: "何西阿書" },
+      { word: "Yoel",         meaning: "約珥書" },
+      { word: "Amos",         meaning: "阿摩司書" },
+      { word: "Obaja",        meaning: "俄巴底亞書" },
+      { word: "Yunus",        meaning: "約拿書" },
+      { word: "Mikha",        meaning: "彌迦書" },
+      { word: "Nahum",        meaning: "那鴻書" },
+      { word: "Habakuk",      meaning: "哈巴谷書" },
+      { word: "Zefanya",      meaning: "西番雅書" },
+      { word: "Hagai",        meaning: "哈該書" },
+      { word: "Zakharia",     meaning: "撒迦利亞書" },
+      { word: "Maleakhi",     meaning: "瑪拉基書" }
     ];
 
-    // 9. Kitab Yunani (7d)
+    // 7. Kitab Yunani (7d)
     const GREEK_SCRIPTURES_ITEMS = [
-      { word: "Matius",       showBlank: true, meaning: "馬太福音" },
-      { word: "Markus",       showBlank: true, meaning: "馬可福音" },
-      { word: "Lukas",        showBlank: true, meaning: "路加福音" },
-      { word: "Yohanes",      showBlank: true, meaning: "約翰福音" },
-      { word: "Kisah",        showBlank: true, meaning: "使徒行傳" },
-      { word: "Roma",         showBlank: true, meaning: "羅馬書" },
-      { word: "1 Korintus",   showBlank: true, meaning: "哥林多前書" },
-      { word: "2 Korintus",   showBlank: true, meaning: "哥林多後書" },
-      { word: "Galatia",      showBlank: true, meaning: "加拉太書" },
-      { word: "Efesus",       showBlank: true, meaning: "以弗所書" },
-      { word: "Filipi",       showBlank: true, meaning: "腓立比書" },
-      { word: "Kolose",       showBlank: true, meaning: "歌羅西書" },
-      { word: "1 Tesalonika", showBlank: true, meaning: "帖撒羅尼迦前書" },
-      { word: "2 Tesalonika", showBlank: true, meaning: "帖撒羅尼迦後書" },
-      { word: "1 Timotius",   showBlank: true, meaning: "提摩太前書" },
-      { word: "2 Timotius",   showBlank: true, meaning: "提摩太後書" },
-      { word: "Titus",        showBlank: true, meaning: "提多書" },
-      { word: "Filemon",      showBlank: true, meaning: "腓利門書" },
-      { word: "Ibrani",       showBlank: true, meaning: "希伯來書" },
-      { word: "Yakobus",      showBlank: true, meaning: "雅各書" },
-      { word: "1 Petrus",     showBlank: true, meaning: "彼得前書" },
-      { word: "2 Petrus",     showBlank: true, meaning: "彼得後書" },
-      { word: "1 Yohanes",    showBlank: true, meaning: "約翰一書" },
-      { word: "2 Yohanes",    showBlank: true, meaning: "約翰二書" },
-      { word: "3 Yohanes",    showBlank: true, meaning: "約翰三書" },
-      { word: "Yudas",        showBlank: true, meaning: "猶大書" },
-      { word: "Wahyu",        showBlank: true, meaning: "啟示錄" }
+      { word: "Matius",       meaning: "馬太福音" },
+      { word: "Markus",       meaning: "馬可福音" },
+      { word: "Lukas",        meaning: "路加福音" },
+      { word: "Yohanes",      meaning: "約翰福音" },
+      { word: "Kisah",        meaning: "使徒行傳" },
+      { word: "Roma",         meaning: "羅馬書" },
+      { word: "1 Korintus",   meaning: "哥林多前書" },
+      { word: "2 Korintus",   meaning: "哥林多後書" },
+      { word: "Galatia",      meaning: "加拉太書" },
+      { word: "Efesus",       meaning: "以弗所書" },
+      { word: "Filipi",       meaning: "腓立比書" },
+      { word: "Kolose",       meaning: "歌羅西書" },
+      { word: "1 Tesalonika", meaning: "帖撒羅尼迦前書" },
+      { word: "2 Tesalonika", meaning: "帖撒羅尼迦後書" },
+      { word: "1 Timotius",   meaning: "提摩太前書" },
+      { word: "2 Timotius",   meaning: "提摩太後書" },
+      { word: "Titus",        meaning: "提多書" },
+      { word: "Filemon",      meaning: "腓利門書" },
+      { word: "Ibrani",       meaning: "希伯來書" },
+      { word: "Yakobus",      meaning: "雅各書" },
+      { word: "1 Petrus",     meaning: "彼得前書" },
+      { word: "2 Petrus",     meaning: "彼得後書" },
+      { word: "1 Yohanes",    meaning: "約翰一書" },
+      { word: "2 Yohanes",    meaning: "約翰二書" },
+      { word: "3 Yohanes",    meaning: "約翰三書" },
+      { word: "Yudas",        meaning: "猶大書" },
+      { word: "Wahyu",        meaning: "啟示錄" }
     ];
 
-    // 10. Pasal & Ayat (10d) - 30 buku berbeda (14 Ibrani, 16 Yunani), 1 huruf kosong di nama buku
+    // 8. Pasal & Ayat (10d)
     const CHAPTERS_VERSES_ITEMS = [
       { word: "Kejadian 1:1",    meaning: "創世記 1:1" },
       { word: "Keluaran 3:14",   meaning: "出埃及記 3:14" },
@@ -1250,24 +1304,437 @@
       { word: "1 Petrus 5:7",    meaning: "彼得前書 5:7" },
       { word: "1 Yohanes 4:8",   meaning: "約翰一書 4:8" },
       { word: "Wahyu 21:4",      meaning: "啟示錄 21:4" }
-    ].map((item) => ({ word: item.word, meaning: item.meaning, showBlank: true }));
+    ];
+
+    // 9. Salam & Respons (5d)
+    const GREETING_ITEMS = [
+      { word: "Halo",          meaning: "你好 / 哈囉" },
+      { word: "Permisi",       meaning: "不好意思 / 打擾一下" },
+      { word: "Maaf",          meaning: "對不起 / 抱歉" },
+      { word: "Silakan",       meaning: "請" },
+      { word: "Baik",          meaning: "好的 / 我很好" },
+      { word: "Betul",         meaning: "沒錯 / 對的" },
+      { word: "Terima kasih",  meaning: "謝謝" },
+      { word: "Sama-sama",     meaning: "不客氣" },
+      { word: "Apa kabar",     meaning: "你好嗎" },
+      { word: "Selamat pagi",  meaning: "早安" },
+      { word: "Selamat siang", meaning: "午安" },
+      { word: "Selamat sore",  meaning: "傍晚好" },
+      { word: "Selamat malam", meaning: "晚安" },
+      { word: "Sampai jumpa",  meaning: "再見 / 下次見" }
+    ];
+
+    // 10. Kata Kerja (5d)
+    const VERB_ITEMS = [
+      { word: "baca",      meaning: "讀 / 閱讀" },
+      { word: "lihat",     meaning: "看" },
+      { word: "dengar",    meaning: "聽" },
+      { word: "bicara",    meaning: "說 / 說話" },
+      { word: "datang",    meaning: "來" },
+      { word: "pergi",     meaning: "去" },
+      { word: "pulang",    meaning: "回家 / 回去" },
+      { word: "masuk",     meaning: "進入 / 進去" },
+      { word: "keluar",    meaning: "出去 / 出來" },
+      { word: "jalan",     meaning: "走路" },
+      { word: "lari",      meaning: "跑步" },
+      { word: "duduk",     meaning: "坐" },
+      { word: "berdiri",   meaning: "站立 / 站起來" },
+      { word: "naik",      meaning: "搭乘 / 上去" },
+      { word: "turun",     meaning: "下車 / 下來" },
+      { word: "tunggu",    meaning: "等 / 等待" },
+      { word: "makan",     meaning: "吃" },
+      { word: "minum",     meaning: "喝" },
+      { word: "tidur",     meaning: "睡覺" },
+      { word: "bangun",    meaning: "起床 / 醒來" },
+      { word: "mandi",     meaning: "洗澡" },
+      { word: "masak",     meaning: "煮菜 / 做飯" },
+      { word: "cuci",      meaning: "洗" },
+      { word: "istirahat", meaning: "休息" },
+      { word: "tulis",     meaning: "寫 / 寫字" },
+      { word: "belajar",   meaning: "學習" },
+      { word: "kerja",     meaning: "工作" },
+      { word: "buka",      meaning: "打開" },
+      { word: "tutup",     meaning: "關上" },
+      { word: "pakai",     meaning: "使用 / 穿戴" },
+      { word: "bawa",      meaning: "帶" },
+      { word: "ambil",     meaning: "拿 / 取" },
+      { word: "kasih",     meaning: "給" },
+      { word: "beli",      meaning: "買" },
+      { word: "bayar",     meaning: "付錢" },
+      { word: "cari",      meaning: "找" },
+      { word: "main",      meaning: "玩" },
+      { word: "coba",      meaning: "試試看" },
+      { word: "tanya",     meaning: "問" },
+      { word: "jawab",     meaning: "回答" },
+      { word: "bantu",     meaning: "幫忙" },
+      { word: "tahu",      meaning: "知道" },
+      { word: "ingat",     meaning: "記得" },
+      { word: "lupa",      meaning: "忘記" },
+      { word: "suka",      meaning: "喜歡" }
+    ];
+
+    // 11. Kata Keterangan (5d)
+    const ADVERB_ITEMS = [
+      { word: "sekarang",      meaning: "現在" },
+      { word: "nanti",         meaning: "等一下 / 稍後" },
+      { word: "selalu",        meaning: "總是" },
+      { word: "sering",        meaning: "經常 / 常常" },
+      { word: "kadang-kadang", meaning: "有時候" },
+      { word: "jarang",        meaning: "很少" },
+      { word: "tidak pernah",  meaning: "從來沒有" },
+      { word: "sudah",         meaning: "已經" },
+      { word: "belum",         meaning: "還沒" },
+      { word: "masih",         meaning: "還 / 仍然" },
+      { word: "lagi",          meaning: "再 / 又 / 正在" },
+      { word: "juga",          meaning: "也" },
+      { word: "sangat",        meaning: "非常" },
+      { word: "terlalu",       meaning: "太…" },
+      { word: "agak",          meaning: "有點" },
+      { word: "cukup",         meaning: "足夠 / 還算" },
+      { word: "hampir",        meaning: "幾乎" },
+      { word: "pasti",         meaning: "一定" },
+      { word: "mungkin",       meaning: "可能" },
+      { word: "cepat",         meaning: "快" },
+      { word: "pelan-pelan",   meaning: "慢慢地" },
+      { word: "langsung",      meaning: "直接 / 馬上" },
+      { word: "bersama",       meaning: "一起" },
+      { word: "sendirian",     meaning: "獨自 / 一個人" }
+    ];
+
+    // 12. Kata Sifat (5d)
+    const ADJECTIVE_ITEMS = [
+      { word: "baik",    meaning: "好 / 善良" },
+      { word: "bagus",   meaning: "很棒 / 好看" },
+      { word: "buruk",   meaning: "壞 / 糟糕" },
+      { word: "besar",   meaning: "大" },
+      { word: "kecil",   meaning: "小" },
+      { word: "panjang", meaning: "長" },
+      { word: "pendek",  meaning: "短 / 矮" },
+      { word: "tinggi",  meaning: "高" },
+      { word: "baru",    meaning: "新" },
+      { word: "lama",    meaning: "舊 / 久" },
+      { word: "banyak",  meaning: "多" },
+      { word: "sedikit", meaning: "少" },
+      { word: "mahal",   meaning: "貴" },
+      { word: "murah",   meaning: "便宜" },
+      { word: "mudah",   meaning: "容易" },
+      { word: "sulit",   meaning: "困難" },
+      { word: "panas",   meaning: "熱" },
+      { word: "dingin",  meaning: "冷" },
+      { word: "hangat",  meaning: "溫暖" },
+      { word: "enak",    meaning: "好吃 / 舒服" },
+      { word: "manis",   meaning: "甜" },
+      { word: "pedas",   meaning: "辣" },
+      { word: "senang",  meaning: "開心 / 高興" },
+      { word: "sedih",   meaning: "難過" },
+      { word: "marah",   meaning: "生氣" },
+      { word: "takut",   meaning: "害怕" },
+      { word: "capek",   meaning: "累" },
+      { word: "sibuk",   meaning: "忙碌" },
+      { word: "bersih",  meaning: "乾淨" },
+      { word: "kotor",   meaning: "髒" },
+      { word: "cantik",  meaning: "漂亮" },
+      { word: "ramah",   meaning: "親切" }
+    ];
+
+    // 13. Makanan, Minuman & Buah (5d)
+    const FOOD_DRINK_FRUIT_ITEMS = [
+      { word: "nasi",        meaning: "飯 / 米飯" },
+      { word: "nasi goreng", meaning: "炒飯" },
+      { word: "mie",         meaning: "麵" },
+      { word: "roti",        meaning: "麵包" },
+      { word: "telur",       meaning: "蛋" },
+      { word: "ayam",        meaning: "雞肉" },
+      { word: "ikan",        meaning: "魚" },
+      { word: "daging",      meaning: "肉" },
+      { word: "sayur",       meaning: "蔬菜" },
+      { word: "sup",         meaning: "湯" },
+      { word: "kue",         meaning: "蛋糕 / 點心" },
+      { word: "sarapan",     meaning: "早餐" },
+      { word: "makan siang", meaning: "午餐" },
+      { word: "makan malam", meaning: "晚餐" },
+      { word: "air",         meaning: "水" },
+      { word: "air putih",   meaning: "白開水" },
+      { word: "teh",         meaning: "茶" },
+      { word: "kopi",        meaning: "咖啡" },
+      { word: "susu",        meaning: "牛奶" },
+      { word: "jus",         meaning: "果汁" },
+      { word: "es",          meaning: "冰 / 冰塊" },
+      { word: "buah",        meaning: "水果" },
+      { word: "pisang",      meaning: "香蕉" },
+      { word: "apel",        meaning: "蘋果" },
+      { word: "jeruk",       meaning: "橘子 / 柳橙" },
+      { word: "mangga",      meaning: "芒果" },
+      { word: "semangka",    meaning: "西瓜" },
+      { word: "nanas",       meaning: "鳳梨" },
+      { word: "anggur",      meaning: "葡萄" },
+      { word: "pepaya",      meaning: "木瓜" }
+    ];
+
+    // 14. Waktu & Hari (5d)
+    const TIME_DATE_ITEMS = [
+      { word: "hari ini",     meaning: "今天" },
+      { word: "besok",        meaning: "明天" },
+      { word: "kemarin",      meaning: "昨天" },
+      { word: "lusa",         meaning: "後天" },
+      { word: "pagi",         meaning: "早上" },
+      { word: "siang",        meaning: "中午 / 白天" },
+      { word: "sore",         meaning: "傍晚 / 下午" },
+      { word: "malam",        meaning: "晚上" },
+      { word: "minggu ini",   meaning: "這週" },
+      { word: "minggu depan", meaning: "下週" },
+      { word: "minggu lalu",  meaning: "上週" },
+      { word: "bulan",        meaning: "月 / 月份" },
+      { word: "tahun",        meaning: "年" },
+      { word: "jam",          meaning: "點 / 小時" },
+      { word: "menit",        meaning: "分鐘" },
+      { word: "sebentar",     meaning: "一下子 / 一會兒" },
+      { word: "Senin",        meaning: "星期一" },
+      { word: "Selasa",       meaning: "星期二" },
+      { word: "Rabu",         meaning: "星期三" },
+      { word: "Kamis",        meaning: "星期四" },
+      { word: "Jumat",        meaning: "星期五" },
+      { word: "Sabtu",        meaning: "星期六" },
+      { word: "Minggu",       meaning: "星期日" },
+      { word: "libur",        meaning: "放假 / 假日" }
+    ];
+
+    // 15. Tempat (5d)
+    const PLACE_ITEMS = [
+      { word: "rumah",       meaning: "家 / 房子" },
+      { word: "kantor",      meaning: "辦公室 / 公司" },
+      { word: "toko",        meaning: "商店" },
+      { word: "pasar",       meaning: "市場" },
+      { word: "supermarket", meaning: "超市" },
+      { word: "restoran",    meaning: "餐廳" },
+      { word: "sekolah",     meaning: "學校" },
+      { word: "rumah sakit", meaning: "醫院" },
+      { word: "apotek",      meaning: "藥局" },
+      { word: "bank",        meaning: "銀行" },
+      { word: "taman",       meaning: "公園" },
+      { word: "stasiun",     meaning: "車站" },
+      { word: "bandara",     meaning: "機場" },
+      { word: "hotel",       meaning: "飯店" },
+      { word: "kamar",       meaning: "房間" },
+      { word: "dapur",       meaning: "廚房" },
+      { word: "kamar mandi", meaning: "浴室 / 廁所" },
+      { word: "jalan",       meaning: "馬路 / 街道" },
+      { word: "kota",        meaning: "城市" },
+      { word: "desa",        meaning: "鄉村 / 村莊" },
+      { word: "Indonesia",   meaning: "印尼" },
+      { word: "Taiwan",      meaning: "台灣" }
+    ];
+
+    // 16. Keluarga & Panggilan (5d)
+    const FAMILY_ITEMS = [
+      { word: "keluarga",       meaning: "家人 / 家庭" },
+      { word: "ayah",           meaning: "爸爸" },
+      { word: "ibu",            meaning: "媽媽" },
+      { word: "orang tua",      meaning: "父母" },
+      { word: "suami",          meaning: "丈夫" },
+      { word: "istri",          meaning: "妻子" },
+      { word: "anak",           meaning: "小孩 / 孩子" },
+      { word: "anak laki-laki", meaning: "兒子" },
+      { word: "anak perempuan", meaning: "女兒" },
+      { word: "kakak",          meaning: "哥哥 / 姊姊" },
+      { word: "adik",           meaning: "弟弟 / 妹妹" },
+      { word: "kakek",          meaning: "爺爺 / 外公" },
+      { word: "nenek",          meaning: "奶奶 / 外婆" },
+      { word: "paman",          meaning: "叔叔 / 伯伯 / 舅舅" },
+      { word: "bibi",           meaning: "阿姨 / 姑姑" },
+      { word: "sepupu",         meaning: "堂／表兄弟姊妹" },
+      { word: "cucu",           meaning: "孫子 / 孫女" },
+      { word: "Bapak",          meaning: "先生 / 伯父" },
+      { word: "Ibu",            meaning: "女士 / 太太" },
+      { word: "Mbak",           meaning: "小姐 / 姊姊" },
+      { word: "Mas",            meaning: "先生 / 哥哥" }
+    ];
+
+    // 17. Tubuh & Kesehatan (5d)
+    const BODY_HEALTH_ITEMS = [
+      { word: "tubuh",     meaning: "身體" },
+      { word: "kepala",    meaning: "頭" },
+      { word: "mata",      meaning: "眼睛" },
+      { word: "telinga",   meaning: "耳朵" },
+      { word: "hidung",    meaning: "鼻子" },
+      { word: "mulut",     meaning: "嘴巴" },
+      { word: "gigi",      meaning: "牙齒" },
+      { word: "tangan",    meaning: "手" },
+      { word: "kaki",      meaning: "腳" },
+      { word: "perut",     meaning: "肚子" },
+      { word: "punggung",  meaning: "背" },
+      { word: "hati",      meaning: "心 / 心臟" },
+      { word: "sehat",     meaning: "健康" },
+      { word: "sakit",     meaning: "生病 / 痛" },
+      { word: "demam",     meaning: "發燒" },
+      { word: "batuk",     meaning: "咳嗽" },
+      { word: "pilek",     meaning: "流鼻水 / 感冒" },
+      { word: "pusing",    meaning: "頭暈" },
+      { word: "obat",      meaning: "藥" },
+      { word: "dokter",    meaning: "醫生" },
+      { word: "istirahat", meaning: "休息" }
+    ];
+
+    // 18. Warna & Benda Sehari-hari (5d)
+    const COLOR_ITEM_ITEMS = [
+      { word: "warna",      meaning: "顏色" },
+      { word: "merah",      meaning: "紅色" },
+      { word: "biru",       meaning: "藍色" },
+      { word: "kuning",     meaning: "黃色" },
+      { word: "hijau",      meaning: "綠色" },
+      { word: "putih",      meaning: "白色" },
+      { word: "hitam",      meaning: "黑色" },
+      { word: "abu-abu",    meaning: "灰色" },
+      { word: "cokelat",    meaning: "咖啡色" },
+      { word: "merah muda", meaning: "粉紅色" },
+      { word: "oranye",     meaning: "橘色" },
+      { word: "ungu",       meaning: "紫色" },
+      { word: "hp",         meaning: "手機" },
+      { word: "kunci",      meaning: "鑰匙" },
+      { word: "dompet",     meaning: "錢包" },
+      { word: "uang",       meaning: "錢" },
+      { word: "tas",        meaning: "包包" },
+      { word: "payung",     meaning: "雨傘" },
+      { word: "kacamata",   meaning: "眼鏡" },
+      { word: "baju",       meaning: "衣服" },
+      { word: "celana",     meaning: "褲子" },
+      { word: "sepatu",     meaning: "鞋子" },
+      { word: "jam tangan", meaning: "手錶" },
+      { word: "buku",       meaning: "書" },
+      { word: "pulpen",     meaning: "原子筆" },
+      { word: "kertas",     meaning: "紙" },
+      { word: "meja",       meaning: "桌子" },
+      { word: "kursi",      meaning: "椅子" },
+      { word: "pintu",      meaning: "門" },
+      { word: "jendela",    meaning: "窗戶" },
+      { word: "motor",      meaning: "機車" },
+      { word: "mobil",      meaning: "汽車" }
+    ];
+
+    // 19. Pekerjaan & Orang (5d)
+    const JOB_PEOPLE_ITEMS = [
+      { word: "orang",     meaning: "人" },
+      { word: "teman",     meaning: "朋友" },
+      { word: "tetangga",  meaning: "鄰居" },
+      { word: "tamu",      meaning: "客人" },
+      { word: "pekerjaan", meaning: "工作 / 職業" },
+      { word: "guru",      meaning: "老師" },
+      { word: "murid",     meaning: "學生" },
+      { word: "perawat",   meaning: "護士 / 看護" },
+      { word: "pekerja",   meaning: "工人 / 員工" },
+      { word: "karyawan",  meaning: "職員" },
+      { word: "bos",       meaning: "老闆" },
+      { word: "penjual",   meaning: "店員 / 賣家" },
+      { word: "pembeli",   meaning: "顧客 / 買家" },
+      { word: "sopir",     meaning: "司機" },
+      { word: "petani",    meaning: "農夫" },
+      { word: "nelayan",   meaning: "漁夫" },
+      { word: "koki",      meaning: "廚師" },
+      { word: "polisi",    meaning: "警察" }
+    ];
+
+    // 20. JW: Perhimpunan (10d)
+    const JW_MEETING_ITEMS = [
+      { word: "perhimpunan",               meaning: "聚會" },
+      { word: "Balai Kerajaan",            meaning: "王國聚會所" },
+      { word: "sidang",                    meaning: "會眾" },
+      { word: "komentar",                  meaning: "評論 / 回答" },
+      { word: "khotbah",                   meaning: "演講" },
+      { word: "khotbah umum",              meaning: "公眾演講" },
+      { word: "pelajaran Menara Pengawal", meaning: "守望台研究" },
+      { word: "doa",                       meaning: "禱告" },
+      { word: "nyanyian",                  meaning: "詩歌 / 唱詩" },
+      { word: "penatua",                   meaning: "長老" },
+      { word: "hamba pelayanan",           meaning: "助理僕人" },
+      { word: "saudara",                   meaning: "弟兄" },
+      { word: "saudari",                   meaning: "姊妹" },
+      { word: "saudara-saudari",           meaning: "弟兄姊妹" },
+      { word: "kebaktian",                 meaning: "大會" },
+      { word: "kebaktian wilayah",         meaning: "分區大會" },
+      { word: "kebaktian regional",        meaning: "區域大會" },
+      { word: "Peringatan",                meaning: "耶穌受難紀念" },
+      { word: "hadirin",                   meaning: "出席者 / 聽眾" },
+      { word: "mimbar",                    meaning: "講台" }
+    ];
+
+    // 21. JW: Dinas (10d)
+    const JW_MINISTRY_ITEMS = [
+      { word: "dinas",                   meaning: "傳道 / 服務" },
+      { word: "penyiar",                 meaning: "傳道員" },
+      { word: "pengabaran",              meaning: "傳道工作" },
+      { word: "kabar baik",              meaning: "好消息" },
+      { word: "dari rumah ke rumah",     meaning: "逐家逐戶" },
+      { word: "kunjungan kembali",       meaning: "續訪" },
+      { word: "pelajaran Alkitab",       meaning: "聖經討論" },
+      { word: "penghuni rumah",          meaning: "住戶" },
+      { word: "bacaan",                  meaning: "書刊 / 出版物" },
+      { word: "brosur",                  meaning: "冊子" },
+      { word: "risalah",                 meaning: "傳單" },
+      { word: "majalah",                 meaning: "雜誌" },
+      { word: "undangan",                meaning: "邀請函" },
+      { word: "perintis",                meaning: "先驅" },
+      { word: "perintis biasa",          meaning: "正規先驅" },
+      { word: "perintis ekstra",         meaning: "輔助先驅" },
+      { word: "kesaksian",               meaning: "作見證" },
+      { word: "kesaksian tidak resmi",   meaning: "非正式見證" },
+      { word: "daerah",                  meaning: "地區 / 傳道地區" },
+      { word: "penawaran",               meaning: "介紹詞 / 建議" }
+    ];
+
+    // 22. JW: Istilah Rohani & Lainnya (10d)
+    const JW_OTHER_ITEMS = [
+      { word: "Yehuwa",          meaning: "耶和華" },
+      { word: "Yesus Kristus",   meaning: "耶穌基督" },
+      { word: "Alkitab",         meaning: "聖經" },
+      { word: "Firman Allah",    meaning: "上帝的話語" },
+      { word: "Kerajaan Allah",  meaning: "上帝的王國" },
+      { word: "kuasa kudus",     meaning: "聖靈" },
+      { word: "tebusan",         meaning: "贖價" },
+      { word: "kebangkitan",     meaning: "復活" },
+      { word: "Firdaus",         meaning: "樂園" },
+      { word: "kebenaran",       meaning: "真理" },
+      { word: "iman",            meaning: "信心" },
+      { word: "kasih",           meaning: "愛心" },
+      { word: "harapan",         meaning: "希望 / 盼望" },
+      { word: "pengampunan",     meaning: "寬恕" },
+      { word: "kehidupan abadi", meaning: "永遠的生命" },
+      { word: "baptisan",        meaning: "受浸" },
+      { word: "pembaktian",      meaning: "獻身" },
+      { word: "ibadah keluarga", meaning: "家庭崇拜" },
+      { word: "ayat",            meaning: "經文" },
+      { word: "pasal",           meaning: "章" },
+      { word: "nubuat",          meaning: "預言" },
+      { word: "setia",           meaning: "忠心 / 忠貞" }
+    ];
 
     const MODE_ITEMS = {
-      verbs: VERB_ITEMS,
-      greetings: GREETING_ITEMS,
-      vocab_practice: VOCAB_PRACTICE_ITEMS,
       gesture: GESTURE_ITEMS,
       numbers_1_9: NUMBERS_1_9_ITEMS,
       numbers_tens: NUMBERS_TENS_ITEMS,
       numbers_1_100: NUMBERS_1_100_ITEMS,
       hebrew_bible: HEBREW_BIBLE_ITEMS,
       greek_scriptures: GREEK_SCRIPTURES_ITEMS,
-      chapters_verses: CHAPTERS_VERSES_ITEMS
+      chapters_verses: CHAPTERS_VERSES_ITEMS,
+      greetings: GREETING_ITEMS,
+      verbs: VERB_ITEMS,
+      adverbs: ADVERB_ITEMS,
+      adjectives: ADJECTIVE_ITEMS,
+      food_drink_fruit: FOOD_DRINK_FRUIT_ITEMS,
+      time_date: TIME_DATE_ITEMS,
+      places: PLACE_ITEMS,
+      family: FAMILY_ITEMS,
+      body_health: BODY_HEALTH_ITEMS,
+      colors_items: COLOR_ITEM_ITEMS,
+      jobs_people: JOB_PEOPLE_ITEMS,
+      jw_meeting: JW_MEETING_ITEMS,
+      jw_ministry: JW_MINISTRY_ITEMS,
+      jw_other: JW_OTHER_ITEMS
     };
 
     let selectedMode = "";
     let soundOn = true;
     let showMeaning = false;
+    let enableBlanks = false; // Default: tanpa huruf kosong
     let isSpinning = false;
     let isPaused = true;
     let isBlankStandby = true;
@@ -1284,7 +1751,7 @@
     let currentBlanks = [];
     let audioCtx = null;
 
-    // State khusus Mode Undian Pasangan (Langkah 11)
+    // State khusus Mode Undian Pasangan (Langkah 1)
     let roundPairs = [];
     let lastRoundPairKeys = new Set();
     let lastRoles = new Map();
@@ -1299,6 +1766,8 @@
     const stopLabel = document.getElementById("stop-label");
     const spaceActionLabel = document.getElementById("space-action-label");
     const soundLabel = document.getElementById("sound-label");
+    const blankToggleWrap = document.getElementById("blank-toggle-wrap");
+    const blankToggleCheckbox = document.getElementById("blank-toggle-checkbox");
     const meaningToggleBtn = document.getElementById("meaning-toggle-btn");
     const modeDropdown = document.getElementById("mode-dropdown");
     const modeTrigger = document.getElementById("mode-trigger");
@@ -1339,7 +1808,14 @@
     function getTimeLimitMs() {
       if (selectedMode === "gesture") return GESTURE_TIME_LIMIT_MS;
       if (selectedMode === "hebrew_bible" || selectedMode === "greek_scriptures") return BIBLE_BOOK_TIME_LIMIT_MS;
-      if (selectedMode === "numbers_tens" || selectedMode === "numbers_1_100" || selectedMode === "chapters_verses") return LONG_TIME_LIMIT_MS;
+      if (
+        selectedMode === "numbers_tens" ||
+        selectedMode === "numbers_1_100" ||
+        selectedMode === "chapters_verses" ||
+        selectedMode === "jw_meeting" ||
+        selectedMode === "jw_ministry" ||
+        selectedMode === "jw_other"
+      ) return LONG_TIME_LIMIT_MS;
       return SHORT_TIME_LIMIT_MS;
     }
 
@@ -1360,6 +1836,7 @@
       return hasValidMode() ? (MODE_SUBTITLES[selectedMode] || "") : "";
     }
 
+    // Pilih acak 1 atau 2 huruf (termasuk huruf pertama). Untuk <= 3 huruf selalu 1.
     function pickRandomBlanks(word) {
       const chars = [...(word || "")];
       const letterIndices = [];
@@ -1367,17 +1844,22 @@
         if (/[a-zA-Z]/.test(chars[i])) letterIndices.push(i);
       }
       if (letterIndices.length === 0) return [];
-      let count = 1;
-      if (selectedMode !== "chapters_verses") {
-        const maxBlanks = letterIndices.length >= 4 ? 2 : 1;
-        count = maxBlanks === 2 && Math.random() < 0.5 ? 2 : 1;
-      }
+      const maxBlanks = letterIndices.length >= 4 ? 2 : 1;
+      const count = maxBlanks === 2 && Math.random() < 0.5 ? 2 : 1;
       const shuffled = [...letterIndices];
       for (let i = shuffled.length - 1; i > 0; i--) {
         const j = Math.floor(Math.random() * (i + 1));
         [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
       }
       return shuffled.slice(0, count).sort((a, b) => a - b);
+    }
+
+    function syncBlankToggleUi() {
+      const disabled = isPairDrawMode();
+      blankToggleCheckbox.disabled = disabled;
+      blankToggleCheckbox.checked = enableBlanks;
+      blankToggleWrap.classList.toggle("disabled", disabled);
+      blankToggleWrap.classList.toggle("active", !disabled && enableBlanks);
     }
 
     function createLaneContainer(cardEl, wordEl) {
@@ -1707,7 +2189,6 @@
       }
       const refs = ensurePairStageDom(container);
 
-      // Update Kiri (Penyiar)
       if (refs.nameLeft.textContent !== state.penyiar) {
         refs.nameLeft.textContent = state.penyiar;
       }
@@ -1722,7 +2203,6 @@
         refs.labelLeft.textContent = "Penyiar ✓";
       }
 
-      // Update Kanan (orang Indo): hanya disentuh saat belum terkunci atau tepat saat terkunci!
       if (state.phase === "spin_both") {
         if (refs.nameRight.textContent !== state.indo) {
           refs.nameRight.textContent = state.indo;
@@ -1818,7 +2298,7 @@
       } else {
         const chars = [...item.word];
         const blankList = blanksOverride !== null ? blanksOverride : currentBlanks;
-        const blankSet = new Set(item.showBlank ? blankList : []);
+        const blankSet = new Set(enableBlanks ? blankList : []);
 
         chars.forEach((ch, idx) => {
           if (ch === " ") {
@@ -1898,7 +2378,7 @@
       isPaused = false;
       answeredCelebrate = false;
       encouragingEnd = true;
-      if (current1 && current1.showBlank) revealed = true;
+      if (current1) revealed = true;
       syncStopUi();
       renderCard();
       card1.classList.remove("encouraging", "answered-celebrate");
@@ -2455,7 +2935,7 @@
       applyLaneProgress(0, false, false);
 
       const target1 = drawOne(getItemKey(current1));
-      const targetBlanks = target1 && target1.showBlank ? pickRandomBlanks(target1.word) : [];
+      const targetBlanks = target1 ? pickRandomBlanks(target1.word) : [];
       const spinScale = getSpinScale(items);
 
       card1.classList.remove("pop", "encouraging", "answered-celebrate", "blank-standby", "mode-banner-standby");
@@ -2465,7 +2945,7 @@
       const totalSteps = 8;
       const showSpinStep = () => {
         const rnd1 = items[Math.floor(Math.random() * items.length)];
-        const rndBlanks = rnd1 && rnd1.showBlank ? pickRandomBlanks(rnd1.word) : [];
+        const rndBlanks = enableBlanks && rnd1 ? pickRandomBlanks(rnd1.word) : [];
         renderWord(word1, rnd1, false, spinScale, rndBlanks);
       };
 
@@ -2514,6 +2994,7 @@
 
     function applyModeChange(newMode) {
       selectedMode = newMode;
+      syncBlankToggleUi();
       refillPool();
       if (isPairDrawMode()) resetPairDrawState();
       if (hasValidMode()) {
@@ -2579,6 +3060,25 @@
       });
     });
 
+    blankToggleWrap.addEventListener("click", (e) => {
+      e.stopPropagation();
+      if (isModeMenuOpen()) closeModeMenu();
+    });
+
+    blankToggleCheckbox.addEventListener("change", (e) => {
+      e.stopPropagation();
+      if (isPairDrawMode()) {
+        blankToggleCheckbox.checked = enableBlanks;
+        blankToggleCheckbox.blur();
+        return;
+      }
+      enableBlanks = blankToggleCheckbox.checked;
+      syncBlankToggleUi();
+      renderCard();
+      playTick(enableBlanks ? 720 : 480, 0.05, 0.07);
+      blankToggleCheckbox.blur();
+    });
+
     window.addEventListener("resize", () => renderCard());
     if (document.fonts && document.fonts.ready) {
       document.fonts.ready.then(() => renderCard());
@@ -2638,6 +3138,7 @@
       }
     });
 
+    syncBlankToggleUi();
     refillPool();
     resetPairDrawState();
     enterBlankStandby();
