@@ -149,7 +149,8 @@
       gap: calc(2.5px * var(--word-scale));
     }
 
-    .word-box.number-mode {
+    .word-box.number-mode,
+    .word-box.pair-mode {
       gap: 0;
     }
 
@@ -327,7 +328,7 @@
       z-index: 2;
     }
 
-    /* 単語（動詞・名詞・作文・聖書）用の文字 */
+    /* 単語（動詞・名詞・挨拶・聖書）用の文字 */
     .char {
       display: inline-flex;
       align-items: center;
@@ -337,6 +338,39 @@
       color: var(--text);
       line-height: 1.08;
       letter-spacing: 0.01em;
+      white-space: nowrap;
+      flex-shrink: 0;
+      z-index: 2;
+    }
+
+    /* 作文モード用 2語ペア表示 */
+    .pair-word {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: calc(100px * var(--word-scale));
+      font-weight: 900;
+      color: var(--text);
+      line-height: 1.08;
+      letter-spacing: 0.01em;
+      white-space: nowrap;
+      flex-shrink: 0;
+      z-index: 2;
+    }
+
+    .pair-word.pair-first {
+      color: var(--accent);
+    }
+
+    .pair-plus {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: calc(74px * var(--word-scale));
+      font-weight: 900;
+      color: var(--muted);
+      margin: 0 calc(20px * var(--word-scale));
+      line-height: 1;
       white-space: nowrap;
       flex-shrink: 0;
       z-index: 2;
@@ -425,7 +459,7 @@
       display: flex;
       justify-content: center;
       align-items: center;
-      gap: 18px;
+      gap: 16px;
       flex-wrap: wrap;
       flex: 1;
     }
@@ -476,6 +510,24 @@
       font-weight: 700;
     }
 
+    .quiz-launch-btn {
+      background: rgba(56, 189, 248, 0.14);
+      border: 1px solid rgba(56, 189, 248, 0.45);
+      color: var(--accent);
+      border-radius: 6px;
+      padding: 4px 11px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background-color 0.15s ease, color 0.15s ease;
+    }
+
+    .quiz-launch-btn:hover {
+      background: var(--accent);
+      color: #06101f;
+    }
+
     kbd {
       background: var(--card);
       border: 1px solid rgba(255, 255, 255, 0.2);
@@ -483,6 +535,343 @@
       padding: 2px 8px;
       color: var(--text);
       font-family: monospace;
+    }
+
+    /* ============================================================
+       Kahoot!風 スマホ参加型クイズオーバーレイ（ホスト＋スマホ共通）
+       ============================================================ */
+    .quiz-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background: #060b14;
+      color: var(--text);
+      display: none;
+      flex-direction: column;
+      cursor: default;
+      overflow-y: auto;
+    }
+
+    .quiz-overlay.open {
+      display: flex;
+    }
+
+    .quiz-topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 20px;
+      background: #0b1322;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+      flex-wrap: wrap;
+    }
+
+    .quiz-brand {
+      font-weight: 900;
+      font-size: 1.1rem;
+      color: var(--accent);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .quiz-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 12px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.08);
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .quiz-btn {
+      background: var(--accent);
+      color: #06101f;
+      border: none;
+      border-radius: 10px;
+      padding: 10px 20px;
+      font-size: 1rem;
+      font-weight: 800;
+      cursor: pointer;
+      transition: transform 0.12s ease, opacity 0.15s ease, background-color 0.15s ease;
+    }
+
+    .quiz-btn:hover {
+      opacity: 0.92;
+    }
+
+    .quiz-btn:active {
+      transform: scale(0.98);
+    }
+
+    .quiz-btn.secondary {
+      background: rgba(255, 255, 255, 0.12);
+      color: var(--text);
+    }
+
+    .quiz-btn.success {
+      background: var(--playful);
+      color: #052016;
+    }
+
+    .quiz-btn.warn {
+      background: var(--warn);
+      color: #1c1205;
+    }
+
+    .quiz-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .quiz-body {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      gap: 20px;
+      width: 100%;
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    .quiz-card {
+      width: 100%;
+      background: #0b1322;
+      border: 2px solid rgba(255, 255, 255, 0.18);
+      border-radius: 18px;
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .quiz-input {
+      width: 100%;
+      background: #050a14;
+      color: var(--text);
+      border: 2px solid rgba(255, 255, 255, 0.22);
+      border-radius: 10px;
+      padding: 12px 14px;
+      font-size: 1rem;
+      font-weight: 600;
+      outline: none;
+      user-select: text;
+    }
+
+    .quiz-input:focus {
+      border-color: var(--accent);
+    }
+
+    .quiz-lobby-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 24px;
+      align-items: center;
+    }
+
+    .qr-box {
+      background: #ffffff;
+      padding: 12px;
+      border-radius: 14px;
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      width: fit-content;
+      margin: 0 auto;
+    }
+
+    .qr-box img {
+      width: 180px;
+      height: 180px;
+      display: block;
+    }
+
+    .pin-display {
+      font-size: clamp(2.1rem, 4.5vw, 3.4rem);
+      font-weight: 900;
+      letter-spacing: 0.12em;
+      color: var(--warn);
+      font-family: monospace;
+    }
+
+    .players-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      min-height: 60px;
+    }
+
+    .player-chip {
+      background: rgba(56, 189, 248, 0.16);
+      border: 1px solid rgba(56, 189, 248, 0.4);
+      color: var(--text);
+      padding: 7px 14px;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 1rem;
+    }
+
+    .host-prompt-box {
+      background: #000000;
+      border: 2px solid rgba(255, 255, 255, 0.25);
+      border-radius: 16px;
+      padding: 28px 20px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .host-prompt-sub {
+      color: var(--accent);
+      font-size: clamp(1rem, 2vw, 1.4rem);
+      font-weight: 700;
+    }
+
+    .host-prompt-main {
+      font-size: clamp(2.6rem, 6vw, 5.2rem);
+      font-weight: 900;
+      line-height: 1.15;
+      color: #ffffff;
+      word-break: break-word;
+    }
+
+    .choices-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      width: 100%;
+    }
+
+    .choice-tile {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 18px 20px;
+      border-radius: 14px;
+      font-size: clamp(1.2rem, 2.5vw, 1.9rem);
+      font-weight: 900;
+      color: #ffffff;
+      border: 3px solid rgba(255, 255, 255, 0.2);
+      cursor: pointer;
+      transition: transform 0.1s ease, opacity 0.2s ease, border-color 0.2s ease;
+    }
+
+    .choice-tile.c0 { background: #e11d48; }
+    .choice-tile.c1 { background: #2563eb; }
+    .choice-tile.c2 { background: #d97706; }
+    .choice-tile.c3 { background: #059669; }
+
+    .choice-tile.dimmed {
+      opacity: 0.32;
+    }
+
+    .choice-tile.correct-mark {
+      border-color: #fef08a;
+      box-shadow: 0 0 28px rgba(250, 204, 21, 0.55);
+      transform: scale(1.02);
+    }
+
+    .choice-shape {
+      font-size: 1.3em;
+      opacity: 0.9;
+      flex-shrink: 0;
+    }
+
+    .choice-label {
+      flex: 1;
+      text-align: left;
+      word-break: break-word;
+    }
+
+    .choice-count {
+      background: rgba(0, 0, 0, 0.35);
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 0.85em;
+    }
+
+    .leaderboard-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 16px;
+      background: rgba(255, 255, 255, 0.06);
+      border-radius: 10px;
+      font-size: 1.15rem;
+      font-weight: 800;
+    }
+
+    .leaderboard-row.top1 {
+      background: rgba(250, 204, 21, 0.2);
+      border: 1px solid rgba(250, 204, 21, 0.6);
+      color: #fef08a;
+    }
+
+    /* スマホプレイヤー用大ボタン */
+    .player-choices-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      width: 100%;
+      flex: 1;
+      min-height: 280px;
+    }
+
+    .player-choice-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 18px 12px;
+      border-radius: 16px;
+      border: 3px solid rgba(255, 255, 255, 0.25);
+      color: #ffffff;
+      font-size: clamp(1.15rem, 4.8vw, 1.7rem);
+      font-weight: 900;
+      cursor: pointer;
+      text-align: center;
+      word-break: break-word;
+    }
+
+    .player-choice-btn.c0 { background: #e11d48; }
+    .player-choice-btn.c1 { background: #2563eb; }
+    .player-choice-btn.c2 { background: #d97706; }
+    .player-choice-btn.c3 { background: #059669; }
+
+    .player-choice-btn:active {
+      transform: scale(0.97);
+    }
+
+    .player-result-banner {
+      width: 100%;
+      border-radius: 18px;
+      padding: 32px 20px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .player-result-banner.win {
+      background: linear-gradient(135deg, #059669, #10b981);
+      color: #ecfdf5;
+    }
+
+    .player-result-banner.lose {
+      background: linear-gradient(135deg, #be123c, #e11d48);
+      color: #fff1f2;
     }
 
     /* スマホ・小型画面向け調整 */
@@ -551,6 +940,15 @@
         padding: 1px 5px;
         font-size: 0.72rem;
       }
+
+      .quiz-lobby-grid,
+      .choices-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .player-choices-grid {
+        grid-template-columns: 1fr;
+      }
     }
   </style>
 </head>
@@ -576,16 +974,32 @@
         <option value="" selected>Choose a step...</option>
         <option value="verbs">1. Verbs (5s)</option>
         <option value="nouns">2. Nouns (5s)</option>
-        <option value="sentences">3. Make Sentences (10s)</option>
-        <option value="numbers_1_9">4. Numbers 1–9 (5s)</option>
-        <option value="numbers_tens">5. Numbers 10–100 (10s)</option>
-        <option value="numbers_1_100">6. Numbers 1–100 Random (10s)</option>
-        <option value="hebrew_bible">7. Hebrew Bible (7s)</option>
-        <option value="greek_scriptures">8. Greek Scriptures (7s)</option>
-        <option value="chapters_verses">9. Chapters & Verses (10s)</option>
+        <option value="greetings">3. Greetings & Responses (5s)</option>
+        <option value="sentences">4. Make Sentences (10s)</option>
+        <option value="numbers_1_9">5. Numbers 1–9 (5s)</option>
+        <option value="numbers_tens">6. Numbers 10–100 (10s)</option>
+        <option value="numbers_1_100">7. Numbers 1–100 Random (10s)</option>
+        <option value="hebrew_bible">8. Hebrew Bible (7s)</option>
+        <option value="greek_scriptures">9. Greek Scriptures (7s)</option>
+        <option value="chapters_verses">10. Chapters & Verses (10s)</option>
       </select>
+      <button id="quiz-open-btn" type="button" class="quiz-launch-btn">Quiz (Kahoot)</button>
     </div>
   </footer>
+
+  <!-- Kahoot!風 スマホ参加型クイズ用オーバーレイ -->
+  <div id="quiz-overlay" class="quiz-overlay" onclick="event.stopPropagation()">
+    <div class="quiz-topbar">
+      <div class="quiz-brand">
+        <span>Indonesian Live Quiz</span>
+        <span id="quiz-status-pill" class="quiz-pill">Setup</span>
+      </div>
+      <div style="display:flex; gap:10px; align-items:center;">
+        <button id="quiz-close-btn" type="button" class="quiz-btn secondary">Back to Drill</button>
+      </div>
+    </div>
+    <div id="quiz-body" class="quiz-body"></div>
+  </div>
 
   <script>
     const SHORT_TIME_LIMIT_MS = 5000;
@@ -593,10 +1007,18 @@
     const LONG_TIME_LIMIT_MS = 10000;
     const SEGMENT_COUNT = 360;
 
+    // 公開用サイトURL（LINE共有リンク・QRコードのベースURL）
+    const PUBLIC_BASE_URL = "https://nikai-japanese.github.io/indo/";
+
+    // Firebase Realtime Database URL をここに貼っておくと毎回入力不要になります
+    // 例: "https://my-indonesian-quiz-default-rtdb.asia-southeast1.firebasedatabase.app"
+    const FIREBASE_DB_URL = "";
+
     // ステップ選択時に中央へ表示するインドネシア語タイトル
     const MODE_LABELS_ID = {
       verbs: "Kata Kerja",
       nouns: "Kata Benda",
+      greetings: "Salam & Respons",
       sentences: "Buat Kalimat",
       numbers_1_9: "Angka",
       numbers_tens: "Angka",
@@ -608,150 +1030,196 @@
 
     // 1. 動詞 5語（空欄あり・5秒）
     const VERB_ITEMS = [
-      { word: "baca",   blank: 1, showBlank: true }, // 読む
-      { word: "lihat",  blank: 2, showBlank: true }, // 見る
-      { word: "dengar", blank: 2, showBlank: true }, // 聞く
-      { word: "bicara", blank: 2, showBlank: true }, // 話す
-      { word: "datang", blank: 2, showBlank: true }  // 来る
+      { word: "baca",   blank: 1, showBlank: true, meaning: "読む" },
+      { word: "lihat",  blank: 2, showBlank: true, meaning: "見る" },
+      { word: "dengar", blank: 2, showBlank: true, meaning: "聞く" },
+      { word: "bicara", blank: 2, showBlank: true, meaning: "話す" },
+      { word: "datang", blank: 2, showBlank: true, meaning: "来る" }
     ];
 
     // 2. 伝道で使う名詞 5語（空欄あり・5秒）
     const NOUN_ITEMS = [
-      { word: "ayat",    blank: 1, showBlank: true }, // 聖句
-      { word: "brosur",  blank: 2, showBlank: true }, // ブロシュアー
-      { word: "risalah", blank: 3, showBlank: true }, // トラクト／パンフレット
-      { word: "rumah",   blank: 2, showBlank: true }, // 家
-      { word: "nama",    blank: 1, showBlank: true }  // 名前
+      { word: "ayat",    blank: 1, showBlank: true, meaning: "聖句" },
+      { word: "brosur",  blank: 2, showBlank: true, meaning: "ブロシュアー" },
+      { word: "risalah", blank: 3, showBlank: true, meaning: "パンフレット / トラクト" },
+      { word: "rumah",   blank: 2, showBlank: true, meaning: "家" },
+      { word: "nama",    blank: 1, showBlank: true, meaning: "名前" }
     ];
 
-    // 3. 動詞＋名詞がランダムに出る作文用（空欄なし・10秒）
+    // 3. 挨拶と相槌 10語（空欄あり・5秒）
+    const GREETING_ITEMS = [
+      { word: "Halo",         blank: 1, showBlank: true, meaning: "こんにちは / ハロー" },
+      { word: "Permisi",      blank: 3, showBlank: true, meaning: "すみません / 失礼します" },
+      { word: "Maaf",         blank: 1, showBlank: true, meaning: "ごめんなさい / すみません" },
+      { word: "Silakan",      blank: 2, showBlank: true, meaning: "どうぞ" },
+      { word: "Baik",         blank: 1, showBlank: true, meaning: "はい / 元気です" },
+      { word: "Betul",        blank: 2, showBlank: true, meaning: "その通りです" },
+      { word: "Terima kasih", blank: 4, showBlank: true, meaning: "ありがとうございます" },
+      { word: "Sama-sama",    blank: 6, showBlank: true, meaning: "どういたしまして" },
+      { word: "Apa kabar",    blank: 5, showBlank: true, meaning: "お元気ですか" },
+      { word: "Selamat pagi", blank: 2, showBlank: true, meaning: "おはようございます" }
+    ];
+
+    // 4. 2語ペアで作る作文用（10秒）
     const SENTENCE_ITEMS = [
-      ...VERB_ITEMS.map((item) => ({ word: item.word, blank: -1, showBlank: false })),
-      ...NOUN_ITEMS.map((item) => ({ word: item.word, blank: -1, showBlank: false }))
-    ];
+      { pair: ["mau",   "baca"],    meaning: "読みたい" },
+      { pair: ["bisa",  "baca"],    meaning: "読める" },
+      { pair: ["boleh", "baca"],    meaning: "読んでもいい" },
+      { pair: ["saya",  "baca"],    meaning: "私は読む" },
+      { pair: ["mau",   "lihat"],   meaning: "見たい" },
+      { pair: ["bisa",  "lihat"],   meaning: "見られる" },
+      { pair: ["boleh", "lihat"],   meaning: "見てもいい" },
+      { pair: ["mau",   "dengar"],  meaning: "聞きたい" },
+      { pair: ["bisa",  "dengar"],  meaning: "聞ける" },
+      { pair: ["saya",  "dengar"],  meaning: "私は聞く" },
+      { pair: ["mau",   "bicara"],  meaning: "話したい" },
+      { pair: ["bisa",  "bicara"],  meaning: "話せる" },
+      { pair: ["boleh", "bicara"],  meaning: "話してもいい" },
+      { pair: ["mau",   "datang"],  meaning: "来たい" },
+      { pair: ["bisa",  "datang"],  meaning: "来られる" },
+      { pair: ["boleh", "datang"],  meaning: "来てもいい" },
+      { pair: ["baca",  "ayat"],    meaning: "聖句を読む" },
+      { pair: ["lihat", "ayat"],    meaning: "聖句を見る" },
+      { pair: ["ini",   "brosur"],  meaning: "これはブロシュアー" },
+      { pair: ["baca",  "brosur"],  meaning: "ブロシュアーを読む" },
+      { pair: ["ini",   "risalah"], meaning: "これはパンフレット" },
+      { pair: ["baca",  "risalah"], meaning: "パンフレットを読む" },
+      { pair: ["datang", "rumah"],  meaning: "家に来る" },
+      { pair: ["nama",  "saya"],    meaning: "私の名前" }
+    ].map((item) => ({
+      word: `${item.pair[0]} + ${item.pair[1]}`,
+      pair: item.pair,
+      meaning: item.meaning,
+      blank: -1,
+      showBlank: false
+    }));
 
-    // 4. 1〜9 のランダム練習（5秒）
+    // 5. 1〜9 のランダム練習（5秒）
     const NUMBERS_1_9_ITEMS = Array.from({ length: 9 }, (_, i) => ({
       word: String(i + 1),
+      num: i + 1,
       blank: -1,
       showBlank: false
     }));
 
-    // 5. 10〜100 の10刻み練習（10, 20, ..., 100・10秒）
+    // 6. 10〜100 の10刻み練習（10, 20, ..., 100・10秒）
     const NUMBERS_TENS_ITEMS = Array.from({ length: 10 }, (_, i) => ({
       word: String((i + 1) * 10),
+      num: (i + 1) * 10,
       blank: -1,
       showBlank: false
     }));
 
-    // 6. 1〜100 のランダム練習（10秒）
+    // 7. 1〜100 のランダム練習（10秒）
     const NUMBERS_1_100_ITEMS = Array.from({ length: 100 }, (_, i) => ({
       word: String(i + 1),
+      num: i + 1,
       blank: -1,
       showBlank: false
     }));
 
-    // 7. ヘブライ語聖書 書名・全39書（空欄あり・7秒）
+    // 8. ヘブライ語聖書 書名・全39書（空欄あり・7秒）
     const HEBREW_BIBLE_ITEMS = [
-      { word: "Kejadian",     blank: 2, showBlank: true }, // 創世記
-      { word: "Keluaran",     blank: 3, showBlank: true }, // 出エジプト記
-      { word: "Imamat",       blank: 2, showBlank: true }, // レビ記
-      { word: "Bilangan",     blank: 3, showBlank: true }, // 民数記
-      { word: "Ulangan",      blank: 2, showBlank: true }, // 申命記
-      { word: "Yosua",        blank: 2, showBlank: true }, // ヨシュア記
-      { word: "Hakim-hakim",  blank: 2, showBlank: true }, // 士師記
-      { word: "Rut",          blank: 1, showBlank: true }, // ルツ記
-      { word: "1 Samuel",     blank: 4, showBlank: true }, // サムエル記上
-      { word: "2 Samuel",     blank: 4, showBlank: true }, // サムエル記下
-      { word: "1 Raja-raja",  blank: 4, showBlank: true }, // 列王記上
-      { word: "2 Raja-raja",  blank: 4, showBlank: true }, // 列王記下
-      { word: "1 Tawarikh",   blank: 4, showBlank: true }, // 歴代誌上
-      { word: "2 Tawarikh",   blank: 4, showBlank: true }, // 歴代誌下
-      { word: "Ezra",         blank: 1, showBlank: true }, // エズラ記
-      { word: "Nehemia",      blank: 3, showBlank: true }, // ネヘミヤ記
-      { word: "Ester",        blank: 2, showBlank: true }, // エステル記
-      { word: "Ayub",         blank: 2, showBlank: true }, // ヨブ記
-      { word: "Mazmur",       blank: 2, showBlank: true }, // 詩編
-      { word: "Amsal",        blank: 2, showBlank: true }, // 箴言
-      { word: "Pengkhotbah",  blank: 4, showBlank: true }, // 伝道者の書
-      { word: "Kidung Agung", blank: 3, showBlank: true }, // 雅歌
-      { word: "Yesaya",       blank: 2, showBlank: true }, // イザヤ書
-      { word: "Yeremia",      blank: 3, showBlank: true }, // エレミヤ書
-      { word: "Ratapan",      blank: 3, showBlank: true }, // 哀歌
-      { word: "Yehezkiel",    blank: 3, showBlank: true }, // エゼキエル書
-      { word: "Daniel",       blank: 2, showBlank: true }, // ダニエル書
-      { word: "Hosea",        blank: 2, showBlank: true }, // ホセア書
-      { word: "Yoel",         blank: 2, showBlank: true }, // ヨエル書
-      { word: "Amos",         blank: 2, showBlank: true }, // アモス書
-      { word: "Obaja",        blank: 2, showBlank: true }, // オバデヤ書
-      { word: "Yunus",        blank: 2, showBlank: true }, // ヨナ書
-      { word: "Mikha",        blank: 2, showBlank: true }, // ミカ書
-      { word: "Nahum",        blank: 2, showBlank: true }, // ナホム書
-      { word: "Habakuk",      blank: 3, showBlank: true }, // ハバクク書
-      { word: "Zefanya",      blank: 3, showBlank: true }, // ゼファニヤ書
-      { word: "Hagai",        blank: 2, showBlank: true }, // ハガイ書
-      { word: "Zakharia",     blank: 3, showBlank: true }, // ゼカリヤ書
-      { word: "Maleakhi",     blank: 3, showBlank: true }  // マラキ書
+      { word: "Kejadian",     blank: 2, showBlank: true, meaning: "創世記" },
+      { word: "Keluaran",     blank: 3, showBlank: true, meaning: "出エジプト記" },
+      { word: "Imamat",       blank: 2, showBlank: true, meaning: "レビ記" },
+      { word: "Bilangan",     blank: 3, showBlank: true, meaning: "民数記" },
+      { word: "Ulangan",      blank: 2, showBlank: true, meaning: "申命記" },
+      { word: "Yosua",        blank: 2, showBlank: true, meaning: "ヨシュア記" },
+      { word: "Hakim-hakim",  blank: 2, showBlank: true, meaning: "士師記" },
+      { word: "Rut",          blank: 1, showBlank: true, meaning: "ルツ記" },
+      { word: "1 Samuel",     blank: 4, showBlank: true, meaning: "サムエル記第一" },
+      { word: "2 Samuel",     blank: 4, showBlank: true, meaning: "サムエル記第二" },
+      { word: "1 Raja-raja",  blank: 4, showBlank: true, meaning: "列王記第一" },
+      { word: "2 Raja-raja",  blank: 4, showBlank: true, meaning: "列王記第二" },
+      { word: "1 Tawarikh",   blank: 4, showBlank: true, meaning: "歴代誌第一" },
+      { word: "2 Tawarikh",   blank: 4, showBlank: true, meaning: "歴代誌第二" },
+      { word: "Ezra",         blank: 1, showBlank: true, meaning: "エズラ記" },
+      { word: "Nehemia",      blank: 3, showBlank: true, meaning: "ネヘミヤ記" },
+      { word: "Ester",        blank: 2, showBlank: true, meaning: "エステル記" },
+      { word: "Ayub",         blank: 2, showBlank: true, meaning: "ヨブ記" },
+      { word: "Mazmur",       blank: 2, showBlank: true, meaning: "詩編" },
+      { word: "Amsal",        blank: 2, showBlank: true, meaning: "箴言" },
+      { word: "Pengkhotbah",  blank: 4, showBlank: true, meaning: "伝道の書" },
+      { word: "Kidung Agung", blank: 3, showBlank: true, meaning: "ソロモンの雅歌" },
+      { word: "Yesaya",       blank: 2, showBlank: true, meaning: "イザヤ書" },
+      { word: "Yeremia",      blank: 3, showBlank: true, meaning: "エレミヤ書" },
+      { word: "Ratapan",      blank: 3, showBlank: true, meaning: "哀歌" },
+      { word: "Yehezkiel",    blank: 3, showBlank: true, meaning: "エゼキエル書" },
+      { word: "Daniel",       blank: 2, showBlank: true, meaning: "ダニエル書" },
+      { word: "Hosea",        blank: 2, showBlank: true, meaning: "ホセア書" },
+      { word: "Yoel",         blank: 2, showBlank: true, meaning: "ヨエル書" },
+      { word: "Amos",         blank: 2, showBlank: true, meaning: "アモス書" },
+      { word: "Obaja",        blank: 2, showBlank: true, meaning: "オバデヤ書" },
+      { word: "Yunus",        blank: 2, showBlank: true, meaning: "ヨナ書" },
+      { word: "Mikha",        blank: 2, showBlank: true, meaning: "ミカ書" },
+      { word: "Nahum",        blank: 2, showBlank: true, meaning: "ナホム書" },
+      { word: "Habakuk",      blank: 3, showBlank: true, meaning: "ハバクク書" },
+      { word: "Zefanya",      blank: 3, showBlank: true, meaning: "ゼパニヤ書" },
+      { word: "Hagai",        blank: 2, showBlank: true, meaning: "ハガイ書" },
+      { word: "Zakharia",     blank: 3, showBlank: true, meaning: "ゼカリヤ書" },
+      { word: "Maleakhi",     blank: 3, showBlank: true, meaning: "マラキ書" }
     ];
 
-    // 8. ギリシャ語聖書 書名・全27書（空欄あり・7秒）
+    // 9. ギリシャ語聖書 書名・全27書（空欄あり・7秒）
     const GREEK_SCRIPTURES_ITEMS = [
-      { word: "Matius",       blank: 2, showBlank: true }, // マタイ
-      { word: "Markus",       blank: 2, showBlank: true }, // マルコ
-      { word: "Lukas",        blank: 2, showBlank: true }, // ルカ
-      { word: "Yohanes",      blank: 3, showBlank: true }, // ヨハネ
-      { word: "Kisah",        blank: 2, showBlank: true }, // 使徒
-      { word: "Roma",         blank: 2, showBlank: true }, // ローマ
-      { word: "1 Korintus",   blank: 4, showBlank: true }, // コリント第一
-      { word: "2 Korintus",   blank: 4, showBlank: true }, // コリント第二
-      { word: "Galatia",      blank: 3, showBlank: true }, // ガラテヤ
-      { word: "Efesus",       blank: 2, showBlank: true }, // エフェソ
-      { word: "Filipi",       blank: 2, showBlank: true }, // フィリピ
-      { word: "Kolose",       blank: 2, showBlank: true }, // コロサイ
-      { word: "1 Tesalonika", blank: 4, showBlank: true }, // テサロニケ第一
-      { word: "2 Tesalonika", blank: 4, showBlank: true }, // テサロニケ第二
-      { word: "1 Timotius",   blank: 4, showBlank: true }, // テモテ第一
-      { word: "2 Timotius",   blank: 4, showBlank: true }, // テモテ第二
-      { word: "Titus",        blank: 2, showBlank: true }, // テトス
-      { word: "Filemon",      blank: 3, showBlank: true }, // フィレモン
-      { word: "Ibrani",       blank: 2, showBlank: true }, // ヘブライ
-      { word: "Yakobus",      blank: 3, showBlank: true }, // ヤコブ
-      { word: "1 Petrus",     blank: 4, showBlank: true }, // ペテロ第一
-      { word: "2 Petrus",     blank: 4, showBlank: true }, // ペテロ第二
-      { word: "1 Yohanes",    blank: 4, showBlank: true }, // ヨハネ第一
-      { word: "2 Yohanes",    blank: 4, showBlank: true }, // ヨハネ第二
-      { word: "3 Yohanes",    blank: 4, showBlank: true }, // ヨハネ第三
-      { word: "Yudas",        blank: 2, showBlank: true }, // ユダ
-      { word: "Wahyu",        blank: 2, showBlank: true }  // 啓示
+      { word: "Matius",       blank: 2, showBlank: true, meaning: "マタイの福音書" },
+      { word: "Markus",       blank: 2, showBlank: true, meaning: "マルコの福音書" },
+      { word: "Lukas",        blank: 2, showBlank: true, meaning: "ルカの福音書" },
+      { word: "Yohanes",      blank: 3, showBlank: true, meaning: "ヨハネの福音書" },
+      { word: "Kisah",        blank: 2, showBlank: true, meaning: "使徒の活動" },
+      { word: "Roma",         blank: 2, showBlank: true, meaning: "ローマ人への手紙" },
+      { word: "1 Korintus",   blank: 4, showBlank: true, meaning: "コリント第一" },
+      { word: "2 Korintus",   blank: 4, showBlank: true, meaning: "コリント第二" },
+      { word: "Galatia",      blank: 3, showBlank: true, meaning: "ガラテヤ" },
+      { word: "Efesus",       blank: 2, showBlank: true, meaning: "エフェソス" },
+      { word: "Filipi",       blank: 2, showBlank: true, meaning: "フィリピ" },
+      { word: "Kolose",       blank: 2, showBlank: true, meaning: "コロサイ" },
+      { word: "1 Tesalonika", blank: 4, showBlank: true, meaning: "テサロニケ第一" },
+      { word: "2 Tesalonika", blank: 4, showBlank: true, meaning: "テサロニケ第二" },
+      { word: "1 Timotius",   blank: 4, showBlank: true, meaning: "テモテ第一" },
+      { word: "2 Timotius",   blank: 4, showBlank: true, meaning: "テモテ第二" },
+      { word: "Titus",        blank: 2, showBlank: true, meaning: "テトス" },
+      { word: "Filemon",      blank: 3, showBlank: true, meaning: "フィレモン" },
+      { word: "Ibrani",       blank: 2, showBlank: true, meaning: "ヘブライ人への手紙" },
+      { word: "Yakobus",      blank: 3, showBlank: true, meaning: "ヤコブ" },
+      { word: "1 Petrus",     blank: 4, showBlank: true, meaning: "ペテロ第一" },
+      { word: "2 Petrus",     blank: 4, showBlank: true, meaning: "ペテロ第二" },
+      { word: "1 Yohanes",    blank: 4, showBlank: true, meaning: "ヨハネ第一" },
+      { word: "2 Yohanes",    blank: 4, showBlank: true, meaning: "ヨハネ第二" },
+      { word: "3 Yohanes",    blank: 4, showBlank: true, meaning: "ヨハネ第三" },
+      { word: "Yudas",        blank: 2, showBlank: true, meaning: "ユダ" },
+      { word: "Wahyu",        blank: 2, showBlank: true, meaning: "ヨハネの啓示" }
     ];
 
-    // 9. 単一節の超有名聖句 20個（空欄なし・10秒）
+    // 10. 単一節の超有名聖句 20個（空欄なし・10秒）
     const CHAPTERS_VERSES_ITEMS = [
-      "Kejadian 1:1",
-      "Keluaran 3:14",
-      "Keluaran 20:13",
-      "Imamat 19:18",
-      "Ulangan 6:5",
-      "Yosua 24:15",
-      "Mazmur 23:1",
-      "Mazmur 37:29",
-      "Mazmur 83:18",
-      "Amsal 3:5",
-      "Matius 5:3",
-      "Matius 6:9",
-      "Matius 24:14",
-      "Matius 28:19",
-      "Yohanes 3:16",
-      "Yohanes 14:6",
-      "Yohanes 17:3",
-      "Kisah 20:35",
-      "Roma 6:23",
-      "Wahyu 21:4"
-    ].map((word) => ({ word, blank: -1, showBlank: false }));
+      { word: "Kejadian 1:1",   meaning: "創世記 1章1節" },
+      { word: "Keluaran 3:14",  meaning: "出エジプト記 3章14節" },
+      { word: "Keluaran 20:13", meaning: "出エジプト記 20章13節" },
+      { word: "Imamat 19:18",   meaning: "レビ記 19章18節" },
+      { word: "Ulangan 6:5",    meaning: "申命記 6章5節" },
+      { word: "Yosua 24:15",    meaning: "ヨシュア記 24章15節" },
+      { word: "Mazmur 23:1",    meaning: "詩編 23編1節" },
+      { word: "Mazmur 37:29",   meaning: "詩編 37編29節" },
+      { word: "Mazmur 83:18",   meaning: "詩編 83編18節" },
+      { word: "Amsal 3:5",      meaning: "箴言 3章5節" },
+      { word: "Matius 5:3",     meaning: "マタイ 5章3節" },
+      { word: "Matius 6:9",     meaning: "マタイ 6章9節" },
+      { word: "Matius 24:14",   meaning: "マタイ 24章14節" },
+      { word: "Matius 28:19",   meaning: "マタイ 28章19節" },
+      { word: "Yohanes 3:16",   meaning: "ヨハネ 3章16節" },
+      { word: "Yohanes 14:6",   meaning: "ヨハネ 14章6節" },
+      { word: "Yohanes 17:3",   meaning: "ヨハネ 17章3節" },
+      { word: "Kisah 20:35",    meaning: "使徒 20章35節" },
+      { word: "Roma 6:23",      meaning: "ローマ 6章23節" },
+      { word: "Wahyu 21:4",     meaning: "啓示 21章4節" }
+    ].map((item) => ({ word: item.word, meaning: item.meaning, blank: -1, showBlank: false }));
 
     const MODE_ITEMS = {
       verbs: VERB_ITEMS,
       nouns: NOUN_ITEMS,
+      greetings: GREETING_ITEMS,
       sentences: SENTENCE_ITEMS,
       numbers_1_9: NUMBERS_1_9_ITEMS,
       numbers_tens: NUMBERS_TENS_ITEMS,
@@ -792,6 +1260,10 @@
 
     function isNumberMode() {
       return selectedMode === "numbers_1_9" || selectedMode === "numbers_tens" || selectedMode === "numbers_1_100";
+    }
+
+    function isPairMode() {
+      return selectedMode === "sentences";
     }
 
     function isBibleTextMode() {
@@ -1000,6 +1472,7 @@
       word1.classList.toggle("paused", !isStandby && isPaused);
       word1.classList.toggle("answered-celebrate", answeredCelebrate);
       word1.classList.toggle("number-mode", !isStandby && isNumberMode());
+      word1.classList.toggle("pair-mode", !isStandby && isPairMode());
       word1.classList.toggle("bible-mode", !isStandby && isBibleTextMode());
     }
 
@@ -1068,12 +1541,12 @@
     }
 
     function renderBlankScreen(container) {
-      container.classList.remove("revealed", "encouraging", "answered-celebrate", "paused", "number-mode", "bible-mode");
+      container.classList.remove("revealed", "encouraging", "answered-celebrate", "paused", "number-mode", "pair-mode", "bible-mode");
       container.innerHTML = "";
     }
 
     function renderModeBanner(container, modeLabelId) {
-      container.classList.remove("revealed", "encouraging", "answered-celebrate", "paused", "number-mode", "bible-mode");
+      container.classList.remove("revealed", "encouraging", "answered-celebrate", "paused", "number-mode", "pair-mode", "bible-mode");
       container.innerHTML = "";
       if (!modeLabelId) return;
 
@@ -1104,6 +1577,7 @@
 
       const isStandby = isBlankStandby || isModeBannerStandby;
       const numMode = !isStandby && isNumberMode();
+      const pairMode = !isStandby && Boolean(item.pair);
       const bibleMode = !isStandby && isBibleTextMode();
       container.innerHTML = "";
       container.classList.toggle("revealed", showAnswer);
@@ -1111,6 +1585,7 @@
       container.classList.toggle("answered-celebrate", answeredCelebrate);
       container.classList.toggle("paused", !isStandby && isPaused);
       container.classList.toggle("number-mode", numMode);
+      container.classList.toggle("pair-mode", pairMode);
       container.classList.toggle("bible-mode", bibleMode);
 
       if (numMode) {
@@ -1118,6 +1593,32 @@
         numEl.className = "number-display";
         numEl.textContent = item.word;
         container.appendChild(numEl);
+
+        if (fixedScale !== null) {
+          container.style.setProperty("--word-scale", fixedScale.toFixed(3));
+        } else {
+          fitSingleLine(container);
+          requestAnimationFrame(() => fitSingleLine(container));
+        }
+        return;
+      }
+
+      if (pairMode) {
+        const w1 = document.createElement("span");
+        w1.className = "pair-word pair-first";
+        w1.textContent = item.pair[0];
+
+        const plus = document.createElement("span");
+        plus.className = "pair-plus";
+        plus.textContent = "+";
+
+        const w2 = document.createElement("span");
+        w2.className = "pair-word";
+        w2.textContent = item.pair[1];
+
+        container.appendChild(w1);
+        container.appendChild(plus);
+        container.appendChild(w2);
 
         if (fixedScale !== null) {
           container.style.setProperty("--word-scale", fixedScale.toFixed(3));
@@ -1502,7 +2003,7 @@
     }
 
     function handleSpaceAction() {
-      if (isSpinning) return;
+      if (isSpinning || quizOverlayOpen) return;
       const isStandby = isBlankStandby || isModeBannerStandby;
       const isTimerRunning = !isStandby && !isPaused && !encouragingEnd && !answeredCelebrate;
       if (isTimerRunning) {
@@ -1539,13 +2040,758 @@
       }
     }
 
-    window.addEventListener("resize", () => {
+    /* ============================================================
+       Kahoot!風 スマホ参加型ライブクイズ（Firebase RTDB REST API）
+       ============================================================ */
+    const quizOverlay = document.getElementById("quiz-overlay");
+    const quizBody = document.getElementById("quiz-body");
+    const quizStatusPill = document.getElementById("quiz-status-pill");
+    const quizOpenBtn = document.getElementById("quiz-open-btn");
+    const quizCloseBtn = document.getElementById("quiz-close-btn");
+
+    const SHAPES = ["▲", "◆", "●", "■"];
+    let quizOverlayOpen = false;
+    let quizRole = "host"; // "host" | "player"
+    let quizDbUrl = "";
+    let quizPin = "";
+    let quizPollTimer = null;
+    let hostQuestionTimer = null;
+    let hostQuestions = [];
+    let hostQIndex = 0;
+    let hostTimeLeft = 0;
+    let hostStepKey = "greetings";
+    let hostQCount = 8;
+    let hostQSec = 10;
+
+    let playerId = localStorage.getItem("id_drill_player_id") || ("p_" + Math.random().toString(36).slice(2, 10));
+    localStorage.setItem("id_drill_player_id", playerId);
+    let playerName = localStorage.getItem("id_drill_player_name") || "";
+    let playerJoined = false;
+    let playerScore = 0;
+    let playerLastQIndex = -1;
+    let playerSeenQAt = 0;
+    let playerSelectedChoice = -1;
+    let playerLastRoom = null;
+
+    function normalizeDbUrl(url) {
+      return (url || "").trim().replace(/\/+$/, "");
+    }
+
+    function getStoredDbUrl() {
+      return normalizeDbUrl(FIREBASE_DB_URL || localStorage.getItem("id_drill_firebase_url") || "");
+    }
+
+    function numberToIndonesian(n) {
+      const ones = ["", "satu", "dua", "tiga", "empat", "lima", "enam", "tujuh", "delapan", "sembilan"];
+      if (n <= 9) return ones[n];
+      if (n === 10) return "sepuluh";
+      if (n === 11) return "sebelas";
+      if (n < 20) return `${ones[n - 10]} belas`;
+      if (n === 100) return "seratus";
+      const t = Math.floor(n / 10);
+      const o = n % 10;
+      return o === 0 ? `${ones[t]} puluh` : `${ones[t]} puluh ${ones[o]}`;
+    }
+
+    function shuffleArray(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function buildQuizQuestions(stepKey, count) {
+      const items = shuffleArray(MODE_ITEMS[stepKey] || GREETING_ITEMS);
+      const picked = items.slice(0, Math.min(count, items.length));
+
+      return picked.map((target) => {
+        if (stepKey === "numbers_1_9" || stepKey === "numbers_tens" || stepKey === "numbers_1_100") {
+          const allNums = (MODE_ITEMS[stepKey] || []).map((x) => x.num);
+          const distractors = shuffleArray(allNums.filter((n) => n !== target.num)).slice(0, 3);
+          const opts = shuffleArray([target.num, ...distractors]).map((n) => String(n));
+          const correctIndex = opts.indexOf(String(target.num));
+          return {
+            prompt: numberToIndonesian(target.num),
+            promptSub: "このインドネシア語の数字はどれ？",
+            choices: opts,
+            correctIndex
+          };
+        }
+
+        const poolOthers = (MODE_ITEMS[stepKey] || []).filter((x) => x.word !== target.word);
+        const distractors = shuffleArray(poolOthers).slice(0, 3).map((x) => x.word);
+        const opts = shuffleArray([target.word, ...distractors]);
+        const correctIndex = opts.indexOf(target.word);
+
+        return {
+          prompt: target.meaning || target.word,
+          promptSub: "正しいインドネシア語を選ぼう！",
+          choices: opts,
+          correctIndex
+        };
+      });
+    }
+
+    async function fbFetch(path, method = "GET", body = undefined) {
+      const base = normalizeDbUrl(quizDbUrl);
+      if (!base) throw new Error("Firebase URL is empty");
+      const opts = { method };
+      if (body !== undefined) {
+        opts.headers = { "Content-Type": "application/json" };
+        opts.body = JSON.stringify(body);
+      }
+      const res = await fetch(`${base}${path}`, opts);
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      return res.json();
+    }
+
+    async function copyText(text) {
+      if (navigator.clipboard && window.isSecureContext) {
+        await navigator.clipboard.writeText(text);
+        return;
+      }
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand("copy");
+      document.body.removeChild(ta);
+    }
+
+    function stopQuizLoops() {
+      if (quizPollTimer) {
+        clearInterval(quizPollTimer);
+        quizPollTimer = null;
+      }
+      if (hostQuestionTimer) {
+        clearInterval(hostQuestionTimer);
+        hostQuestionTimer = null;
+      }
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function getJoinUrl() {
+      const base = PUBLIC_BASE_URL || window.location.href;
+      const url = new URL(base);
+      url.search = "";
+      url.hash = "";
+      url.searchParams.set("room", quizPin);
+      if (!FIREBASE_DB_URL && quizDbUrl) {
+        url.searchParams.set("db", quizDbUrl);
+      }
+      return url.toString();
+    }
+
+    function openHostSetup() {
+      stopQuizLoops();
+      quizRole = "host";
+      quizDbUrl = getStoredDbUrl();
+      quizStatusPill.textContent = "Host Setup";
+      quizOverlayOpen = true;
+      quizOverlay.classList.add("open");
+      if (!isPaused) toggleStop();
+
+      quizBody.innerHTML = `
+        <div class="quiz-card" style="max-width:680px;">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+            <h2 style="font-size:1.6rem; font-weight:900;">Kahoot!風 スマホ参加クイズ（ホスト設定）</h2>
+            <span class="quiz-pill" style="color:var(--accent);">${escapeHtml(PUBLIC_BASE_URL)}</span>
+          </div>
+          <p style="color:var(--muted); line-height:1.5;">
+            発行された「参加リンク」をLINEグループ等に送るだけで、生徒が自分のスマホから4択クイズに参加できます。<br>
+            初回のみ Firebase Realtime Database のURLを入力してください。
+          </p>
+
+          <div>
+            <label style="display:block; margin-bottom:6px; font-weight:700;">Firebase Realtime Database URL</label>
+            <input id="host-db-input" class="quiz-input" type="url" placeholder="https://xxxxx-default-rtdb.asia-southeast1.firebasedatabase.app" value="${escapeHtml(quizDbUrl)}" />
+          </div>
+
+          <div style="display:grid; grid-template-columns: 1fr 1fr 1fr; gap:12px;">
+            <div>
+              <label style="display:block; margin-bottom:6px; font-weight:700;">出題ステップ</label>
+              <select id="host-step-select" class="quiz-input">
+                <option value="greetings">3. Greetings (挨拶・相槌)</option>
+                <option value="verbs">1. Verbs (動詞)</option>
+                <option value="nouns">2. Nouns (名詞)</option>
+                <option value="sentences">4. Make Sentences (2語)</option>
+                <option value="numbers_1_9">5. Numbers 1–9</option>
+                <option value="numbers_tens">6. Numbers 10–100</option>
+                <option value="numbers_1_100">7. Numbers 1–100</option>
+                <option value="hebrew_bible">8. Hebrew Bible</option>
+                <option value="greek_scriptures">9. Greek Scriptures</option>
+                <option value="chapters_verses">10. Chapters & Verses</option>
+              </select>
+            </div>
+            <div>
+              <label style="display:block; margin-bottom:6px; font-weight:700;">問題数</label>
+              <select id="host-qcount-select" class="quiz-input">
+                <option value="5">5問</option>
+                <option value="8" selected>8問</option>
+                <option value="10">10問</option>
+                <option value="15">15問</option>
+              </select>
+            </div>
+            <div>
+              <label style="display:block; margin-bottom:6px; font-weight:700;">1問の時間</label>
+              <select id="host-qsec-select" class="quiz-input">
+                <option value="7">7秒</option>
+                <option value="10" selected>10秒</option>
+                <option value="15">15秒</option>
+              </select>
+            </div>
+          </div>
+
+          <div id="host-setup-error" style="color:#fb7185; font-weight:700; display:none;"></div>
+
+          <div style="display:flex; gap:12px; justify-content:flex-end; flex-wrap:wrap;">
+            <button id="host-create-btn" type="button" class="quiz-btn">ルームを作成する (Create Room)</button>
+          </div>
+        </div>
+      `;
+
+      const stepSel = document.getElementById("host-step-select");
+      if (hasValidMode()) stepSel.value = selectedMode;
+
+      document.getElementById("host-create-btn").addEventListener("click", async () => {
+        const dbInput = normalizeDbUrl(document.getElementById("host-db-input").value);
+        const errEl = document.getElementById("host-setup-error");
+        if (!dbInput || !dbInput.startsWith("https://")) {
+          errEl.textContent = "https:// で始まる Firebase Realtime Database URL を入力してください。";
+          errEl.style.display = "block";
+          return;
+        }
+        errEl.style.display = "none";
+        quizDbUrl = dbInput;
+        localStorage.setItem("id_drill_firebase_url", quizDbUrl);
+
+        hostStepKey = stepSel.value;
+        hostQCount = parseInt(document.getElementById("host-qcount-select").value, 10) || 8;
+        hostQSec = parseInt(document.getElementById("host-qsec-select").value, 10) || 10;
+        quizPin = String(Math.floor(1000 + Math.random() * 9000));
+        hostQuestions = buildQuizQuestions(hostStepKey, hostQCount);
+        hostQIndex = 0;
+
+        try {
+          await fbFetch(`/rooms/${quizPin}.json`, "PUT", {
+            createdAt: Date.now(),
+            status: "lobby",
+            step: hostStepKey,
+            qIndex: 0,
+            totalQ: hostQuestions.length,
+            timeLimitSec: hostQSec,
+            players: {},
+            answers: {}
+          });
+          renderHostLobby();
+        } catch (err) {
+          errEl.textContent = `接続に失敗しました (${err.message})。Firebaseがテストモードになっているか確認してください。`;
+          errEl.style.display = "block";
+        }
+      });
+    }
+
+    function renderHostLobby() {
+      stopQuizLoops();
+      quizStatusPill.textContent = `Lobby · PIN ${quizPin}`;
+      const joinUrl = getJoinUrl();
+      const qrSrc = `https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=${encodeURIComponent(joinUrl)}`;
+
+      quizBody.innerHTML = `
+        <div class="quiz-card">
+          <div class="quiz-lobby-grid">
+            <div style="display:flex; flex-direction:column; align-items:center; gap:12px; text-align:center;">
+              <div style="font-size:1.15rem; font-weight:800; color:var(--text);">参加リンクをLINE等に送って入室</div>
+              <button id="host-copy-link-btn" type="button" class="quiz-btn" style="width:100%; max-width:340px; padding:14px 18px; font-size:1.08rem;">
+                参加リンクをコピー (LINE用)
+              </button>
+              <div style="font-size:0.8rem; color:var(--muted); word-break:break-all; max-width:340px;">${escapeHtml(joinUrl)}</div>
+              <div class="qr-box" style="margin-top:4px;">
+                <img src="${qrSrc}" alt="Join QR Code" />
+                <div style="color:#0f172a; font-weight:900; font-size:0.9rem;">QRでも参加可 · PIN ${quizPin}</div>
+              </div>
+            </div>
+
+            <div style="display:flex; flex-direction:column; gap:14px; height:100%;">
+              <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+                <h3 style="font-size:1.4rem; font-weight:900;">参加者 (<span id="host-player-count">0</span>人)</h3>
+                <span class="quiz-pill">${escapeHtml(MODE_LABELS_ID[hostStepKey] || hostStepKey)} · ${hostQuestions.length}問</span>
+              </div>
+              <div id="host-players-list" class="players-list">
+                <span style="color:var(--muted);">参加者を待っています…</span>
+              </div>
+              <div style="margin-top:auto; display:flex; gap:12px; justify-content:flex-end;">
+                <button id="host-back-setup-btn" type="button" class="quiz-btn secondary">戻る</button>
+                <button id="host-start-quiz-btn" type="button" class="quiz-btn success">クイズ開始！ (Start)</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+
+      const copyBtn = document.getElementById("host-copy-link-btn");
+      copyBtn.addEventListener("click", async () => {
+        try {
+          await copyText(joinUrl);
+          copyBtn.textContent = "コピーしました！（LINEにそのまま貼れます）";
+          copyBtn.classList.add("success");
+          setTimeout(() => {
+            copyBtn.textContent = "参加リンクをコピー (LINE用)";
+            copyBtn.classList.remove("success");
+          }, 2500);
+        } catch (_) {
+          window.prompt("このURLをコピーして共有してください:", joinUrl);
+        }
+      });
+
+      document.getElementById("host-back-setup-btn").addEventListener("click", openHostSetup);
+      document.getElementById("host-start-quiz-btn").addEventListener("click", startHostQuestion);
+
+      const refreshLobby = async () => {
+        try {
+          const room = await fbFetch(`/rooms/${quizPin}.json`);
+          if (!room) return;
+          const players = Object.values(room.players || {});
+          const countEl = document.getElementById("host-player-count");
+          const listEl = document.getElementById("host-players-list");
+          if (countEl) countEl.textContent = String(players.length);
+          if (listEl) {
+            listEl.innerHTML = players.length
+              ? players.map((p) => `<span class="player-chip">${escapeHtml(p.name)}</span>`).join("")
+              : `<span style="color:var(--muted);">参加者を待っています…</span>`;
+          }
+        } catch (_) {}
+      };
+      refreshLobby();
+      quizPollTimer = setInterval(refreshLobby, 1000);
+    }
+
+    async function startHostQuestion() {
+      stopQuizLoops();
+      const q = hostQuestions[hostQIndex];
+      if (!q) {
+        await finishHostQuiz();
+        return;
+      }
+
+      hostTimeLeft = hostQSec;
+      quizStatusPill.textContent = `Q${hostQIndex + 1} / ${hostQuestions.length}`;
+
+      await fbFetch(`/rooms/${quizPin}.json`, "PATCH", {
+        status: "question",
+        qIndex: hostQIndex,
+        totalQ: hostQuestions.length,
+        qStartAt: Date.now(),
+        timeLimitSec: hostQSec,
+        prompt: q.prompt,
+        promptSub: q.promptSub,
+        choices: q.choices,
+        correctIndex: q.correctIndex
+      });
+
+      quizBody.innerHTML = `
+        <div style="width:100%; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+          <span class="quiz-pill" style="font-size:1.1rem;">第 ${hostQIndex + 1} 問 / ${hostQuestions.length}</span>
+          <span id="host-timer-pill" class="quiz-pill" style="font-size:1.3rem; color:var(--warn);">残り ${hostTimeLeft} 秒</span>
+          <span id="host-ans-pill" class="quiz-pill" style="font-size:1.1rem;">回答数: 0 / 0</span>
+        </div>
+
+        <div class="host-prompt-box" style="width:100%;">
+          <div class="host-prompt-sub">${escapeHtml(q.promptSub)}</div>
+          <div class="host-prompt-main">${escapeHtml(q.prompt)}</div>
+        </div>
+
+        <div class="choices-grid">
+          ${q.choices.map((c, idx) => `
+            <div class="choice-tile c${idx}">
+              <span class="choice-shape">${SHAPES[idx]}</span>
+              <span class="choice-label">${escapeHtml(c)}</span>
+            </div>
+          `).join("")}
+        </div>
+
+        <div style="width:100%; display:flex; justify-content:flex-end;">
+          <button id="host-reveal-now-btn" type="button" class="quiz-btn warn">締め切って答えを表示 (Reveal)</button>
+        </div>
+      `;
+
+      playTick(660, 0.06, 0.08);
+      document.getElementById("host-reveal-now-btn").addEventListener("click", revealHostQuestion);
+
+      hostQuestionTimer = setInterval(() => {
+        hostTimeLeft--;
+        const tEl = document.getElementById("host-timer-pill");
+        if (tEl) tEl.textContent = `残り ${Math.max(0, hostTimeLeft)} 秒`;
+        if (hostTimeLeft <= 3 && hostTimeLeft > 0) playTick(780, 0.04, 0.05);
+        if (hostTimeLeft <= 0) {
+          revealHostQuestion();
+        }
+      }, 1000);
+
+      quizPollTimer = setInterval(async () => {
+        try {
+          const room = await fbFetch(`/rooms/${quizPin}.json`);
+          if (!room) return;
+          const totalPlayers = Object.keys(room.players || {}).length;
+          const ansMap = (room.answers && room.answers[hostQIndex]) || {};
+          const ansCount = Object.keys(ansMap).length;
+          const aEl = document.getElementById("host-ans-pill");
+          if (aEl) aEl.textContent = `回答数: ${ansCount} / ${totalPlayers}`;
+          if (totalPlayers > 0 && ansCount >= totalPlayers) {
+            revealHostQuestion();
+          }
+        } catch (_) {}
+      }, 700);
+    }
+
+    async function revealHostQuestion() {
+      stopQuizLoops();
+      const q = hostQuestions[hostQIndex];
+      await fbFetch(`/rooms/${quizPin}.json`, "PATCH", { status: "reveal" });
+      playCelebrateSound();
+
+      let room = null;
+      try {
+        room = await fbFetch(`/rooms/${quizPin}.json`);
+      } catch (_) {}
+
+      const ansMap = (room && room.answers && room.answers[hostQIndex]) || {};
+      const counts = [0, 0, 0, 0];
+      Object.values(ansMap).forEach((a) => {
+        if (a && typeof a.choice === "number" && counts[a.choice] !== undefined) {
+          counts[a.choice]++;
+        }
+      });
+
+      const players = Object.values((room && room.players) || {}).sort((a, b) => (b.score || 0) - (a.score || 0)).slice(0, 5);
+      const isLast = hostQIndex >= hostQuestions.length - 1;
+
+      quizBody.innerHTML = `
+        <div class="host-prompt-box" style="width:100%; padding:18px;">
+          <div class="host-prompt-sub">${escapeHtml(q.prompt)}</div>
+          <div class="host-prompt-main" style="color:var(--playful);">正解: ${escapeHtml(q.choices[q.correctIndex])}</div>
+        </div>
+
+        <div class="choices-grid">
+          ${q.choices.map((c, idx) => `
+            <div class="choice-tile c${idx} ${idx === q.correctIndex ? "correct-mark" : "dimmed"}">
+              <span class="choice-shape">${SHAPES[idx]}</span>
+              <span class="choice-label">${escapeHtml(c)}</span>
+              <span class="choice-count">${counts[idx]}人</span>
+            </div>
+          `).join("")}
+        </div>
+
+        <div class="quiz-card" style="padding:16px 20px;">
+          <div style="font-weight:900; font-size:1.1rem; color:var(--warn);">現在のトップ5 (Leaderboard)</div>
+          <div style="display:flex; flex-direction:column; gap:8px;">
+            ${players.length ? players.map((p, i) => `
+              <div class="leaderboard-row ${i === 0 ? "top1" : ""}">
+                <span>#${i + 1} ${escapeHtml(p.name)}</span>
+                <span>${p.score || 0} pts</span>
+              </div>
+            `).join("") : `<div style="color:var(--muted);">まだスコアがありません</div>`}
+          </div>
+        </div>
+
+        <div style="width:100%; display:flex; justify-content:flex-end;">
+          <button id="host-next-q-btn" type="button" class="quiz-btn success">
+            ${isLast ? "最終結果を見る (Final Results)" : "次の問題へ (Next Question)"}
+          </button>
+        </div>
+      `;
+
+      document.getElementById("host-next-q-btn").addEventListener("click", async () => {
+        if (isLast) {
+          await finishHostQuiz();
+        } else {
+          hostQIndex++;
+          await startHostQuestion();
+        }
+      });
+    }
+
+    async function finishHostQuiz() {
+      stopQuizLoops();
+      quizStatusPill.textContent = "Final Results";
+      await fbFetch(`/rooms/${quizPin}.json`, "PATCH", { status: "finished" });
+      playStopChime();
+
+      let room = null;
+      try {
+        room = await fbFetch(`/rooms/${quizPin}.json`);
+      } catch (_) {}
+
+      const players = Object.values((room && room.players) || {}).sort((a, b) => (b.score || 0) - (a.score || 0));
+
+      quizBody.innerHTML = `
+        <div class="quiz-card" style="max-width:740px; text-align:center;">
+          <div style="font-size:2.2rem; font-weight:900; color:var(--warn);">Bagus! Mantap! 最終結果</div>
+          <div style="display:flex; flex-direction:column; gap:10px; margin-top:8px;">
+            ${players.length ? players.map((p, i) => `
+              <div class="leaderboard-row ${i === 0 ? "top1" : ""}">
+                <span>#${i + 1} ${escapeHtml(p.name)}</span>
+                <span>${p.score || 0} pts</span>
+              </div>
+            `).join("") : `<div style="color:var(--muted);">参加者がいませんでした</div>`}
+          </div>
+          <div style="display:flex; gap:12px; justify-content:center; margin-top:12px; flex-wrap:wrap;">
+            <button id="host-play-again-btn" type="button" class="quiz-btn">別のステップでもう1回</button>
+            <button id="host-exit-btn" type="button" class="quiz-btn secondary">ドリル画面に戻る</button>
+          </div>
+        </div>
+      `;
+
+      document.getElementById("host-play-again-btn").addEventListener("click", openHostSetup);
+      document.getElementById("host-exit-btn").addEventListener("click", closeQuizOverlay);
+    }
+
+    /* ---------------- スマホ参加者ビュー ---------------- */
+    function openPlayerJoin(prefillPin = "", prefillDb = "") {
+      stopQuizLoops();
+      quizRole = "player";
+      quizDbUrl = normalizeDbUrl(prefillDb || getStoredDbUrl());
+      if (prefillDb) localStorage.setItem("id_drill_firebase_url", quizDbUrl);
+      quizPin = prefillPin || quizPin;
+      quizStatusPill.textContent = quizPin ? `Room ${quizPin}` : "Join Quiz";
+      quizOverlayOpen = true;
+      quizOverlay.classList.add("open");
+
+      quizBody.innerHTML = `
+        <div class="quiz-card" style="max-width:460px;">
+          <h2 style="font-size:1.5rem; font-weight:900; text-align:center;">クイズに参加しよう！</h2>
+          <div>
+            <label style="display:block; margin-bottom:6px; font-weight:700;">ルーム番号 (4桁PIN)</label>
+            <input id="player-pin-input" class="quiz-input" type="tel" maxlength="4" placeholder="1234" value="${escapeHtml(quizPin)}" />
+          </div>
+          <div>
+            <label style="display:block; margin-bottom:6px; font-weight:700;">お名前 / ニックネーム</label>
+            <input id="player-name-input" class="quiz-input" type="text" maxlength="16" placeholder="例: Kenji" value="${escapeHtml(playerName)}" />
+          </div>
+          <div id="player-join-error" style="color:#fb7185; font-weight:700; display:none;"></div>
+          <button id="player-join-btn" type="button" class="quiz-btn success" style="width:100%; padding:14px; font-size:1.15rem;">参加する (Join)</button>
+        </div>
+      `;
+
+      document.getElementById("player-join-btn").addEventListener("click", async () => {
+        const pinVal = document.getElementById("player-pin-input").value.trim();
+        const nameVal = document.getElementById("player-name-input").value.trim();
+        const errEl = document.getElementById("player-join-error");
+
+        if (!quizDbUrl) {
+          errEl.textContent = "DB接続情報がありません。ホストから送られた参加リンクから開き直してください。";
+          errEl.style.display = "block";
+          return;
+        }
+        if (!/^\d{4}$/.test(pinVal)) {
+          errEl.textContent = "4桁のルーム番号を入力してください。";
+          errEl.style.display = "block";
+          return;
+        }
+        if (!nameVal) {
+          errEl.textContent = "お名前を入力してください。";
+          errEl.style.display = "block";
+          return;
+        }
+
+        errEl.style.display = "none";
+        quizPin = pinVal;
+        playerName = nameVal;
+        localStorage.setItem("id_drill_player_name", playerName);
+
+        try {
+          const room = await fbFetch(`/rooms/${quizPin}.json`);
+          if (!room) {
+            errEl.textContent = "そのルーム番号が見つかりません。";
+            errEl.style.display = "block";
+            return;
+          }
+          playerScore = (room.players && room.players[playerId] && room.players[playerId].score) || 0;
+          await fbFetch(`/rooms/${quizPin}/players/${playerId}.json`, "PUT", {
+            name: playerName,
+            score: playerScore
+          });
+          playerJoined = true;
+          playerLastQIndex = -1;
+          playerSelectedChoice = -1;
+          playerLastRoom = null;
+          startPlayerPolling();
+        } catch (err) {
+          errEl.textContent = `参加に失敗しました (${err.message})`;
+          errEl.style.display = "block";
+        }
+      });
+    }
+
+    function startPlayerPolling() {
+      stopQuizLoops();
+      const poll = async () => {
+        try {
+          const room = await fbFetch(`/rooms/${quizPin}.json`);
+          if (!room) return;
+          renderPlayerState(room);
+        } catch (_) {}
+      };
+      poll();
+      quizPollTimer = setInterval(poll, 750);
+    }
+
+    function renderPlayerState(room) {
+      const qIdx = room.qIndex || 0;
+      const stateKey = `${room.status}_${qIdx}_${playerSelectedChoice}`;
+      if (playerLastRoom === stateKey) return;
+
+      if (room.status === "question" && playerLastQIndex !== qIdx) {
+        playerLastQIndex = qIdx;
+        playerSelectedChoice = -1;
+        playerSeenQAt = Date.now();
+      }
+
+      playerLastRoom = `${room.status}_${qIdx}_${playerSelectedChoice}`;
+      quizStatusPill.textContent = `${playerName} · ${playerScore} pts`;
+
+      if (room.status === "lobby") {
+        quizBody.innerHTML = `
+          <div class="quiz-card" style="max-width:460px; text-align:center;">
+            <div style="font-size:1.7rem; font-weight:900; color:var(--playful);">参加完了！</div>
+            <div style="font-size:1.15rem; font-weight:700;">${escapeHtml(playerName)} さん</div>
+            <p style="color:var(--muted);">前の画面でクイズが始まるのをお待ちください…</p>
+          </div>
+        `;
+        return;
+      }
+
+      if (room.status === "question") {
+        if (playerSelectedChoice >= 0) {
+          quizBody.innerHTML = `
+            <div class="quiz-card" style="max-width:460px; text-align:center;">
+              <div style="font-size:1.6rem; font-weight:900; color:var(--accent);">回答を送信しました！</div>
+              <div style="font-size:1.1rem; color:var(--muted);">結果が出るまでそのままお待ちください…</div>
+            </div>
+          `;
+          return;
+        }
+
+        const choices = room.choices || [];
+        quizBody.innerHTML = `
+          <div style="width:100%; text-align:center;">
+            <div style="font-weight:800; color:var(--muted); margin-bottom:4px;">第 ${qIdx + 1} 問 / ${room.totalQ || ""}</div>
+            <div style="font-size:1.35rem; font-weight:900; color:#ffffff;">${escapeHtml(room.prompt || "")}</div>
+          </div>
+          <div class="player-choices-grid">
+            ${choices.map((c, idx) => `
+              <button type="button" class="player-choice-btn c${idx}" data-choice="${idx}">
+                <span style="font-size:1.6rem;">${SHAPES[idx]}</span>
+                <span>${escapeHtml(c)}</span>
+              </button>
+            `).join("")}
+          </div>
+        `;
+
+        quizBody.querySelectorAll(".player-choice-btn").forEach((btn) => {
+          btn.addEventListener("click", async () => {
+            if (playerSelectedChoice >= 0) return;
+            const choiceIdx = parseInt(btn.dataset.choice, 10);
+            playerSelectedChoice = choiceIdx;
+            const elapsedMs = Math.max(0, Date.now() - playerSeenQAt);
+            const limitMs = (room.timeLimitSec || 10) * 1000;
+            const isCorrect = choiceIdx === room.correctIndex;
+            const pts = isCorrect ? Math.round(500 + 500 * Math.max(0, 1 - elapsedMs / limitMs)) : 0;
+
+            if (pts > 0) {
+              playerScore += pts;
+            }
+            playerLastRoom = "";
+            renderPlayerState(room);
+
+            try {
+              await fbFetch(`/rooms/${quizPin}/answers/${qIdx}/${playerId}.json`, "PUT", {
+                choice: choiceIdx,
+                points: pts
+              });
+              if (pts > 0) {
+                await fbFetch(`/rooms/${quizPin}/players/${playerId}.json`, "PATCH", {
+                  score: playerScore
+                });
+              }
+            } catch (_) {}
+          });
+        });
+        return;
+      }
+
+      if (room.status === "reveal") {
+        const myAns = room.answers && room.answers[qIdx] && room.answers[qIdx][playerId];
+        const isCorrect = myAns && myAns.choice === room.correctIndex;
+        const pts = (myAns && myAns.points) || 0;
+        const playersSorted = Object.entries(room.players || {}).sort((a, b) => (b[1].score || 0) - (a[1].score || 0));
+        const rank = playersSorted.findIndex(([id]) => id === playerId) + 1;
+
+        quizBody.innerHTML = `
+          <div class="player-result-banner ${isCorrect ? "win" : "lose"}" style="max-width:480px;">
+            <div style="font-size:2rem; font-weight:900;">${isCorrect ? "Benar! 正解！" : "Kurang tepat!"}</div>
+            <div style="font-size:1.3rem; font-weight:800;">${isCorrect ? `+${pts} pts` : `正解: ${escapeHtml((room.choices || [])[room.correctIndex] || "")}`}</div>
+            <div style="font-size:1.1rem; font-weight:700; opacity:0.92;">合計: ${playerScore} pts ${rank > 0 ? `(現在 ${rank}位)` : ""}</div>
+          </div>
+          <div style="color:var(--muted); font-weight:700;">次の問題をお待ちください…</div>
+        `;
+        return;
+      }
+
+      if (room.status === "finished") {
+        const playersSorted = Object.entries(room.players || {}).sort((a, b) => (b[1].score || 0) - (a[1].score || 0));
+        const rank = playersSorted.findIndex(([id]) => id === playerId) + 1;
+
+        quizBody.innerHTML = `
+          <div class="quiz-card" style="max-width:460px; text-align:center;">
+            <div style="font-size:2rem; font-weight:900; color:var(--warn);">お疲れさまでした！</div>
+            <div style="font-size:1.5rem; font-weight:900;">最終順位: ${rank > 0 ? `${rank}位` : "-"}</div>
+            <div style="font-size:1.25rem; font-weight:800; color:var(--playful);">${playerScore} pts</div>
+            <button id="player-rejoin-btn" type="button" class="quiz-btn secondary" style="margin-top:8px;">別のルームに参加</button>
+          </div>
+        `;
+        document.getElementById("player-rejoin-btn").addEventListener("click", () => openPlayerJoin("", quizDbUrl));
+      }
+    }
+
+    function closeQuizOverlay() {
+      stopQuizLoops();
+      quizOverlayOpen = false;
+      quizOverlay.classList.remove("open");
       renderCard();
+    }
+
+    quizOpenBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      openHostSetup();
+    });
+
+    quizCloseBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      closeQuizOverlay();
+    });
+
+    /* ============================================================
+       イベント設定
+       ============================================================ */
+    window.addEventListener("resize", () => {
+      if (!quizOverlayOpen) renderCard();
     });
 
     if (document.fonts && document.fonts.ready) {
       document.fonts.ready.then(() => {
-        renderCard();
+        if (!quizOverlayOpen) renderCard();
       });
     }
 
@@ -1567,12 +2813,15 @@
     document.getElementById("reset-foot-btn").addEventListener("click", (e) => { e.stopPropagation(); resetAll(); });
 
     document.addEventListener("click", (e) => {
-      if (e.target.closest("footer") || e.target.closest(".word-box")) return;
+      if (quizOverlayOpen || e.target.closest("footer") || e.target.closest(".word-box")) return;
       handleSpaceAction();
     });
 
     document.addEventListener("keydown", (e) => {
-      if (document.activeElement === modeSelect) return;
+      if (quizOverlayOpen) return;
+      const tag = document.activeElement ? document.activeElement.tagName : "";
+      if (tag === "SELECT" || tag === "INPUT") return;
+
       if (e.code === "Space") {
         e.preventDefault();
         handleSpaceAction();
@@ -1590,6 +2839,14 @@
 
     refillPool();
     enterBlankStandby();
+
+    // URLに ?room=XXXX がついていたら自動でスマホ参加者画面を開く
+    const urlParams = new URLSearchParams(window.location.search);
+    const paramRoom = urlParams.get("room");
+    const paramDb = urlParams.get("db");
+    if (paramRoom) {
+      openPlayerJoin(paramRoom, paramDb || "");
+    }
   </script>
 </body>
 </html>
