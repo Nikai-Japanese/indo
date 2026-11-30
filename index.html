@@ -225,7 +225,7 @@
       z-index: 6;
     }
 
-    .card.paused:not(.encouraging):not(.blank-standby):not(.mode-banner-standby):not(.answered-celebrate) .paused-badge {
+    .card.paused:not(.encouraging):not(.blank-standby):not(.mode-banner-standby):not(.answered-celebrate):not(.pair-draw-active) .paused-badge {
       opacity: 1;
       transform: translateY(0) scale(1);
     }
@@ -293,51 +293,21 @@
     }
 
     @keyframes popTopLeftSkew {
-      0% {
-        opacity: 0;
-        transform: translate(-110vw, -16px) rotate(-20deg) scale(0.55);
-      }
-      18% {
-        opacity: 1;
-        transform: translate(0, 0) rotate(-3deg) scale(1.07);
-      }
-      35% {
-        transform: translate(2px, -2px) rotate(-7deg) scale(1.02);
-      }
-      55% {
-        transform: translate(0, 2px) rotate(-4deg) scale(1.02);
-      }
-      75% {
-        transform: translate(1px, -1px) rotate(-6deg) scale(1.01);
-      }
-      100% {
-        opacity: 1;
-        transform: translate(0, 0) rotate(-5deg) scale(1);
-      }
+      0% { opacity: 0; transform: translate(-110vw, -16px) rotate(-20deg) scale(0.55); }
+      18% { opacity: 1; transform: translate(0, 0) rotate(-3deg) scale(1.07); }
+      35% { transform: translate(2px, -2px) rotate(-7deg) scale(1.02); }
+      55% { transform: translate(0, 2px) rotate(-4deg) scale(1.02); }
+      75% { transform: translate(1px, -1px) rotate(-6deg) scale(1.01); }
+      100% { opacity: 1; transform: translate(0, 0) rotate(-5deg) scale(1); }
     }
 
     @keyframes popRightSkew {
-      0% {
-        opacity: 0;
-        transform: translate(110vw, -16px) rotate(20deg) scale(0.55);
-      }
-      18% {
-        opacity: 1;
-        transform: translate(0, 0) rotate(3deg) scale(1.07);
-      }
-      35% {
-        transform: translate(-2px, -2px) rotate(7deg) scale(1.02);
-      }
-      55% {
-        transform: translate(0, 2px) rotate(4deg) scale(1.02);
-      }
-      75% {
-        transform: translate(-1px, -1px) rotate(6deg) scale(1.01);
-      }
-      100% {
-        opacity: 1;
-        transform: translate(0, 0) rotate(5deg) scale(1);
-      }
+      0% { opacity: 0; transform: translate(110vw, -16px) rotate(20deg) scale(0.55); }
+      18% { opacity: 1; transform: translate(0, 0) rotate(3deg) scale(1.07); }
+      35% { transform: translate(-2px, -2px) rotate(7deg) scale(1.02); }
+      55% { transform: translate(0, 2px) rotate(4deg) scale(1.02); }
+      75% { transform: translate(-1px, -1px) rotate(6deg) scale(1.01); }
+      100% { opacity: 1; transform: translate(0, 0) rotate(5deg) scale(1); }
     }
 
     .mode-title {
@@ -367,6 +337,214 @@
       white-space: nowrap;
       flex-shrink: 0;
       z-index: 2;
+    }
+
+    /* Mode Pasangan (Undian 2 Orang) */
+    .pair-stage {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: clamp(14px, 2.8vh, 28px);
+      padding: clamp(12px, 3vw, 40px);
+      position: relative;
+      z-index: 2;
+    }
+
+    .pair-round-badge {
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 8px 24px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, #facc15 0%, #fb923c 100%);
+      color: #1c1205;
+      border: 2px solid #fef9c3;
+      font-size: clamp(1rem, 1.8vw, 1.45rem);
+      font-weight: 900;
+      letter-spacing: 0.04em;
+      box-shadow: 0 10px 28px rgba(250, 204, 21, 0.38);
+    }
+
+    .pair-round-badge.visible {
+      display: inline-flex;
+      animation: badgePopIn 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    @keyframes badgePopIn {
+      0% { opacity: 0; transform: translateY(-8px) scale(0.86); }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .pair-slots-row {
+      width: 100%;
+      max-width: 1320px;
+      display: flex;
+      align-items: stretch;
+      justify-content: center;
+      gap: clamp(14px, 2.5vw, 36px);
+    }
+
+    .pair-slot {
+      flex: 1;
+      min-width: 0;
+      max-width: 560px;
+      min-height: clamp(180px, 34vh, 320px);
+      background: linear-gradient(180deg, rgba(15, 23, 42, 0.95) 0%, rgba(7, 13, 25, 0.98) 100%);
+      border: 3px solid rgba(148, 163, 184, 0.32);
+      border-radius: 22px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      padding: clamp(18px, 2.4vw, 28px) clamp(14px, 2vw, 26px) clamp(24px, 3vw, 36px);
+      position: relative;
+    }
+
+    .pair-slot-label {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: clamp(6px, 0.8vw, 10px) clamp(18px, 2.2vw, 30px);
+      border-radius: 999px;
+      font-size: clamp(1.35rem, 2.8vw, 2.4rem);
+      font-weight: 900;
+      letter-spacing: 0.04em;
+      line-height: 1.15;
+      color: #e2e8f0;
+      background: rgba(148, 163, 184, 0.16);
+      border: 2px solid rgba(148, 163, 184, 0.35);
+      white-space: nowrap;
+    }
+
+    .pair-slot-name {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: clamp(2.8rem, 6.4vw, 6.4rem);
+      font-weight: 900;
+      letter-spacing: 0.01em;
+      line-height: 1.12;
+      text-align: center;
+      color: rgba(248, 250, 252, 0.72);
+      white-space: nowrap;
+      padding: 14px 18px;
+      max-width: 100%;
+    }
+
+    /* Efek berputar */
+    .pair-slot.spinning {
+      border-color: rgba(148, 163, 184, 0.55);
+      box-shadow: inset 0 0 28px rgba(56, 189, 248, 0.08);
+    }
+
+    /* Efek menanti giliran Penyiar (kiri) setelah orang Indo (kanan) sudah berhenti tegas */
+    .pair-slot.suspense {
+      border-color: rgba(251, 191, 36, 0.92);
+      box-shadow:
+        0 0 32px rgba(251, 191, 36, 0.25),
+        inset 0 0 28px rgba(251, 191, 36, 0.12);
+      animation: suspensePulse 0.36s ease-in-out infinite alternate;
+    }
+
+    .pair-slot.suspense .pair-slot-label {
+      color: #fef08a;
+      background: rgba(251, 191, 36, 0.18);
+      border-color: rgba(251, 191, 36, 0.7);
+    }
+
+    .pair-slot.suspense .pair-slot-name {
+      color: #fef08a;
+      text-shadow: 0 0 20px rgba(250, 204, 21, 0.35);
+    }
+
+    @keyframes suspensePulse {
+      from { transform: scale(1); }
+      to { transform: scale(1.022); }
+    }
+
+    /* orang Indo terkunci (kanan - berhenti tegas tanpa animasi goyang) */
+    .pair-slot.locked-indo {
+      border-color: var(--accent);
+      background: linear-gradient(180deg, rgba(14, 41, 66, 0.94) 0%, rgba(7, 17, 34, 0.98) 100%);
+      box-shadow:
+        0 0 38px rgba(56, 189, 248, 0.34),
+        inset 0 0 24px rgba(56, 189, 248, 0.14);
+      transform: none;
+      animation: none;
+    }
+
+    .pair-slot.locked-indo .pair-slot-label {
+      color: #061325;
+      background: var(--accent);
+      border-color: #bae6fd;
+      box-shadow: 0 0 18px rgba(56, 189, 248, 0.45);
+    }
+
+    .pair-slot.locked-indo .pair-slot-name {
+      color: #ffffff;
+      text-shadow: 0 0 26px rgba(56, 189, 248, 0.42);
+    }
+
+    /* Penyiar terkunci (kiri - berhenti tegas setelah jeda) */
+    .pair-slot.locked-penyiar {
+      border-color: var(--playful);
+      background: linear-gradient(180deg, rgba(10, 50, 40, 0.94) 0%, rgba(6, 20, 18, 0.98) 100%);
+      box-shadow:
+        0 0 42px rgba(52, 211, 153, 0.36),
+        inset 0 0 26px rgba(52, 211, 153, 0.16);
+      transform: none;
+      animation: none;
+    }
+
+    .pair-slot.locked-penyiar .pair-slot-label {
+      color: #052016;
+      background: var(--playful);
+      border-color: #a7f3d0;
+      box-shadow: 0 0 18px rgba(52, 211, 153, 0.45);
+    }
+
+    .pair-slot.locked-penyiar .pair-slot-name {
+      color: #ffffff;
+      text-shadow: 0 0 26px rgba(52, 211, 153, 0.42);
+    }
+
+    .pair-amp {
+      align-self: center;
+      font-size: clamp(2.4rem, 5vw, 4.6rem);
+      font-weight: 900;
+      color: var(--muted);
+      line-height: 1;
+      flex-shrink: 0;
+      transition: color 0.15s ease, transform 0.15s ease, text-shadow 0.15s ease;
+    }
+
+    .pair-amp.done {
+      color: var(--warn);
+      transform: scale(1.12);
+      text-shadow: 0 0 24px rgba(251, 191, 36, 0.45);
+    }
+
+    .pair-status-line {
+      position: absolute;
+      left: 24px;
+      right: 24px;
+      bottom: 14px;
+      text-align: center;
+      font-size: clamp(0.9rem, 1.5vw, 1.15rem);
+      font-weight: 700;
+      color: var(--muted);
+      letter-spacing: 0.04em;
+      pointer-events: none;
+      z-index: 3;
+    }
+
+    .pair-status-line.round-complete {
+      color: var(--warn);
+      font-weight: 800;
     }
 
     .pair-word {
@@ -581,6 +759,43 @@
         font-size: clamp(0.95rem, 4vw, 1.35rem);
       }
 
+      .pair-round-badge {
+        font-size: 0.85rem;
+        padding: 5px 14px;
+      }
+
+      .pair-slots-row {
+        flex-direction: column;
+        gap: 10px;
+      }
+
+      .pair-slot {
+        width: 100%;
+        max-width: none;
+        min-height: 126px;
+        border-radius: 14px;
+        padding: 12px 14px 14px;
+      }
+
+      .pair-slot-label {
+        font-size: clamp(1.05rem, 4.4vw, 1.4rem);
+        padding: 4px 14px;
+      }
+
+      .pair-slot-name {
+        font-size: clamp(2.1rem, 9vw, 3.2rem);
+        padding: 8px 12px;
+      }
+
+      .pair-amp {
+        font-size: 1.8rem;
+      }
+
+      .pair-status-line {
+        bottom: 8px;
+        font-size: 0.78rem;
+      }
+
       .paused-badge {
         top: 32px;
         right: 32px;
@@ -666,6 +881,7 @@
         <option value="hebrew_bible">8. 希伯來語聖經 (7秒)</option>
         <option value="greek_scriptures">9. 希臘語聖經 (7秒)</option>
         <option value="chapters_verses">10. 經文章節 (10秒)</option>
+        <option value="pair_draw">11. 雙人配對抽籤</option>
       </select>
       <button id="meaning-toggle-btn" type="button" class="meaning-toggle-btn">中文翻譯：關</button>
     </div>
@@ -689,8 +905,34 @@
       numbers_1_100: "Angka",
       hebrew_bible: "Alkitab Ibrani",
       greek_scriptures: "Kitab Yunani",
-      chapters_verses: "Pasal & Ayat"
+      chapters_verses: "Pasal & Ayat",
+      pair_draw: "Pilih Pasangan"
     };
+
+    // Daftar siswa untuk undian pasangan (18 orang, tanpa Vika; tambah/hapus nama di sini)
+    const PAIR_STUDENTS = [
+      "Kim",
+      "Sara",
+      "Olivia",
+      "Samuel",
+      "Lisa",
+      "Yani",
+      "Koko",
+      "Melati",
+      "Yolan",
+      "Puni",
+      "Yiling",
+      "Nora",
+      "Mawar",
+      "Haru",
+      "Suli",
+      "Jammy",
+      "Tabita",
+      "Rut"
+    ];
+
+    // Kakak-beradik yang wajib selalu berpasangan dalam 1 putaran
+    const FIXED_BROTHERS = ["Samuel", "Koko"];
 
     // 1. Kata Kerja (5d)
     const VERB_ITEMS = [
@@ -899,6 +1141,17 @@
     let currentBlanks = [];
     let audioCtx = null;
 
+    // State khusus Mode Undian Pasangan (Langkah 11)
+    let roundPairs = []; // Array of { penyiar, indo }
+    let lastRoundPairKeys = new Set();
+    let lastRoles = new Map(); // name -> "penyiar" | "indo"
+    let pairRound = 0;
+    let pairInRound = 0;
+    let totalPairsInRound = 0;
+    let pairState = null; // { penyiar, indo, phase: "spin_both" | "spin_penyiar" | "done", isRoundDone }
+    let pairDrawTimers = [];
+    let pairStageRefs = null;
+
     const stopBtn = document.getElementById("stop-foot-btn");
     const stopLabel = document.getElementById("stop-label");
     const spaceActionLabel = document.getElementById("space-action-label");
@@ -910,6 +1163,10 @@
 
     function isMobileViewport() {
       return window.innerWidth <= 768;
+    }
+
+    function isPairDrawMode() {
+      return selectedMode === "pair_draw";
     }
 
     function isNumberMode() {
@@ -929,23 +1186,13 @@
     }
 
     function hasValidMode() {
-      return Boolean(selectedMode && MODE_ITEMS[selectedMode]);
+      return Boolean(selectedMode && (MODE_ITEMS[selectedMode] || isPairDrawMode()));
     }
 
     function getTimeLimitMs() {
-      if (selectedMode === "gesture") {
-        return GESTURE_TIME_LIMIT_MS;
-      }
-      if (selectedMode === "hebrew_bible" || selectedMode === "greek_scriptures") {
-        return BIBLE_BOOK_TIME_LIMIT_MS;
-      }
-      if (
-        selectedMode === "numbers_tens" ||
-        selectedMode === "numbers_1_100" ||
-        selectedMode === "chapters_verses"
-      ) {
-        return LONG_TIME_LIMIT_MS;
-      }
+      if (selectedMode === "gesture") return GESTURE_TIME_LIMIT_MS;
+      if (selectedMode === "hebrew_bible" || selectedMode === "greek_scriptures") return BIBLE_BOOK_TIME_LIMIT_MS;
+      if (selectedMode === "numbers_tens" || selectedMode === "numbers_1_100" || selectedMode === "chapters_verses") return LONG_TIME_LIMIT_MS;
       return SHORT_TIME_LIMIT_MS;
     }
 
@@ -962,19 +1209,15 @@
       return hasValidMode() ? (MODE_LABELS_ID[selectedMode] || "") : "";
     }
 
-    // Pilih 1 atau 2 posisi huruf secara acak untuk dijadikan bagian kosong
     function pickRandomBlanks(word) {
       const chars = [...(word || "")];
       const letterIndices = [];
       for (let i = 0; i < chars.length; i++) {
-        if (/[a-zA-Z]/.test(chars[i])) {
-          letterIndices.push(i);
-        }
+        if (/[a-zA-Z]/.test(chars[i])) letterIndices.push(i);
       }
       if (letterIndices.length === 0) return [];
       const maxBlanks = letterIndices.length >= 4 ? 2 : 1;
       const count = maxBlanks === 2 && Math.random() < 0.5 ? 2 : 1;
-
       const shuffled = [...letterIndices];
       for (let i = shuffled.length - 1; i > 0; i--) {
         const j = Math.floor(Math.random() * (i + 1));
@@ -1097,30 +1340,22 @@
     function getPhaseColorAndGlow(ratio, isEncouraging, isCelebrate) {
       const approach = Math.max(0, (ratio - 0.666) / 0.334);
       const glowStrength = (isEncouraging || isCelebrate) ? 1.45 : 0.25 + approach * 1.25;
-
       let color = "#38bdf8";
-      if (isEncouraging) {
-        color = "#fb7185";
-      } else if (isCelebrate) {
-        color = "#facc15";
-      } else if (ratio >= 2 / 3) {
-        color = "#f87171";
-      } else if (ratio >= 1 / 3) {
-        color = "#facc15";
-      }
-
+      if (isEncouraging) color = "#fb7185";
+      else if (isCelebrate) color = "#facc15";
+      else if (ratio >= 2 / 3) color = "#f87171";
+      else if (ratio >= 1 / 3) color = "#facc15";
       return { color, glowStrength };
     }
 
-    function applyLaneProgress(ratio, isEncouraging, isCelebrate = false) {
+    function applyLaneProgress(ratio, isEncouraging, isCelebrate = false, customColor = null) {
       const litCount = isEncouraging
         ? SEGMENT_COUNT
         : Math.min(SEGMENT_COUNT, Math.floor(ratio * SEGMENT_COUNT));
-
       const { color, glowStrength } = getPhaseColorAndGlow(ratio, isEncouraging, isCelebrate);
 
-      lane.cardEl.style.setProperty("--glow-strength", glowStrength.toFixed(2));
-      lane.cardEl.style.setProperty("--seg-color", color);
+      lane.cardEl.style.setProperty("--glow-strength", (customColor ? 1.15 : glowStrength).toFixed(2));
+      lane.cardEl.style.setProperty("--seg-color", customColor || color);
 
       for (let i = 0; i < lane.segs.length; i++) {
         const s = lane.segs[i];
@@ -1131,21 +1366,24 @@
           s.classList.toggle("lit", i < litCount);
         }
       }
-
       return litCount;
     }
 
     function syncStopUi() {
       const isStandby = isBlankStandby || isModeBannerStandby;
-      const isTimerRunning = !isStandby && !isPaused && !encouragingEnd && !answeredCelebrate;
+      const pairActive = isPairDrawMode() && !isStandby;
+      const isTimerRunning = !pairActive && !isStandby && !isPaused && !encouragingEnd && !answeredCelebrate;
       stopLabel.textContent = isPaused ? "Lanjut" : "Jeda";
-      stopBtn.classList.toggle("active", !isStandby && isPaused && !answeredCelebrate);
-      spaceActionLabel.textContent = isTimerRunning ? "Stop & Jawab" : "Kata Berikutnya";
-      card1.classList.toggle("paused", !isStandby && isPaused);
+      stopBtn.classList.toggle("active", !pairActive && !isStandby && isPaused && !answeredCelebrate);
+      spaceActionLabel.textContent = isPairDrawMode()
+        ? "Undi Pasangan"
+        : (isTimerRunning ? "Stop & Jawab" : "Kata Berikutnya");
+      card1.classList.toggle("paused", !pairActive && !isStandby && isPaused);
+      card1.classList.toggle("pair-draw-active", pairActive);
       card1.classList.toggle("blank-standby", isBlankStandby);
       card1.classList.toggle("mode-banner-standby", isModeBannerStandby);
       card1.classList.toggle("answered-celebrate", answeredCelebrate);
-      word1.classList.toggle("paused", !isStandby && isPaused);
+      word1.classList.toggle("paused", !pairActive && !isStandby && isPaused);
       word1.classList.toggle("answered-celebrate", answeredCelebrate);
       word1.classList.toggle("number-mode", !isStandby && isNumberMode());
       word1.classList.toggle("pair-mode", !isStandby && isPairMode());
@@ -1155,11 +1393,9 @@
     function measureContentFits(boxContainer, lineContainer) {
       const boxRect = boxContainer.getBoundingClientRect();
       if (boxRect.width <= 0 || boxRect.height <= 0) return true;
-
       const mobile = isMobileViewport();
       const sideMargin = Math.max(mobile ? 12 : 24, boxRect.width * 0.04);
       const vMargin = Math.max(mobile ? 34 : 52, boxRect.height * 0.14);
-
       const safeLeft = boxRect.left + sideMargin;
       const safeRight = boxRect.right - sideMargin;
       const safeTop = boxRect.top + vMargin;
@@ -1168,11 +1404,7 @@
       const children = [...lineContainer.children];
       if (children.length === 0) return true;
 
-      let minL = Infinity;
-      let maxR = -Infinity;
-      let minT = Infinity;
-      let maxB = -Infinity;
-
+      let minL = Infinity, maxR = -Infinity, minT = Infinity, maxB = -Infinity;
       for (const el of children) {
         const r = el.getBoundingClientRect();
         if (r.width === 0 && r.height === 0) continue;
@@ -1181,9 +1413,7 @@
         if (r.top < minT) minT = r.top;
         if (r.bottom > maxB) maxB = r.bottom;
       }
-
       if (minL === Infinity) return true;
-
       return minL >= safeLeft && maxR <= safeRight && minT >= safeTop && maxB <= safeBottom;
     }
 
@@ -1193,40 +1423,38 @@
 
       const prevVisibility = lineContainer.style.visibility;
       lineContainer.style.visibility = "hidden";
-
       try {
-        let lo = 0.05;
-        let hi = 16.0;
-
+        let lo = 0.05, hi = 16.0;
         boxContainer.style.setProperty("--word-scale", hi.toFixed(3));
         while (measureContentFits(boxContainer, lineContainer) && hi < 64) {
           lo = hi;
           hi *= 2;
           boxContainer.style.setProperty("--word-scale", hi.toFixed(3));
         }
-
         for (let i = 0; i < 24; i++) {
           const mid = (lo + hi) * 0.5;
           boxContainer.style.setProperty("--word-scale", mid.toFixed(3));
-          if (measureContentFits(boxContainer, lineContainer)) {
-            lo = mid;
-          } else {
-            hi = mid;
-          }
+          if (measureContentFits(boxContainer, lineContainer)) lo = mid;
+          else hi = mid;
         }
-
         boxContainer.style.setProperty("--word-scale", lo.toFixed(3));
       } finally {
         lineContainer.style.visibility = prevVisibility;
       }
     }
 
+    function clearPairStageDom() {
+      pairStageRefs = null;
+    }
+
     function renderBlankScreen(container) {
+      clearPairStageDom();
       container.classList.remove("revealed", "encouraging", "answered-celebrate", "paused", "number-mode", "pair-mode", "bible-mode");
       container.innerHTML = "";
     }
 
     function renderModeBanner(container, modeLabelId) {
+      clearPairStageDom();
       container.classList.remove("revealed", "encouraging", "answered-celebrate", "paused", "number-mode", "pair-mode", "bible-mode");
       container.innerHTML = "";
       if (!modeLabelId) return;
@@ -1243,6 +1471,138 @@
       requestAnimationFrame(() => fitSingleLine(container, line));
     }
 
+    function ensurePairStageDom(container) {
+      if (pairStageRefs && container.contains(pairStageRefs.stage)) {
+        return pairStageRefs;
+      }
+      container.classList.remove("revealed", "encouraging", "answered-celebrate", "paused", "number-mode", "pair-mode", "bible-mode");
+      container.innerHTML = "";
+
+      const stage = document.createElement("div");
+      stage.className = "pair-stage";
+
+      const badge = document.createElement("div");
+      badge.className = "pair-round-badge";
+      stage.appendChild(badge);
+
+      const row = document.createElement("div");
+      row.className = "pair-slots-row";
+
+      // Kiri: Penyiar
+      const slotLeft = document.createElement("div");
+      slotLeft.className = "pair-slot";
+      const labelLeft = document.createElement("div");
+      labelLeft.className = "pair-slot-label";
+      labelLeft.textContent = "Penyiar";
+      const nameLeft = document.createElement("div");
+      nameLeft.className = "pair-slot-name";
+      slotLeft.appendChild(labelLeft);
+      slotLeft.appendChild(nameLeft);
+
+      const amp = document.createElement("div");
+      amp.className = "pair-amp";
+      amp.textContent = "&";
+
+      // Kanan: orang Indo
+      const slotRight = document.createElement("div");
+      slotRight.className = "pair-slot";
+      const labelRight = document.createElement("div");
+      labelRight.className = "pair-slot-label";
+      labelRight.textContent = "orang Indo";
+      const nameRight = document.createElement("div");
+      nameRight.className = "pair-slot-name";
+      slotRight.appendChild(labelRight);
+      slotRight.appendChild(nameRight);
+
+      row.appendChild(slotLeft);
+      row.appendChild(amp);
+      row.appendChild(slotRight);
+      stage.appendChild(row);
+      container.appendChild(stage);
+
+      const statusLine = document.createElement("div");
+      statusLine.className = "pair-status-line";
+      container.appendChild(statusLine);
+
+      pairStageRefs = {
+        stage,
+        badge,
+        slotLeft,
+        labelLeft,
+        nameLeft,
+        amp,
+        slotRight,
+        labelRight,
+        nameRight,
+        statusLine
+      };
+      return pairStageRefs;
+    }
+
+    function renderPairStage(container, state) {
+      if (!state) {
+        renderBlankScreen(container);
+        return;
+      }
+      const refs = ensurePairStageDom(container);
+
+      // Update Kiri (Penyiar)
+      if (refs.nameLeft.textContent !== state.penyiar) {
+        refs.nameLeft.textContent = state.penyiar;
+      }
+      if (state.phase === "spin_both") {
+        refs.slotLeft.className = "pair-slot spinning";
+        refs.labelLeft.textContent = "Penyiar";
+      } else if (state.phase === "spin_penyiar") {
+        refs.slotLeft.className = "pair-slot suspense";
+        refs.labelLeft.textContent = "Penyiar";
+      } else {
+        refs.slotLeft.className = "pair-slot locked-penyiar";
+        refs.labelLeft.textContent = "Penyiar ✓";
+      }
+
+      // Update Kanan (orang Indo): hanya disentuh saat belum terkunci atau tepat saat terkunci!
+      if (state.phase === "spin_both") {
+        if (refs.nameRight.textContent !== state.indo) {
+          refs.nameRight.textContent = state.indo;
+        }
+        if (refs.slotRight.className !== "pair-slot spinning") {
+          refs.slotRight.className = "pair-slot spinning";
+          refs.labelRight.textContent = "orang Indo";
+        }
+      } else {
+        // Setelah orang Indo dipilih, jaga agar DOM kanan diam tegas tanpa perubahan ulang
+        if (!refs.slotRight.classList.contains("locked-indo")) {
+          refs.nameRight.textContent = state.indo;
+          refs.slotRight.className = "pair-slot locked-indo";
+          refs.labelRight.textContent = "orang Indo ✓";
+        }
+      }
+
+      // Tanda & dan Status
+      const isDone = state.phase === "done";
+      refs.amp.classList.toggle("done", isDone);
+
+      if (isDone && state.isRoundDone) {
+        refs.badge.textContent = `🎉 1 Putaran Selesai! (${PAIR_STUDENTS.length}人已全部輪流完畢)`;
+        refs.badge.classList.add("visible");
+      } else {
+        refs.badge.classList.remove("visible");
+      }
+
+      const remainingPeople = roundPairs.length * 2;
+      refs.statusLine.classList.toggle("round-complete", isDone && state.isRoundDone);
+      if (isDone) {
+        if (state.isRoundDone) {
+          refs.statusLine.textContent = `Putaran ${pairRound} Selesai (${pairInRound}/${totalPairsInRound})  •  Tekan Space / Klik untuk mulai Putaran ${pairRound + 1}`;
+        } else {
+          refs.statusLine.textContent = `Putaran ${pairRound} • Pasangan #${pairInRound} / ${totalPairsInRound}  •  Belum tampil: ${remainingPeople} orang`;
+        }
+      } else {
+        refs.statusLine.textContent = `Putaran ${pairRound} • Mengundi Pasangan #${pairInRound} / ${totalPairsInRound}...`;
+      }
+    }
+
     function createBlankSlot(ch) {
       const slot = document.createElement("span");
       slot.className = "blank-slot";
@@ -1254,6 +1614,7 @@
     }
 
     function renderWord(container, item, showAnswer, fixedScale = null, blanksOverride = null, measureOnly = false) {
+      clearPairStageDom();
       if (!item) {
         renderBlankScreen(container);
         return;
@@ -1274,9 +1635,7 @@
 
       const line = document.createElement("div");
       line.className = "word-line";
-      if (measureOnly) {
-        line.style.visibility = "hidden";
-      }
+      if (measureOnly) line.style.visibility = "hidden";
       container.appendChild(line);
 
       if (numMode) {
@@ -1288,15 +1647,12 @@
         const w1 = document.createElement("span");
         w1.className = "pair-word pair-first";
         w1.textContent = item.pair[0];
-
         const plus = document.createElement("span");
         plus.className = "pair-plus";
         plus.textContent = "+";
-
         const w2 = document.createElement("span");
         w2.className = "pair-word";
         w2.textContent = item.pair[1];
-
         line.appendChild(w1);
         line.appendChild(plus);
         line.appendChild(w2);
@@ -1321,7 +1677,6 @@
         });
       }
 
-      // Tampilkan terjemahan Bahasa Tionghoa Tradisional kecil di bawah (kecuali angka)
       if (!measureOnly && !isStandby && !numMode && showMeaning && item.meaning) {
         const mEl = document.createElement("div");
         mEl.className = "meaning-line";
@@ -1333,9 +1688,7 @@
         container.style.setProperty("--word-scale", fixedScale.toFixed(3));
       } else {
         fitSingleLine(container, line);
-        if (!measureOnly) {
-          requestAnimationFrame(() => fitSingleLine(container, line));
-        }
+        if (!measureOnly) requestAnimationFrame(() => fitSingleLine(container, line));
       }
     }
 
@@ -1344,13 +1697,27 @@
         renderBlankScreen(word1);
       } else if (isModeBannerStandby) {
         renderModeBanner(word1, getActiveModeLabelId());
+      } else if (isPairDrawMode()) {
+        renderPairStage(word1, pairState);
       } else {
         renderWord(word1, current1, revealed);
       }
       rebuildLaneSegments();
-      const limitMs = getTimeLimitMs();
-      const ratio = (isBlankStandby || isModeBannerStandby) ? 0 : Math.min(1, elapsedBeforePause / limitMs);
-      applyLaneProgress(ratio, encouragingEnd, answeredCelebrate);
+      if (isPairDrawMode() && !isBlankStandby && !isModeBannerStandby && pairState) {
+        if (pairState.phase === "spin_both") {
+          applyLaneProgress(0.18, false, false, "#38bdf8");
+        } else if (pairState.phase === "spin_penyiar") {
+          applyLaneProgress(0.55, false, false, "#fbbf24");
+        } else if (pairState.isRoundDone) {
+          applyLaneProgress(1, false, false, "#facc15");
+        } else {
+          applyLaneProgress(1, false, false, "#34d399");
+        }
+      } else {
+        const limitMs = getTimeLimitMs();
+        const ratio = (isBlankStandby || isModeBannerStandby) ? 0 : Math.min(1, elapsedBeforePause / limitMs);
+        applyLaneProgress(ratio, encouragingEnd, answeredCelebrate);
+      }
     }
 
     function stopTimerLoop() {
@@ -1360,6 +1727,11 @@
       }
     }
 
+    function stopPairDrawTimers() {
+      for (const t of pairDrawTimers) clearTimeout(t);
+      pairDrawTimers = [];
+    }
+
     function triggerEncouragingFinish() {
       const limitMs = getTimeLimitMs();
       stopTimerLoop();
@@ -1367,9 +1739,7 @@
       isPaused = false;
       answeredCelebrate = false;
       encouragingEnd = true;
-      if (current1 && current1.showBlank) {
-        revealed = true;
-      }
+      if (current1 && current1.showBlank) revealed = true;
       syncStopUi();
       renderCard();
       card1.classList.remove("encouraging", "answered-celebrate");
@@ -1381,11 +1751,10 @@
     }
 
     function updateFrame(now) {
-      if (isSpinning || encouragingEnd || answeredCelebrate || isPaused || isBlankStandby || isModeBannerStandby) return;
+      if (isSpinning || encouragingEnd || answeredCelebrate || isPaused || isBlankStandby || isModeBannerStandby || isPairDrawMode()) return;
       const limitMs = getTimeLimitMs();
       const elapsed = elapsedBeforePause + (now - timerStart);
       const ratio = Math.min(1, elapsed / limitMs);
-
       const currentLit = applyLaneProgress(ratio, false, false);
 
       if (currentLit > lastLitCount && currentLit % 3 === 0) {
@@ -1400,7 +1769,6 @@
         triggerEncouragingFinish();
         return;
       }
-
       rafId = requestAnimationFrame(updateFrame);
     }
 
@@ -1424,6 +1792,7 @@
 
     function enterBlankStandby() {
       stopTimerLoop();
+      stopPairDrawTimers();
       encouragingEnd = false;
       answeredCelebrate = false;
       isSpinning = false;
@@ -1435,7 +1804,9 @@
       revealed = false;
       current1 = null;
       currentBlanks = [];
-      card1.classList.remove("pop", "spinning", "encouraging", "answered-celebrate", "mode-banner-standby");
+      pairState = null;
+      clearPairStageDom();
+      card1.classList.remove("pop", "spinning", "encouraging", "answered-celebrate", "mode-banner-standby", "pair-draw-active");
       syncStopUi();
       renderCard();
     }
@@ -1446,6 +1817,7 @@
         return;
       }
       stopTimerLoop();
+      stopPairDrawTimers();
       encouragingEnd = false;
       answeredCelebrate = false;
       isSpinning = false;
@@ -1457,13 +1829,15 @@
       revealed = false;
       current1 = null;
       currentBlanks = [];
-      card1.classList.remove("pop", "spinning", "encouraging", "answered-celebrate", "blank-standby");
+      pairState = null;
+      clearPairStageDom();
+      card1.classList.remove("pop", "spinning", "encouraging", "answered-celebrate", "blank-standby", "pair-draw-active");
       syncStopUi();
       renderCard();
     }
 
     function stopAndCelebrateAnswer() {
-      if (isSpinning || isBlankStandby || isModeBannerStandby || !current1) return;
+      if (isSpinning || isBlankStandby || isModeBannerStandby || isPairDrawMode() || !current1) return;
       const limitMs = getTimeLimitMs();
       elapsedBeforePause = Math.min(limitMs, elapsedBeforePause + (performance.now() - timerStart));
       stopTimerLoop();
@@ -1482,7 +1856,7 @@
     }
 
     function toggleStop() {
-      if (isSpinning || encouragingEnd || isBlankStandby || isModeBannerStandby) return;
+      if (isSpinning || encouragingEnd || isBlankStandby || isModeBannerStandby || isPairDrawMode()) return;
       const limitMs = getTimeLimitMs();
       if (!isPaused) {
         isPaused = true;
@@ -1502,7 +1876,7 @@
     }
 
     function toggleReveal() {
-      if (isSpinning || isBlankStandby || isModeBannerStandby || !current1) return;
+      if (isSpinning || isBlankStandby || isModeBannerStandby || isPairDrawMode() || !current1) return;
       revealed = !revealed;
       renderCard();
       playTick(revealed ? 780 : 520, 0.06, 0.09);
@@ -1524,6 +1898,146 @@
       }
     }
 
+    function shuffleArray(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function makePairKey(a, b) {
+      return [a, b].sort().join("|");
+    }
+
+    // Membuat 1 putaran penuh tanpa duplikasi orang, Samuel & Koko wajib berpasangan,
+    // serta di putaran ke-2 dst. semua bertukar peran (Penyiar <-> orang Indo) & berganti pasangan
+    function buildPairRound() {
+      const hasBrother1 = PAIR_STUDENTS.includes(FIXED_BROTHERS[0]);
+      const hasBrother2 = PAIR_STUDENTS.includes(FIXED_BROTHERS[1]);
+      const hasBothBrothers = hasBrother1 && hasBrother2;
+
+      const others = hasBothBrothers
+        ? PAIR_STUDENTS.filter((name) => !FIXED_BROTHERS.includes(name))
+        : [...PAIR_STUDENTS];
+
+      const prevPenyiars = others.filter((n) => lastRoles.get(n) === "penyiar");
+      const prevIndos = others.filter((n) => lastRoles.get(n) === "indo");
+      const canStrictlySwapRoles =
+        lastRoles.size > 0 &&
+        prevPenyiars.length + prevIndos.length === others.length &&
+        prevPenyiars.length === prevIndos.length;
+
+      let bestPairs = [];
+
+      if (canStrictlySwapRoles) {
+        // Putaran 2 dst: yang sebelumnya orang Indo menjadi Penyiar, dan sebaliknya
+        for (let attempt = 0; attempt < 250; attempt++) {
+          const newPenyiars = shuffleArray(prevIndos);
+          const newIndos = shuffleArray(prevPenyiars);
+          const tempPairs = [];
+          let hasRepeat = false;
+
+          for (let i = 0; i < newPenyiars.length; i++) {
+            const penyiar = newPenyiars[i];
+            const indo = newIndos[i];
+            if (lastRoundPairKeys.has(makePairKey(penyiar, indo))) {
+              hasRepeat = true;
+            }
+            tempPairs.push({ penyiar, indo });
+          }
+
+          bestPairs = tempPairs;
+          if (!hasRepeat) break;
+        }
+      } else {
+        // Putaran 1 (atau jika jumlah siswa baru saja diubah menjadi ganjil)
+        for (let attempt = 0; attempt < 250; attempt++) {
+          const shuffled = shuffleArray(others);
+          const tempPairs = [];
+          let hasRepeat = false;
+
+          for (let i = 0; i + 1 < shuffled.length; i += 2) {
+            const a = shuffled[i];
+            const b = shuffled[i + 1];
+            if (lastRoundPairKeys.has(makePairKey(a, b))) {
+              hasRepeat = true;
+            }
+            const aIsPenyiar = Math.random() < 0.5;
+            tempPairs.push(aIsPenyiar ? { penyiar: a, indo: b } : { penyiar: b, indo: a });
+          }
+
+          if (shuffled.length % 2 === 1) {
+            const lastPerson = shuffled[shuffled.length - 1];
+            const partnerPool = PAIR_STUDENTS.filter((n) => n !== lastPerson);
+            const partner = partnerPool[Math.floor(Math.random() * partnerPool.length)];
+            const firstIsPenyiar = lastRoles.get(lastPerson) === "indo"
+              ? true
+              : (lastRoles.get(lastPerson) === "penyiar" ? false : Math.random() < 0.5);
+            tempPairs.push(firstIsPenyiar ? { penyiar: lastPerson, indo: partner } : { penyiar: partner, indo: lastPerson });
+          }
+
+          bestPairs = tempPairs;
+          if (!hasRepeat) break;
+        }
+      }
+
+      // Simpan kunci pasangan agar putaran berikutnya tidak bertemu pasangan yang sama
+      const nextKeys = new Set();
+      bestPairs.forEach((p) => nextKeys.add(makePairKey(p.penyiar, p.indo)));
+      lastRoundPairKeys = nextKeys;
+
+      // Tambahkan pasangan wajib Samuel & Koko (peran ditukar setiap putaran)
+      if (hasBothBrothers) {
+        const b1 = FIXED_BROTHERS[0];
+        const b2 = FIXED_BROTHERS[1];
+        let b1IsPenyiar;
+        if (lastRoles.get(b1) === "penyiar") {
+          b1IsPenyiar = false;
+        } else if (lastRoles.get(b1) === "indo") {
+          b1IsPenyiar = true;
+        } else {
+          b1IsPenyiar = Math.random() < 0.5;
+        }
+        bestPairs.push(b1IsPenyiar ? { penyiar: b1, indo: b2 } : { penyiar: b2, indo: b1 });
+      }
+
+      // Catat peran seluruh peserta pada putaran ini untuk dipakai bertukar di putaran berikutnya
+      const nextRoles = new Map();
+      bestPairs.forEach((p) => {
+        nextRoles.set(p.penyiar, "penyiar");
+        nextRoles.set(p.indo, "indo");
+      });
+      lastRoles = nextRoles;
+
+      roundPairs = shuffleArray(bestPairs);
+      totalPairsInRound = roundPairs.length;
+    }
+
+    function resetPairDrawState() {
+      roundPairs = [];
+      lastRoundPairKeys = new Set();
+      lastRoles = new Map();
+      pairRound = 0;
+      pairInRound = 0;
+      totalPairsInRound = 0;
+      pairState = null;
+      clearPairStageDom();
+    }
+
+    function drawPairTargets() {
+      if (roundPairs.length === 0) {
+        pairRound++;
+        pairInRound = 0;
+        buildPairRound();
+      }
+      const pair = roundPairs.shift();
+      pairInRound++;
+      const isRoundDone = roundPairs.length === 0;
+      return { penyiar: pair.penyiar, indo: pair.indo, isRoundDone };
+    }
+
     function drawOne(excludeKey = null) {
       if (pool.length === 0) refillPool();
       if (pool.length === 0) return null;
@@ -1540,9 +2054,7 @@
         const Ctx = window.AudioContext || window.webkitAudioContext;
         if (Ctx) audioCtx = new Ctx();
       }
-      if (audioCtx && audioCtx.state === "suspended") {
-        audioCtx.resume();
-      }
+      if (audioCtx && audioCtx.state === "suspended") audioCtx.resume();
     }
 
     function playTick(freq = 520, duration = 0.04, vol = 0.07) {
@@ -1559,6 +2071,62 @@
       gain.connect(audioCtx.destination);
       osc.start();
       osc.stop(audioCtx.currentTime + duration);
+    }
+
+    function playFirstLockChime() {
+      if (!soundOn) return;
+      ensureAudio();
+      if (!audioCtx) return;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = "sine";
+      const t = audioCtx.currentTime;
+      osc.frequency.setValueAtTime(783.99, t);
+      osc.frequency.exponentialRampToValueAtTime(1046.5, t + 0.06);
+      gain.gain.setValueAtTime(0.13, t);
+      gain.gain.exponentialRampToValueAtTime(0.001, t + 0.24);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(t);
+      osc.stop(t + 0.26);
+    }
+
+    function playPairCompleteChime() {
+      if (!soundOn) return;
+      ensureAudio();
+      if (!audioCtx) return;
+      [659.25, 880, 1174.66, 1318.51].forEach((freq, i) => {
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = "triangle";
+        const start = audioCtx.currentTime + i * 0.065;
+        osc.frequency.setValueAtTime(freq, start);
+        gain.gain.setValueAtTime(0.13, start);
+        gain.gain.exponentialRampToValueAtTime(0.001, start + 0.34);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(start);
+        osc.stop(start + 0.36);
+      });
+    }
+
+    function playRoundCompleteFanfare() {
+      if (!soundOn) return;
+      ensureAudio();
+      if (!audioCtx) return;
+      [523.25, 659.25, 783.99, 1046.5, 1318.51].forEach((freq, i) => {
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = "triangle";
+        const start = audioCtx.currentTime + i * 0.07;
+        osc.frequency.setValueAtTime(freq, start);
+        gain.gain.setValueAtTime(0.14, start);
+        gain.gain.exponentialRampToValueAtTime(0.001, start + 0.42);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(start);
+        osc.stop(start + 0.45);
+      });
     }
 
     function playStopChime() {
@@ -1622,9 +2190,7 @@
       if (!items || items.length === 0) return 1;
       let longest = items[0];
       for (const it of items) {
-        if ((it.word || "").length > (longest.word || "").length) {
-          longest = it;
-        }
+        if ((it.word || "").length > (longest.word || "").length) longest = it;
       }
       renderWord(word1, longest, false, null, [], true);
       const raw = parseFloat(word1.style.getPropertyValue("--word-scale") || "1");
@@ -1632,7 +2198,100 @@
       return Math.max(0.05, raw * 0.94);
     }
 
+    function spinPairDraw() {
+      if (isSpinning || !isPairDrawMode()) return;
+      stopTimerLoop();
+      stopPairDrawTimers();
+      encouragingEnd = false;
+      answeredCelebrate = false;
+      isBlankStandby = false;
+      isModeBannerStandby = false;
+      isPaused = true;
+      isSpinning = true;
+      clearPairStageDom();
+      syncStopUi();
+
+      const { penyiar: targetPenyiar, indo: targetIndo, isRoundDone } = drawPairTargets();
+      const otherNames = PAIR_STUDENTS.filter((n) => n !== targetIndo);
+
+      card1.classList.remove("pop", "encouraging", "answered-celebrate", "blank-standby", "mode-banner-standby");
+      card1.classList.add("spinning");
+
+      const pickRandomName = (excludeName = null) => {
+        const list = excludeName ? PAIR_STUDENTS.filter((n) => n !== excludeName) : PAIR_STUDENTS;
+        return list[Math.floor(Math.random() * list.length)];
+      };
+
+      // Fase 1: Kedua slot (kiri Penyiar, kanan orang Indo) berputar bersama
+      const phase1Steps = 11;
+      const phase1Delay = 70;
+      let elapsedMs = 0;
+
+      for (let i = 0; i < phase1Steps; i++) {
+        const t = setTimeout(() => {
+          const rPenyiar = pickRandomName();
+          const rIndo = pickRandomName(rPenyiar);
+          pairState = { penyiar: rPenyiar, indo: rIndo, phase: "spin_both", isRoundDone: false };
+          renderPairStage(word1, pairState);
+          applyLaneProgress(0.08 + (i / phase1Steps) * 0.35, false, false, "#38bdf8");
+          playTick(480 + (i % 4) * 45, 0.032, 0.065);
+        }, elapsedMs);
+        pairDrawTimers.push(t);
+        elapsedMs += phase1Delay;
+      }
+
+      // Fase 2: orang Indo (kanan) terkunci tegas lebih dulu; Penyiar (kiri) terus berputar melambat
+      const lockIndoTimer = setTimeout(() => {
+        const rPenyiar = otherNames[Math.floor(Math.random() * otherNames.length)];
+        pairState = { penyiar: rPenyiar, indo: targetIndo, phase: "spin_penyiar", isRoundDone: false };
+        renderPairStage(word1, pairState);
+        applyLaneProgress(0.55, false, false, "#fbbf24");
+        playFirstLockChime();
+      }, elapsedMs);
+      pairDrawTimers.push(lockIndoTimer);
+
+      // Langkah suspens untuk Penyiar (kiri), sementara orang Indo (kanan) tetap diam
+      const phase2Delays = [110, 85, 95, 105, 120, 140, 165, 200, 240];
+      let prevRPenyiar = "";
+      for (let j = 0; j < phase2Delays.length; j++) {
+        elapsedMs += phase2Delays[j];
+        const t = setTimeout(() => {
+          const candidates = otherNames.filter((n) => n !== prevRPenyiar);
+          const rPenyiar = candidates[Math.floor(Math.random() * candidates.length)] || otherNames[0];
+          prevRPenyiar = rPenyiar;
+          pairState = { penyiar: rPenyiar, indo: targetIndo, phase: "spin_penyiar", isRoundDone: false };
+          renderPairStage(word1, pairState);
+          applyLaneProgress(0.55 + ((j + 1) / (phase2Delays.length + 1)) * 0.35, false, false, "#fbbf24");
+          playTick(560 + j * 42, 0.038, 0.075);
+        }, elapsedMs);
+        pairDrawTimers.push(t);
+      }
+
+      // Fase 3: Penyiar (kiri) terkunci tegas menyusul
+      elapsedMs += 270;
+      const lockPenyiarTimer = setTimeout(() => {
+        pairState = { penyiar: targetPenyiar, indo: targetIndo, phase: "done", isRoundDone };
+        renderPairStage(word1, pairState);
+        card1.classList.remove("spinning");
+        card1.classList.add("pop");
+        if (isRoundDone) {
+          applyLaneProgress(1, false, false, "#facc15");
+          playRoundCompleteFanfare();
+        } else {
+          applyLaneProgress(1, false, false, "#34d399");
+          playPairCompleteChime();
+        }
+        isSpinning = false;
+        syncStopUi();
+      }, elapsedMs);
+      pairDrawTimers.push(lockPenyiarTimer);
+    }
+
     function spinNext() {
+      if (isPairDrawMode()) {
+        spinPairDraw();
+        return;
+      }
       if (isSpinning || !hasValidMode()) return;
       const items = getActiveItems();
       stopTimerLoop();
@@ -1672,10 +2331,8 @@
           current1 = target1;
           currentBlanks = targetBlanks;
           renderCard();
-
           card1.classList.remove("spinning");
           card1.classList.add("pop");
-
           playStopChime();
           isSpinning = false;
           startTimer();
@@ -1688,6 +2345,10 @@
 
     function handleSpaceAction() {
       if (isSpinning) return;
+      if (isPairDrawMode()) {
+        spinPairDraw();
+        return;
+      }
       const isStandby = isBlankStandby || isModeBannerStandby;
       const isTimerRunning = !isStandby && !isPaused && !encouragingEnd && !answeredCelebrate;
       if (isTimerRunning) {
@@ -1706,6 +2367,7 @@
     function applyModeChange(newMode) {
       selectedMode = newMode;
       refillPool();
+      if (isPairDrawMode()) resetPairDrawState();
       if (hasValidMode()) {
         enterModeBannerStandby();
         playTick(620, 0.05, 0.07);
@@ -1716,6 +2378,7 @@
 
     function resetAll() {
       refillPool();
+      if (isPairDrawMode()) resetPairDrawState();
       if (hasValidMode()) {
         enterModeBannerStandby();
         playTick(580, 0.06, 0.08);
@@ -1724,14 +2387,9 @@
       }
     }
 
-    window.addEventListener("resize", () => {
-      renderCard();
-    });
-
+    window.addEventListener("resize", () => renderCard());
     if (document.fonts && document.fonts.ready) {
-      document.fonts.ready.then(() => {
-        renderCard();
-      });
+      document.fonts.ready.then(() => renderCard());
     }
 
     modeSelect.addEventListener("change", (e) => {
@@ -1763,7 +2421,6 @@
 
     document.addEventListener("keydown", (e) => {
       if (document.activeElement === modeSelect) return;
-
       if (e.code === "Space") {
         e.preventDefault();
         handleSpaceAction();
@@ -1780,6 +2437,7 @@
     });
 
     refillPool();
+    resetPairDrawState();
     enterBlankStandby();
   </script>
 </body>
