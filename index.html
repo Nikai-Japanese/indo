@@ -769,9 +769,28 @@
       font-size: clamp(2rem, 4.2vw, 3.6rem);
       font-weight: 900;
       color: #ffffff;
-      border: 3px solid rgba(255, 255, 255, 0.22);
+      border: 3px solid rgba(255, 255, 255, 0.25);
       cursor: default;
-      transition: transform 0.1s ease, opacity 0.2s ease, border-color 0.2s ease;
+      text-align: left;
+      transition: transform 0.1s ease, opacity 0.2s ease, border-color 0.2s ease, filter 0.15s ease;
+    }
+
+    .choice-tile.clickable {
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+
+    .choice-tile.clickable:hover {
+      filter: brightness(1.09);
+      border-color: rgba(255, 255, 255, 0.65);
+    }
+
+    .choice-tile.clickable:active {
+      transform: scale(0.98);
+    }
+
+    .choice-tile span {
+      pointer-events: none;
     }
 
     .choice-tile.c0 { background: #e11d48; }
@@ -787,6 +806,12 @@
       border-color: #fef08a;
       box-shadow: 0 0 32px rgba(250, 204, 21, 0.6);
       transform: scale(1.015);
+    }
+
+    .choice-tile.wrong-mark {
+      opacity: 0.72;
+      border-color: #fb7185;
+      box-shadow: 0 0 24px rgba(251, 113, 133, 0.5);
     }
 
     .choice-shape {
@@ -2555,21 +2580,28 @@
 
         <div class="choices-grid">
           ${q.choices.map((c, idx) => `
-            <div class="choice-tile c${idx}">
+            <button type="button" class="choice-tile clickable c${idx}" data-choice="${idx}">
               <span class="choice-shape">${SHAPES[idx]}</span>
               <span class="choice-label">${escapeHtml(c)}</span>
-            </div>
+            </button>
           `).join("")}
         </div>
 
         <div style="width:100%; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
-          <span style="color:var(--muted); font-size:0.95rem; font-weight:700;">Peserta memilih jawaban dari HP masing-masing</span>
+          <span style="color:var(--muted); font-size:0.95rem; font-weight:700;">Klik jawaban di layar atau jawab dari HP</span>
           <button id="host-reveal-now-btn" type="button" class="quiz-btn warn">Tutup & Lihat Jawaban</button>
         </div>
       `;
 
       playTick(660, 0.06, 0.08);
-      document.getElementById("host-reveal-now-btn").addEventListener("click", revealHostQuestion);
+      document.getElementById("host-reveal-now-btn").addEventListener("click", () => revealHostQuestion(-1));
+
+      quizBody.querySelectorAll(".choice-tile.clickable").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const pickedIdx = parseInt(btn.dataset.choice, 10);
+          revealHostQuestion(pickedIdx);
+        });
+      });
 
       hostQuestionTimer = setInterval(() => {
         hostTimeLeft--;
@@ -2577,7 +2609,7 @@
         if (tEl) tEl.textContent = `Sisa ${Math.max(0, hostTimeLeft)} detik`;
         if (hostTimeLeft <= 3 && hostTimeLeft > 0) playTick(780, 0.04, 0.05);
         if (hostTimeLeft <= 0) {
-          revealHostQuestion();
+          revealHostQuestion(-1);
         }
       }, 1000);
 
@@ -2591,17 +2623,26 @@
           const aEl = document.getElementById("host-ans-pill");
           if (aEl) aEl.textContent = `Sudah menjawab: ${ansCount} / ${totalPlayers}`;
           if (totalPlayers > 0 && ansCount >= totalPlayers) {
-            revealHostQuestion();
+            revealHostQuestion(-1);
           }
         } catch (_) {}
       }, 700);
     }
 
-    async function revealHostQuestion() {
+    async function revealHostQuestion(pcPickedIndex = -1) {
       stopQuizLoops();
       const q = hostQuestions[hostQIndex];
-      await fbFetch(`/rooms/${quizPin}.json`, "PATCH", { status: "reveal" });
-      playCelebrateSound();
+      try {
+        await fbFetch(`/rooms/${quizPin}.json`, "PATCH", { status: "reveal" });
+      } catch (_) {}
+
+      const hasPcPick = pcPickedIndex >= 0;
+      const pcCorrect = hasPcPick && pcPickedIndex === q.correctIndex;
+      if (hasPcPick && !pcCorrect) {
+        playEncouragingSound();
+      } else {
+        playCelebrateSound();
+      }
 
       let room = null;
       try {
@@ -2617,22 +2658,33 @@
       });
 
       const isLast = hostQIndex >= hostQuestions.length - 1;
+      const statusHeadline = hasPcPick
+        ? (pcCorrect
+            ? `<div style="font-size:clamp(1.6rem, 3.2vw, 2.5rem); font-weight:900; color:var(--warn);">Bagus! Mantap!</div>`
+            : `<div style="font-size:clamp(1.6rem, 3.2vw, 2.5rem); font-weight:900; color:#fb7185;">Kurang tepat! Ayo coba lagi!</div>`)
+        : "";
 
       quizBody.innerHTML = `
         <div class="host-prompt-box" style="width:100%; padding:18px;">
           <div class="host-prompt-sub">${escapeHtml(q.promptId)}</div>
           ${renderVisualHtml(q, false)}
+          ${statusHeadline}
           <div style="font-size:clamp(2.4rem, 5.5vw, 4.2rem); font-weight:900; color:var(--playful);">Jawaban benar: ${escapeHtml(q.choices[q.correctIndex])}</div>
         </div>
 
         <div class="choices-grid">
-          ${q.choices.map((c, idx) => `
-            <div class="choice-tile c${idx} ${idx === q.correctIndex ? "correct-mark" : "dimmed"}">
-              <span class="choice-shape">${SHAPES[idx]}</span>
-              <span class="choice-label">${escapeHtml(c)}</span>
-              <span class="choice-count">${counts[idx]} orang</span>
-            </div>
-          `).join("")}
+          ${q.choices.map((c, idx) => {
+            let cls = "dimmed";
+            if (idx === q.correctIndex) cls = "correct-mark";
+            else if (hasPcPick && idx === pcPickedIndex) cls = "wrong-mark";
+            return `
+              <div class="choice-tile c${idx} ${cls}">
+                <span class="choice-shape">${SHAPES[idx]}</span>
+                <span class="choice-label">${escapeHtml(c)}</span>
+                <span class="choice-count">${counts[idx]} orang</span>
+              </div>
+            `;
+          }).join("")}
         </div>
 
         <div style="width:100%; display:flex; justify-content:flex-end;">
@@ -2655,7 +2707,9 @@
     async function finishHostQuiz() {
       stopQuizLoops();
       quizStatusPill.textContent = "Selesai";
-      await fbFetch(`/rooms/${quizPin}.json`, "PATCH", { status: "finished" });
+      try {
+        await fbFetch(`/rooms/${quizPin}.json`, "PATCH", { status: "finished" });
+      } catch (_) {}
       playStopChime();
 
       let room = null;
@@ -2816,7 +2870,7 @@
           quizBody.innerHTML = `
             <div class="quiz-card" style="max-width:460px; text-align:center;">
               <div style="font-size:1.6rem; font-weight:900; color:var(--accent);">已送出答案！</div>
-              <div style="font-size:2rem; font-weight:900; color:#ffffff;">${escapeHtml(pickedText)}</div>
+              <div style="font-size:2.2rem; font-weight:900; color:#ffffff;">${escapeHtml(pickedText)}</div>
               <div id="player-send-status" style="font-size:1.05rem; color:var(--muted);">請稍候，等待揭曉結果…</div>
             </div>
           `;
