@@ -21,6 +21,12 @@
       margin: 0;
       padding: 0;
       user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html {
+      background: #060b14;
+      color-scheme: dark;
     }
 
     body {
@@ -653,7 +659,7 @@
         <option value="verbs">1. 動詞 (5秒)</option>
         <option value="nouns">2. 名詞 (5秒)</option>
         <option value="greetings">3. 問候與回應 (5秒)</option>
-        <option value="sentences">4. 造句練習 (10秒)</option>
+        <option value="gesture">4. 比手畫腳 (20秒)</option>
         <option value="numbers_1_9">5. 數字 1–9 (5秒)</option>
         <option value="numbers_tens">6. 數字 10–100 (10秒)</option>
         <option value="numbers_1_100">7. 數字 1–100 隨機 (10秒)</option>
@@ -669,6 +675,7 @@
     const SHORT_TIME_LIMIT_MS = 5000;
     const BIBLE_BOOK_TIME_LIMIT_MS = 7000;
     const LONG_TIME_LIMIT_MS = 10000;
+    const GESTURE_TIME_LIMIT_MS = 20000;
     const SEGMENT_COUNT = 360;
 
     // Judul tahap dalam bahasa Indonesia
@@ -676,7 +683,7 @@
       verbs: "Kata Kerja",
       nouns: "Kata Benda",
       greetings: "Salam & Respons",
-      sentences: "Buat Kalimat",
+      gesture: "Tebak Gaya",
       numbers_1_9: "Angka",
       numbers_tens: "Angka",
       numbers_1_100: "Angka",
@@ -717,38 +724,49 @@
       { word: "Selamat pagi", showBlank: true, meaning: "早安" }
     ];
 
-    // 4. Buat Kalimat - 2 Kata (10d)
-    const SENTENCE_ITEMS = [
-      { pair: ["mau",   "baca"],    meaning: "想讀" },
-      { pair: ["bisa",  "baca"],    meaning: "會讀 / 能讀" },
-      { pair: ["boleh", "baca"],    meaning: "可以讀" },
-      { pair: ["saya",  "baca"],    meaning: "我讀" },
-      { pair: ["mau",   "lihat"],   meaning: "想看" },
-      { pair: ["bisa",  "lihat"],   meaning: "看得到 / 能看" },
-      { pair: ["boleh", "lihat"],   meaning: "可以看" },
-      { pair: ["mau",   "dengar"],  meaning: "想聽" },
-      { pair: ["bisa",  "dengar"],  meaning: "聽得到 / 能聽" },
-      { pair: ["saya",  "dengar"],  meaning: "我聽" },
-      { pair: ["mau",   "bicara"],  meaning: "想說" },
-      { pair: ["bisa",  "bicara"],  meaning: "會說 / 能說" },
-      { pair: ["boleh", "bicara"],  meaning: "可以說" },
-      { pair: ["mau",   "datang"],  meaning: "想來" },
-      { pair: ["bisa",  "datang"],  meaning: "能來" },
-      { pair: ["boleh", "datang"],  meaning: "可以來" },
-      { pair: ["baca",  "ayat"],    meaning: "讀經文" },
-      { pair: ["lihat", "ayat"],    meaning: "看經文" },
-      { pair: ["ini",   "brosur"],  meaning: "這是冊子" },
-      { pair: ["baca",  "brosur"],  meaning: "讀冊子" },
-      { pair: ["ini",   "risalah"], meaning: "這是傳單" },
-      { pair: ["baca",  "risalah"], meaning: "讀傳單" },
-      { pair: ["datang", "rumah"],  meaning: "來家裡" },
-      { pair: ["nama",  "saya"],    meaning: "我的名字" }
-    ].map((item) => ({
-      word: `${item.pair[0]} + ${item.pair[1]}`,
-      pair: item.pair,
-      meaning: item.meaning,
-      showBlank: false
-    }));
+    // 4. Tebak Gaya / Permainan Gerakan (20 detik, 40 kata, tanpa bagian kosong)
+    const GESTURE_ITEMS = [
+      { word: "makan",     showBlank: false, meaning: "吃" },
+      { word: "minum",     showBlank: false, meaning: "喝" },
+      { word: "tidur",     showBlank: false, meaning: "睡覺" },
+      { word: "jalan",     showBlank: false, meaning: "走路" },
+      { word: "lari",      showBlank: false, meaning: "跑步" },
+      { word: "beli",      showBlank: false, meaning: "買" },
+      { word: "masak",     showBlank: false, meaning: "煮菜 / 做飯" },
+      { word: "nyanyi",    showBlank: false, meaning: "唱歌" },
+      { word: "nasi",      showBlank: false, meaning: "飯 / 米飯" },
+      { word: "mie",       showBlank: false, meaning: "麵" },
+      { word: "kopi",      showBlank: false, meaning: "咖啡" },
+      { word: "teh",       showBlank: false, meaning: "茶" },
+      { word: "air",       showBlank: false, meaning: "水" },
+      { word: "buah",      showBlank: false, meaning: "水果" },
+      { word: "ayam",      showBlank: false, meaning: "雞 / 雞肉" },
+      { word: "ikan",      showBlank: false, meaning: "魚" },
+      { word: "senang",    showBlank: false, meaning: "開心 / 高興" },
+      { word: "marah",     showBlank: false, meaning: "生氣" },
+      { word: "sedih",     showBlank: false, meaning: "難過" },
+      { word: "capek",     showBlank: false, meaning: "累" },
+      { word: "lapar",     showBlank: false, meaning: "餓" },
+      { word: "haus",      showBlank: false, meaning: "渴" },
+      { word: "mengantuk", showBlank: false, meaning: "想睡覺 / 睏" },
+      { word: "sakit",     showBlank: false, meaning: "生病 / 痛" },
+      { word: "kucing",    showBlank: false, meaning: "貓" },
+      { word: "anjing",    showBlank: false, meaning: "狗" },
+      { word: "burung",    showBlank: false, meaning: "鳥" },
+      { word: "monyet",    showBlank: false, meaning: "猴子" },
+      { word: "mobil",     showBlank: false, meaning: "汽車" },
+      { word: "motor",     showBlank: false, meaning: "機車" },
+      { word: "pesawat",   showBlank: false, meaning: "飛機" },
+      { word: "sepeda",    showBlank: false, meaning: "腳踏車" },
+      { word: "menari",    showBlank: false, meaning: "跳舞" },
+      { word: "berenang",  showBlank: false, meaning: "游泳" },
+      { word: "mandi",     showBlank: false, meaning: "洗澡" },
+      { word: "lompat",    showBlank: false, meaning: "跳" },
+      { word: "dingin",    showBlank: false, meaning: "冷" },
+      { word: "gajah",     showBlank: false, meaning: "大象" },
+      { word: "kelinci",   showBlank: false, meaning: "兔子" },
+      { word: "gitar",     showBlank: false, meaning: "吉他" }
+    ];
 
     // 5. Angka 1–9 (5d)
     const NUMBERS_1_9_ITEMS = Array.from({ length: 9 }, (_, i) => ({
@@ -870,7 +888,7 @@
       verbs: VERB_ITEMS,
       nouns: NOUN_ITEMS,
       greetings: GREETING_ITEMS,
-      sentences: SENTENCE_ITEMS,
+      gesture: GESTURE_ITEMS,
       numbers_1_9: NUMBERS_1_9_ITEMS,
       numbers_tens: NUMBERS_TENS_ITEMS,
       numbers_1_100: NUMBERS_1_100_ITEMS,
@@ -916,7 +934,7 @@
     }
 
     function isPairMode() {
-      return selectedMode === "sentences";
+      return Boolean(current1 && current1.pair);
     }
 
     function isBibleTextMode() {
@@ -932,11 +950,13 @@
     }
 
     function getTimeLimitMs() {
+      if (selectedMode === "gesture") {
+        return GESTURE_TIME_LIMIT_MS;
+      }
       if (selectedMode === "hebrew_bible" || selectedMode === "greek_scriptures") {
         return BIBLE_BOOK_TIME_LIMIT_MS;
       }
       if (
-        selectedMode === "sentences" ||
         selectedMode === "numbers_tens" ||
         selectedMode === "numbers_1_100" ||
         selectedMode === "chapters_verses"
@@ -1188,27 +1208,34 @@
       if (boxContainer.clientWidth <= 0 || boxContainer.clientHeight <= 0) return;
       if (lineContainer.children.length === 0) return;
 
-      let lo = 0.05;
-      let hi = 16.0;
+      const prevVisibility = lineContainer.style.visibility;
+      lineContainer.style.visibility = "hidden";
 
-      boxContainer.style.setProperty("--word-scale", hi.toFixed(3));
-      while (measureContentFits(boxContainer, lineContainer) && hi < 64) {
-        lo = hi;
-        hi *= 2;
+      try {
+        let lo = 0.05;
+        let hi = 16.0;
+
         boxContainer.style.setProperty("--word-scale", hi.toFixed(3));
-      }
-
-      for (let i = 0; i < 24; i++) {
-        const mid = (lo + hi) * 0.5;
-        boxContainer.style.setProperty("--word-scale", mid.toFixed(3));
-        if (measureContentFits(boxContainer, lineContainer)) {
-          lo = mid;
-        } else {
-          hi = mid;
+        while (measureContentFits(boxContainer, lineContainer) && hi < 64) {
+          lo = hi;
+          hi *= 2;
+          boxContainer.style.setProperty("--word-scale", hi.toFixed(3));
         }
-      }
 
-      boxContainer.style.setProperty("--word-scale", lo.toFixed(3));
+        for (let i = 0; i < 24; i++) {
+          const mid = (lo + hi) * 0.5;
+          boxContainer.style.setProperty("--word-scale", mid.toFixed(3));
+          if (measureContentFits(boxContainer, lineContainer)) {
+            lo = mid;
+          } else {
+            hi = mid;
+          }
+        }
+
+        boxContainer.style.setProperty("--word-scale", lo.toFixed(3));
+      } finally {
+        lineContainer.style.visibility = prevVisibility;
+      }
     }
 
     function renderBlankScreen(container) {
@@ -1243,7 +1270,7 @@
       return slot;
     }
 
-    function renderWord(container, item, showAnswer, fixedScale = null, blanksOverride = null) {
+    function renderWord(container, item, showAnswer, fixedScale = null, blanksOverride = null, measureOnly = false) {
       if (!item) {
         renderBlankScreen(container);
         return;
@@ -1264,6 +1291,9 @@
 
       const line = document.createElement("div");
       line.className = "word-line";
+      if (measureOnly) {
+        line.style.visibility = "hidden";
+      }
       container.appendChild(line);
 
       if (numMode) {
@@ -1309,7 +1339,7 @@
       }
 
       // Tampilkan terjemahan Bahasa Tionghoa Tradisional kecil di bawah (kecuali angka)
-      if (!isStandby && !numMode && showMeaning && item.meaning) {
+      if (!measureOnly && !isStandby && !numMode && showMeaning && item.meaning) {
         const mEl = document.createElement("div");
         mEl.className = "meaning-line";
         mEl.textContent = item.meaning;
@@ -1320,7 +1350,9 @@
         container.style.setProperty("--word-scale", fixedScale.toFixed(3));
       } else {
         fitSingleLine(container, line);
-        requestAnimationFrame(() => fitSingleLine(container, line));
+        if (!measureOnly) {
+          requestAnimationFrame(() => fitSingleLine(container, line));
+        }
       }
     }
 
@@ -1611,8 +1643,9 @@
           longest = it;
         }
       }
-      renderWord(word1, longest, false, null, []);
+      renderWord(word1, longest, false, null, [], true);
       const raw = parseFloat(word1.style.getPropertyValue("--word-scale") || "1");
+      word1.innerHTML = "";
       return Math.max(0.05, raw * 0.94);
     }
 
