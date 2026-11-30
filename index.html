@@ -1,4 +1,1224 @@
-// 10. Pasal & Ayat (10d) - 30 buku berbeda (14 Ibrani, 16 Yunani)
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Latihan Berbicara Bahasa Indonesia</title>
+  <style>
+    :root {
+      --bg: #070d19;
+      --card: #0b1322;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --playful: #34d399;
+      --warn: #fbbf24;
+      --win: #38bdf8;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html {
+      background: #060b14;
+      color-scheme: dark;
+    }
+
+    body {
+      background: #060b14;
+      color: var(--text);
+      font-family: system-ui, -apple-system, sans-serif;
+      height: 100vh;
+      height: 100dvh;
+      width: 100vw;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      cursor: pointer;
+    }
+
+    main {
+      flex: 1;
+      min-height: 0;
+      width: 100%;
+      display: flex;
+      justify-content: center;
+      align-items: stretch;
+      padding: 2px 2px 1px;
+    }
+
+    /* Bingkai luar */
+    .card {
+      position: relative;
+      background: #0b1322;
+      border: 2px solid rgba(255, 255, 255, 0.25);
+      border-radius: 0;
+      flex: 1;
+      width: 100%;
+      height: 100%;
+      max-width: none;
+      max-height: none;
+      min-height: 0;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 34px;
+      box-shadow: 0 12px 36px rgba(0, 0, 0, 0.65);
+      transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.25s ease, box-shadow 0.25s ease;
+      --glow-strength: 0.25;
+      --seg-color: #38bdf8;
+    }
+
+    .card.pop {
+      transform: scale(1.005);
+      border-color: rgba(255, 255, 255, 0.45);
+    }
+
+    .card.spinning {
+      transform: scale(0.995);
+      border-color: rgba(148, 163, 184, 0.38);
+    }
+
+    .card.answered-celebrate {
+      border-color: rgba(250, 204, 21, 0.92);
+      box-shadow:
+        0 0 38px rgba(250, 204, 21, 0.3),
+        0 12px 36px rgba(0, 0, 0, 0.65);
+    }
+
+    .card.encouraging {
+      border-color: rgba(251, 113, 133, 0.88);
+      box-shadow:
+        0 0 36px rgba(251, 113, 133, 0.28),
+        0 12px 36px rgba(0, 0, 0, 0.65);
+    }
+
+    /* Jalur segmen timer */
+    .lane-segments {
+      position: absolute;
+      inset: 0;
+      border-radius: 0;
+      pointer-events: none;
+      z-index: 1;
+      overflow: hidden;
+    }
+
+    .lane-seg {
+      position: absolute;
+      height: 20px;
+      margin-top: -10px;
+      border-radius: 0;
+      background: rgba(255, 255, 255, 0.09);
+      box-shadow: inset -1px 0 0 rgba(7, 13, 25, 0.65);
+      transform-origin: center center;
+      transition: background-color 0.09s ease, box-shadow 0.09s ease;
+    }
+
+    .lane-seg.lit {
+      background: var(--seg-color);
+      box-shadow:
+        inset -1px 0 0 rgba(7, 13, 25, 0.35),
+        0 0 calc(6px + var(--glow-strength) * 12px) var(--seg-color),
+        0 0 calc(14px + var(--glow-strength) * 24px) color-mix(in srgb, var(--seg-color) 75%, transparent);
+    }
+
+    /* Bingkai dalam */
+    .word-box {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 12px;
+      border-radius: 0;
+      background: #000000;
+      border: 2px solid rgba(255, 255, 255, 0.25);
+      cursor: pointer;
+      overflow: hidden;
+      transition: border-color 0.25s ease, background-color 0.25s ease;
+      --word-scale: 1;
+    }
+
+    .word-line {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: nowrap;
+      gap: calc(4px * var(--word-scale));
+      z-index: 2;
+    }
+
+    .word-box.bible-mode .word-line {
+      gap: calc(2.5px * var(--word-scale));
+    }
+
+    .word-box.number-mode .word-line,
+    .word-box.pair-mode .word-line {
+      gap: 0;
+    }
+
+    /* Terjemahan Bahasa Tionghoa Tradisional di bawah kata */
+    .meaning-line {
+      position: absolute;
+      left: 24px;
+      right: 24px;
+      bottom: 18px;
+      text-align: center;
+      font-size: clamp(1.15rem, 2.3vw, 2rem);
+      font-weight: 700;
+      color: #94a3b8;
+      letter-spacing: 0.04em;
+      line-height: 1.25;
+      pointer-events: none;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      z-index: 3;
+    }
+
+    .word-box:hover {
+      border-color: rgba(255, 255, 255, 0.4);
+    }
+
+    .word-box.paused:not(.answered-celebrate) {
+      border-color: rgba(251, 191, 36, 0.8);
+    }
+
+    .word-box.answered-celebrate {
+      border-color: rgba(250, 204, 21, 0.85);
+      background: #000000;
+    }
+
+    .word-box.encouraging {
+      border-color: rgba(251, 113, 133, 0.82);
+      background: #000000;
+    }
+
+    .paused-badge {
+      position: absolute;
+      top: 52px;
+      right: 54px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.9rem;
+      font-weight: 900;
+      letter-spacing: 0.08em;
+      line-height: 1.1;
+      padding: 5px 14px;
+      border-radius: 999px;
+      background: var(--warn);
+      color: #0f172a;
+      box-shadow: 0 6px 20px rgba(251, 191, 36, 0.35);
+      pointer-events: none;
+      opacity: 0;
+      transform: translateY(6px) scale(0.92);
+      transition: opacity 0.18s ease, transform 0.2s ease;
+      z-index: 6;
+    }
+
+    .card.paused:not(.encouraging):not(.blank-standby):not(.mode-banner-standby):not(.answered-celebrate):not(.pair-draw-active) .paused-badge {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+
+    .celebrate-banner {
+      position: absolute;
+      top: 72px;
+      left: 58px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: clamp(1.3rem, 2.4vw, 2.2rem);
+      font-weight: 900;
+      letter-spacing: 0.03em;
+      line-height: 1.15;
+      padding: 8px 22px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #facc15 0%, #fb923c 100%);
+      color: #1c1205;
+      border: 3px solid #fef9c3;
+      box-shadow:
+        0 14px 36px rgba(251, 146, 60, 0.45),
+        0 0 28px rgba(250, 204, 21, 0.35);
+      pointer-events: none;
+      opacity: 0;
+      transform: translate(-120vw, -16px) rotate(-20deg) scale(0.55);
+      z-index: 8;
+      white-space: nowrap;
+    }
+
+    .card.answered-celebrate .celebrate-banner {
+      opacity: 1;
+      animation: popTopLeftSkew 2.2s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    .encouraging-banner {
+      position: absolute;
+      top: 72px;
+      right: 58px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: clamp(1.3rem, 2.4vw, 2.2rem);
+      font-weight: 900;
+      letter-spacing: 0.03em;
+      line-height: 1.15;
+      padding: 8px 22px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #fb7185 0%, #e11d48 100%);
+      color: #fff1f2;
+      border: 3px solid #ffe4e6;
+      box-shadow:
+        0 14px 36px rgba(225, 29, 72, 0.45),
+        0 0 28px rgba(251, 113, 133, 0.35);
+      pointer-events: none;
+      opacity: 0;
+      transform: translate(120vw, -16px) rotate(20deg) scale(0.55);
+      z-index: 8;
+      white-space: nowrap;
+    }
+
+    .card.encouraging .encouraging-banner {
+      opacity: 1;
+      animation: popRightSkew 2.2s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    @keyframes popTopLeftSkew {
+      0% { opacity: 0; transform: translate(-110vw, -16px) rotate(-20deg) scale(0.55); }
+      18% { opacity: 1; transform: translate(0, 0) rotate(-3deg) scale(1.07); }
+      35% { transform: translate(2px, -2px) rotate(-7deg) scale(1.02); }
+      55% { transform: translate(0, 2px) rotate(-4deg) scale(1.02); }
+      75% { transform: translate(1px, -1px) rotate(-6deg) scale(1.01); }
+      100% { opacity: 1; transform: translate(0, 0) rotate(-5deg) scale(1); }
+    }
+
+    @keyframes popRightSkew {
+      0% { opacity: 0; transform: translate(110vw, -16px) rotate(20deg) scale(0.55); }
+      18% { opacity: 1; transform: translate(0, 0) rotate(3deg) scale(1.07); }
+      35% { transform: translate(-2px, -2px) rotate(7deg) scale(1.02); }
+      55% { transform: translate(0, 2px) rotate(4deg) scale(1.02); }
+      75% { transform: translate(-1px, -1px) rotate(6deg) scale(1.01); }
+      100% { opacity: 1; transform: translate(0, 0) rotate(5deg) scale(1); }
+    }
+
+    .mode-title {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: calc(100px * var(--word-scale));
+      font-weight: 900;
+      color: var(--accent);
+      letter-spacing: 0.02em;
+      line-height: 1.08;
+      text-shadow: 0 0 42px rgba(56, 189, 248, 0.38);
+      white-space: nowrap;
+      flex-shrink: 0;
+      z-index: 2;
+    }
+
+    .mode-subtitle {
+      position: absolute;
+      left: 24px;
+      right: 24px;
+      bottom: clamp(14px, 3.5vh, 30px);
+      text-align: center;
+      font-size: clamp(1.35rem, 3vw, 2.5rem);
+      font-weight: 800;
+      color: #94a3b8;
+      letter-spacing: 0.08em;
+      line-height: 1.2;
+      pointer-events: none;
+      z-index: 3;
+    }
+
+    .char {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: calc(100px * var(--word-scale));
+      font-weight: 900;
+      color: var(--text);
+      line-height: 1.08;
+      letter-spacing: 0.01em;
+      white-space: nowrap;
+      flex-shrink: 0;
+      z-index: 2;
+    }
+
+    /* Mode Pasangan (Undian 2 Orang) */
+    .pair-stage {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: clamp(14px, 2.8vh, 28px);
+      padding: clamp(12px, 3vw, 40px);
+      position: relative;
+      z-index: 2;
+    }
+
+    .pair-round-badge {
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 8px 24px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, #facc15 0%, #fb923c 100%);
+      color: #1c1205;
+      border: 2px solid #fef9c3;
+      font-size: clamp(1rem, 1.8vw, 1.45rem);
+      font-weight: 900;
+      letter-spacing: 0.04em;
+      box-shadow: 0 10px 28px rgba(250, 204, 21, 0.38);
+    }
+
+    .pair-round-badge.visible {
+      display: inline-flex;
+      animation: badgePopIn 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    @keyframes badgePopIn {
+      0% { opacity: 0; transform: translateY(-8px) scale(0.86); }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .pair-slots-row {
+      width: 100%;
+      max-width: 1320px;
+      display: flex;
+      align-items: stretch;
+      justify-content: center;
+      gap: clamp(14px, 2.5vw, 36px);
+    }
+
+    .pair-slot {
+      flex: 1;
+      min-width: 0;
+      max-width: 560px;
+      min-height: clamp(180px, 34vh, 320px);
+      background: linear-gradient(180deg, rgba(15, 23, 42, 0.95) 0%, rgba(7, 13, 25, 0.98) 100%);
+      border: 3px solid rgba(148, 163, 184, 0.32);
+      border-radius: 22px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      padding: clamp(18px, 2.4vw, 28px) clamp(14px, 2vw, 26px) clamp(24px, 3vw, 36px);
+      position: relative;
+    }
+
+    .pair-slot-label {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: clamp(6px, 0.8vw, 10px) clamp(18px, 2.2vw, 30px);
+      border-radius: 999px;
+      font-size: clamp(1.35rem, 2.8vw, 2.4rem);
+      font-weight: 900;
+      letter-spacing: 0.04em;
+      line-height: 1.15;
+      color: #e2e8f0;
+      background: rgba(148, 163, 184, 0.16);
+      border: 2px solid rgba(148, 163, 184, 0.35);
+      white-space: nowrap;
+    }
+
+    .pair-slot-name {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: clamp(2.8rem, 6.4vw, 6.4rem);
+      font-weight: 900;
+      letter-spacing: 0.01em;
+      line-height: 1.12;
+      text-align: center;
+      color: rgba(248, 250, 252, 0.72);
+      white-space: nowrap;
+      padding: 14px 18px;
+      max-width: 100%;
+    }
+
+    /* Efek berputar */
+    .pair-slot.spinning {
+      border-color: rgba(148, 163, 184, 0.55);
+      box-shadow: inset 0 0 28px rgba(56, 189, 248, 0.08);
+    }
+
+    /* Efek menanti giliran Penyiar (kiri) setelah orang Indo (kanan) sudah berhenti tegas */
+    .pair-slot.suspense {
+      border-color: rgba(251, 191, 36, 0.92);
+      box-shadow:
+        0 0 32px rgba(251, 191, 36, 0.25),
+        inset 0 0 28px rgba(251, 191, 36, 0.12);
+      animation: suspensePulse 0.36s ease-in-out infinite alternate;
+    }
+
+    .pair-slot.suspense .pair-slot-label {
+      color: #fef08a;
+      background: rgba(251, 191, 36, 0.18);
+      border-color: rgba(251, 191, 36, 0.7);
+    }
+
+    .pair-slot.suspense .pair-slot-name {
+      color: #fef08a;
+      text-shadow: 0 0 20px rgba(250, 204, 21, 0.35);
+    }
+
+    @keyframes suspensePulse {
+      from { transform: scale(1); }
+      to { transform: scale(1.022); }
+    }
+
+    /* orang Indo terkunci (kanan - berhenti tegas tanpa animasi goyang) */
+    .pair-slot.locked-indo {
+      border-color: var(--accent);
+      background: linear-gradient(180deg, rgba(14, 41, 66, 0.94) 0%, rgba(7, 17, 34, 0.98) 100%);
+      box-shadow:
+        0 0 38px rgba(56, 189, 248, 0.34),
+        inset 0 0 24px rgba(56, 189, 248, 0.14);
+      transform: none;
+      animation: none;
+    }
+
+    .pair-slot.locked-indo .pair-slot-label {
+      color: #061325;
+      background: var(--accent);
+      border-color: #bae6fd;
+      box-shadow: 0 0 18px rgba(56, 189, 248, 0.45);
+    }
+
+    .pair-slot.locked-indo .pair-slot-name {
+      color: #ffffff;
+      text-shadow: 0 0 26px rgba(56, 189, 248, 0.42);
+    }
+
+    /* Penyiar terkunci (kiri - berhenti tegas setelah jeda) */
+    .pair-slot.locked-penyiar {
+      border-color: var(--playful);
+      background: linear-gradient(180deg, rgba(10, 50, 40, 0.94) 0%, rgba(6, 20, 18, 0.98) 100%);
+      box-shadow:
+        0 0 42px rgba(52, 211, 153, 0.36),
+        inset 0 0 26px rgba(52, 211, 153, 0.16);
+      transform: none;
+      animation: none;
+    }
+
+    .pair-slot.locked-penyiar .pair-slot-label {
+      color: #052016;
+      background: var(--playful);
+      border-color: #a7f3d0;
+      box-shadow: 0 0 18px rgba(52, 211, 153, 0.45);
+    }
+
+    .pair-slot.locked-penyiar .pair-slot-name {
+      color: #ffffff;
+      text-shadow: 0 0 26px rgba(52, 211, 153, 0.42);
+    }
+
+    .pair-amp {
+      align-self: center;
+      font-size: clamp(2.4rem, 5vw, 4.6rem);
+      font-weight: 900;
+      color: var(--muted);
+      line-height: 1;
+      flex-shrink: 0;
+      transition: color 0.15s ease, transform 0.15s ease, text-shadow 0.15s ease;
+    }
+
+    .pair-amp.done {
+      color: var(--warn);
+      transform: scale(1.12);
+      text-shadow: 0 0 24px rgba(251, 191, 36, 0.45);
+    }
+
+    .pair-status-line {
+      position: absolute;
+      left: 24px;
+      right: 24px;
+      bottom: 14px;
+      text-align: center;
+      font-size: clamp(0.9rem, 1.5vw, 1.15rem);
+      font-weight: 700;
+      color: var(--muted);
+      letter-spacing: 0.04em;
+      pointer-events: none;
+      z-index: 3;
+    }
+
+    .pair-status-line.round-complete {
+      color: var(--warn);
+      font-weight: 800;
+    }
+
+    .pair-word {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: calc(100px * var(--word-scale));
+      font-weight: 900;
+      color: var(--text);
+      line-height: 1.08;
+      letter-spacing: 0.01em;
+      white-space: nowrap;
+      flex-shrink: 0;
+      z-index: 2;
+    }
+
+    .pair-word.pair-first {
+      color: var(--accent);
+    }
+
+    .pair-plus {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: calc(74px * var(--word-scale));
+      font-weight: 900;
+      color: var(--muted);
+      margin: 0 calc(20px * var(--word-scale));
+      line-height: 1;
+      white-space: nowrap;
+      flex-shrink: 0;
+      z-index: 2;
+    }
+
+    .number-display {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: calc(100px * var(--word-scale));
+      font-weight: 900;
+      color: var(--text);
+      line-height: 1.04;
+      letter-spacing: -0.02em;
+      white-space: nowrap;
+      flex-shrink: 0;
+      z-index: 2;
+    }
+
+    .space-gap {
+      width: calc(28px * var(--word-scale));
+      flex-shrink: 0;
+    }
+
+    .blank-slot {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: calc(60px * var(--word-scale));
+      margin: 0 calc(2px * var(--word-scale));
+      font-size: calc(100px * var(--word-scale));
+      font-weight: 900;
+      line-height: 1.08;
+      white-space: nowrap;
+      flex-shrink: 0;
+      z-index: 2;
+    }
+
+    .blank-slot::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: calc(18px * var(--word-scale));
+      height: calc(11px * var(--word-scale));
+      border-radius: calc(6px * var(--word-scale));
+      background: var(--accent);
+      transition: opacity 0.14s ease, background-color 0.2s ease;
+    }
+
+    .blank-char {
+      color: var(--playful);
+      opacity: 0;
+      text-shadow: 0 0 calc(24px * var(--word-scale)) rgba(52, 211, 153, 0.28);
+      transition: opacity 0.14s ease;
+    }
+
+    .word-box.encouraging:not(.revealed) .blank-slot::after {
+      background: #fb7185;
+    }
+
+    .word-box.revealed .blank-slot::after {
+      opacity: 0;
+    }
+
+    .word-box.revealed .blank-char {
+      opacity: 1;
+    }
+
+    footer {
+      padding: 5px 12px 6px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      color: var(--muted);
+      font-size: 0.95rem;
+      z-index: 20;
+    }
+
+    .footer-controls {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+      flex: 1;
+    }
+
+    .mode-wrap {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      margin-left: auto;
+    }
+
+    /* Dropdown kustom yang langsung membuka ke atas sepenuhnya */
+    .mode-dropdown {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+    }
+
+    .mode-select {
+      background: var(--card);
+      color: var(--text);
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      border-radius: 6px;
+      padding: 4px 10px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      outline: none;
+      max-width: 100%;
+    }
+
+    .mode-trigger {
+      display: inline-flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      min-width: 215px;
+      text-align: left;
+    }
+
+    .mode-arrow {
+      font-size: 0.7rem;
+      color: var(--muted);
+      transition: transform 0.16s ease, color 0.16s ease;
+      flex-shrink: 0;
+    }
+
+    .mode-select:hover,
+    .mode-select:focus,
+    .mode-dropdown.open .mode-trigger {
+      border-color: var(--accent);
+    }
+
+    .mode-dropdown.open .mode-arrow {
+      transform: rotate(180deg);
+      color: var(--accent);
+    }
+
+    .mode-menu {
+      position: absolute;
+      right: 0;
+      bottom: calc(100% + 8px);
+      min-width: max(100%, 260px);
+      max-height: calc(100dvh - 70px);
+      overflow-y: auto;
+      background: #0f172a;
+      border: 2px solid rgba(56, 189, 248, 0.6);
+      border-radius: 10px;
+      padding: 6px;
+      box-shadow: 0 -14px 38px rgba(0, 0, 0, 0.8), 0 0 26px rgba(56, 189, 248, 0.2);
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      z-index: 100;
+      opacity: 0;
+      pointer-events: none;
+      transform-origin: bottom right;
+      transform: translateY(10px) scaleY(0.84);
+      transition: opacity 0.13s ease, transform 0.17s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .mode-dropdown.open .mode-menu {
+      opacity: 1;
+      pointer-events: auto;
+      transform: translateY(0) scaleY(1);
+    }
+
+    .mode-option {
+      width: 100%;
+      background: transparent;
+      border: none;
+      border-radius: 6px;
+      color: var(--text);
+      font: inherit;
+      font-size: 0.96rem;
+      font-weight: 600;
+      text-align: left;
+      padding: 8px 12px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background-color 0.08s ease, color 0.08s ease;
+    }
+
+    .mode-option:hover,
+    .mode-option:focus-visible {
+      background: rgba(56, 189, 248, 0.2);
+      color: #ffffff;
+      outline: none;
+    }
+
+    .mode-option.selected {
+      background: rgba(56, 189, 248, 0.28);
+      color: var(--accent);
+      font-weight: 800;
+    }
+
+    .foot-btn {
+      background: none;
+      border: none;
+      color: inherit;
+      font: inherit;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .foot-btn:hover,
+    .foot-btn.active {
+      color: var(--text);
+    }
+
+    .foot-btn.active {
+      color: var(--warn);
+      font-weight: 700;
+    }
+
+    .meaning-toggle-btn {
+      background: rgba(148, 163, 184, 0.14);
+      border: 1px solid rgba(148, 163, 184, 0.4);
+      color: var(--muted);
+      border-radius: 6px;
+      padding: 4px 11px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .meaning-toggle-btn.active {
+      background: rgba(52, 211, 153, 0.16);
+      border-color: rgba(52, 211, 153, 0.55);
+      color: var(--playful);
+    }
+
+    kbd {
+      background: var(--card);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 6px;
+      padding: 2px 8px;
+      color: var(--text);
+      font-family: monospace;
+    }
+
+    @media (max-width: 768px) {
+      main {
+        padding: 2px;
+      }
+
+      .card {
+        padding: 20px;
+      }
+
+      .word-box {
+        padding: 8px;
+      }
+
+      .meaning-line {
+        bottom: 10px;
+        left: 12px;
+        right: 12px;
+        font-size: clamp(0.95rem, 4vw, 1.35rem);
+      }
+
+      .pair-round-badge {
+        font-size: 0.85rem;
+        padding: 5px 14px;
+      }
+
+      .pair-slots-row {
+        flex-direction: column;
+        gap: 10px;
+      }
+
+      .pair-slot {
+        width: 100%;
+        max-width: none;
+        min-height: 126px;
+        border-radius: 14px;
+        padding: 12px 14px 14px;
+      }
+
+      .pair-slot-label {
+        font-size: clamp(1.05rem, 4.4vw, 1.4rem);
+        padding: 4px 14px;
+      }
+
+      .pair-slot-name {
+        font-size: clamp(2.1rem, 9vw, 3.2rem);
+        padding: 8px 12px;
+      }
+
+      .pair-amp {
+        font-size: 1.8rem;
+      }
+
+      .pair-status-line {
+        bottom: 8px;
+        font-size: 0.78rem;
+      }
+
+      .paused-badge {
+        top: 32px;
+        right: 32px;
+        font-size: 0.72rem;
+        padding: 3px 10px;
+      }
+
+      .celebrate-banner {
+        top: 44px;
+        left: 36px;
+        font-size: clamp(1rem, 4.2vw, 1.45rem);
+        padding: 5px 14px;
+        border-radius: 10px;
+        border-width: 2px;
+      }
+
+      .encouraging-banner {
+        top: 44px;
+        right: 36px;
+        font-size: clamp(1rem, 4.2vw, 1.45rem);
+        padding: 5px 14px;
+        border-radius: 10px;
+        border-width: 2px;
+      }
+
+      footer {
+        padding: 6px 8px;
+        gap: 8px;
+        font-size: 0.78rem;
+      }
+
+      .footer-controls {
+        gap: 8px 10px;
+        justify-content: flex-start;
+      }
+
+      .mode-wrap {
+        width: 100%;
+        justify-content: space-between;
+        margin-left: 0;
+      }
+
+      .mode-dropdown {
+        flex: 1;
+        min-width: 0;
+      }
+
+      .mode-trigger {
+        width: 100%;
+        min-width: 0;
+        font-size: 0.85rem;
+        padding: 6px 8px;
+      }
+
+      .mode-menu {
+        left: 0;
+        right: auto;
+        min-width: 100%;
+        max-width: calc(100vw - 16px);
+        transform-origin: bottom left;
+      }
+
+      .mode-option {
+        font-size: 0.88rem;
+        padding: 7px 10px;
+      }
+
+      kbd {
+        padding: 1px 5px;
+        font-size: 0.72rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <div id="card-1" class="card blank-standby">
+      <div id="word-1" class="word-box"></div>
+    </div>
+  </main>
+
+  <footer>
+    <div class="footer-controls">
+      <button id="next-foot-btn" type="button" class="foot-btn"><kbd>Space</kbd> <span id="space-action-label">Mulai / Stop</span></button>
+      <button id="reveal-foot-btn" type="button" class="foot-btn"><kbd>Enter</kbd> Lihat Jawaban</button>
+      <button id="stop-foot-btn" type="button" class="foot-btn"><kbd>P</kbd> <span id="stop-label">Jeda</span></button>
+      <button id="sound-foot-btn" type="button" class="foot-btn"><kbd>S</kbd> <span id="sound-label">Suara Nyala</span></button>
+      <button id="reset-foot-btn" type="button" class="foot-btn"><kbd>R</kbd> Ulangi</button>
+    </div>
+
+    <div class="mode-wrap" onclick="event.stopPropagation()">
+      <label for="mode-trigger">步驟：</label>
+      <div id="mode-dropdown" class="mode-dropdown">
+        <button id="mode-trigger" type="button" class="mode-select mode-trigger" aria-haspopup="listbox" aria-expanded="false" aria-label="步驟">
+          <span id="mode-trigger-label">請選擇步驟...</span>
+          <span class="mode-arrow" aria-hidden="true">▲</span>
+        </button>
+        <div id="mode-menu" class="mode-menu" role="listbox" aria-label="步驟">
+          <button type="button" class="mode-option selected" data-value="" role="option" aria-selected="true">請選擇步驟...</button>
+          <button type="button" class="mode-option" data-value="verbs" role="option">1. 動詞 (5秒)</button>
+          <button type="button" class="mode-option" data-value="greetings" role="option">2. 問候與回應 (5秒)</button>
+          <button type="button" class="mode-option" data-value="vocab_practice" role="option">3. 遊戲單字練習 (5秒)</button>
+          <button type="button" class="mode-option" data-value="gesture" role="option">4. 比手畫腳 (20秒)</button>
+          <button type="button" class="mode-option" data-value="numbers_1_9" role="option">5. 數字 1–9 (5秒)</button>
+          <button type="button" class="mode-option" data-value="numbers_tens" role="option">6. 數字 10–100 (10秒)</button>
+          <button type="button" class="mode-option" data-value="numbers_1_100" role="option">7. 數字 1–100 隨機 (10秒)</button>
+          <button type="button" class="mode-option" data-value="hebrew_bible" role="option">8. 希伯來語聖經 (7秒)</button>
+          <button type="button" class="mode-option" data-value="greek_scriptures" role="option">9. 希臘語聖經 (7秒)</button>
+          <button type="button" class="mode-option" data-value="chapters_verses" role="option">10. 經文章節 (10秒)</button>
+          <button type="button" class="mode-option" data-value="pair_draw" role="option">11. 雙人配對抽籤</button>
+        </div>
+      </div>
+      <button id="meaning-toggle-btn" type="button" class="meaning-toggle-btn">中文翻譯：關</button>
+    </div>
+  </footer>
+
+  <script>
+    const SHORT_TIME_LIMIT_MS = 5000;
+    const BIBLE_BOOK_TIME_LIMIT_MS = 7000;
+    const LONG_TIME_LIMIT_MS = 10000;
+    const GESTURE_TIME_LIMIT_MS = 20000;
+    const SEGMENT_COUNT = 360;
+
+    // Judul tahap dalam bahasa Indonesia
+    const MODE_LABELS_ID = {
+      verbs: "Kata Kerja",
+      greetings: "Salam & Respons",
+      vocab_practice: "Kosakata",
+      gesture: "Tebak Gaya",
+      numbers_1_9: "Angka",
+      numbers_tens: "Angka",
+      numbers_1_100: "Angka",
+      hebrew_bible: "Alkitab Ibrani",
+      greek_scriptures: "Kitab Yunani",
+      chapters_verses: "Pasal & Ayat",
+      pair_draw: "Pilih Pasangan"
+    };
+
+    const MODE_SUBTITLES = {
+      numbers_1_9: "1-9",
+      numbers_tens: "10-100",
+      numbers_1_100: "1-100"
+    };
+
+    // Daftar siswa untuk undian pasangan (18 orang, tanpa Vika; tambah/hapus nama di sini)
+    const PAIR_STUDENTS = [
+      "Kim",
+      "Sara",
+      "Olivia",
+      "Samuel",
+      "Lisa",
+      "Yani",
+      "Koko",
+      "Melati",
+      "Yolan",
+      "Puni",
+      "Yiling",
+      "Nora",
+      "Mawar",
+      "Haru",
+      "Suli",
+      "Jammy",
+      "Tabita",
+      "Rut"
+    ];
+
+    // Kakak-beradik yang wajib selalu berpasangan dalam 1 putaran
+    const FIXED_BROTHERS = ["Samuel", "Koko"];
+
+    // 1. Kata Kerja (5d)
+    const VERB_ITEMS = [
+      { word: "baca",   showBlank: true, meaning: "讀 / 閱讀" },
+      { word: "lihat",  showBlank: true, meaning: "看" },
+      { word: "dengar", showBlank: true, meaning: "聽" },
+      { word: "bicara", showBlank: true, meaning: "說 / 說話" },
+      { word: "datang", showBlank: true, meaning: "來" }
+    ];
+
+    // 2. Salam & Respons (5d)
+    const GREETING_ITEMS = [
+      { word: "Halo",         showBlank: true, meaning: "你好 / 哈囉" },
+      { word: "Permisi",      showBlank: true, meaning: "不好意思 / 打擾一下" },
+      { word: "Maaf",         showBlank: true, meaning: "對不起 / 抱歉" },
+      { word: "Silakan",      showBlank: true, meaning: "請" },
+      { word: "Baik",         showBlank: true, meaning: "好的 / 我很好" },
+      { word: "Betul",        showBlank: true, meaning: "沒錯 / 對的" },
+      { word: "Terima kasih", showBlank: true, meaning: "謝謝" },
+      { word: "Sama-sama",    showBlank: true, meaning: "不客氣" },
+      { word: "Apa kabar",    showBlank: true, meaning: "你好嗎" },
+      { word: "Selamat pagi", showBlank: true, meaning: "早安" }
+    ];
+
+    // 18 kata pilihan untuk latihan (langkah 3) & tebak gaya (langkah 4)
+    const GESTURE_BASE_WORDS = [
+      { word: "makan",    meaning: "吃" },
+      { word: "minum",    meaning: "喝" },
+      { word: "tidur",    meaning: "睡覺" },
+      { word: "jalan",    meaning: "走路" },
+      { word: "baca",     meaning: "讀 / 閱讀" },
+      { word: "tulis",    meaning: "寫 / 寫字" },
+      { word: "foto",     meaning: "拍照 / 照片" },
+      { word: "dengar",   meaning: "聽" },
+      { word: "bicara",   meaning: "說 / 說話" },
+      { word: "besar",    meaning: "大" },
+      { word: "kecil",    meaning: "小" },
+      { word: "panas",    meaning: "熱" },
+      { word: "senang",   meaning: "開心 / 高興" },
+      { word: "menangis", meaning: "哭 / 哭泣" },
+      { word: "mobil",    meaning: "汽車" },
+      { word: "motor",    meaning: "機車" },
+      { word: "rumah",    meaning: "家 / 房子" },
+      { word: "taman",    meaning: "公園" }
+    ];
+
+    // 3. Latihan Kosakata sebelum Tebak Gaya (5d, 18 kata, dengan bagian kosong)
+    const VOCAB_PRACTICE_ITEMS = GESTURE_BASE_WORDS.map((item) => ({
+      word: item.word,
+      meaning: item.meaning,
+      showBlank: true
+    }));
+
+    // 4. Tebak Gaya / Permainan Gerakan (20d, 18 kata yang sama, tanpa bagian kosong)
+    const GESTURE_ITEMS = GESTURE_BASE_WORDS.map((item) => ({
+      word: item.word,
+      meaning: item.meaning,
+      showBlank: false
+    }));
+
+    // 5. Angka 1–9 (5d)
+    const NUMBERS_1_9_ITEMS = Array.from({ length: 9 }, (_, i) => ({
+      word: String(i + 1),
+      showBlank: false
+    }));
+
+    // 6. Angka 10–100 (10d)
+    const NUMBERS_TENS_ITEMS = Array.from({ length: 10 }, (_, i) => ({
+      word: String((i + 1) * 10),
+      showBlank: false
+    }));
+
+    // 7. Angka 1–100 Acak (10d)
+    const NUMBERS_1_100_ITEMS = Array.from({ length: 100 }, (_, i) => ({
+      word: String(i + 1),
+      showBlank: false
+    }));
+
+    // 8. Alkitab Ibrani (7d)
+    const HEBREW_BIBLE_ITEMS = [
+      { word: "Kejadian",     showBlank: true, meaning: "創世記" },
+      { word: "Keluaran",     showBlank: true, meaning: "出埃及記" },
+      { word: "Imamat",       showBlank: true, meaning: "利未記" },
+      { word: "Bilangan",     showBlank: true, meaning: "民數記" },
+      { word: "Ulangan",      showBlank: true, meaning: "申命記" },
+      { word: "Yosua",        showBlank: true, meaning: "約書亞記" },
+      { word: "Hakim-hakim",  showBlank: true, meaning: "士師記" },
+      { word: "Rut",          showBlank: true, meaning: "路得記" },
+      { word: "1 Samuel",     showBlank: true, meaning: "撒母耳記上" },
+      { word: "2 Samuel",     showBlank: true, meaning: "撒母耳記下" },
+      { word: "1 Raja-raja",  showBlank: true, meaning: "列王紀上" },
+      { word: "2 Raja-raja",  showBlank: true, meaning: "列王紀下" },
+      { word: "1 Tawarikh",   showBlank: true, meaning: "歷代志上" },
+      { word: "2 Tawarikh",   showBlank: true, meaning: "歷代志下" },
+      { word: "Ezra",         showBlank: true, meaning: "以斯拉記" },
+      { word: "Nehemia",      showBlank: true, meaning: "尼希米記" },
+      { word: "Ester",        showBlank: true, meaning: "以斯帖記" },
+      { word: "Ayub",         showBlank: true, meaning: "約伯記" },
+      { word: "Mazmur",       showBlank: true, meaning: "詩篇" },
+      { word: "Amsal",        showBlank: true, meaning: "箴言" },
+      { word: "Pengkhotbah",  showBlank: true, meaning: "傳道書" },
+      { word: "Kidung Agung", showBlank: true, meaning: "雅歌" },
+      { word: "Yesaya",       showBlank: true, meaning: "以賽亞書" },
+      { word: "Yeremia",      showBlank: true, meaning: "耶利米書" },
+      { word: "Ratapan",      showBlank: true, meaning: "耶利米哀歌" },
+      { word: "Yehezkiel",    showBlank: true, meaning: "以西結書" },
+      { word: "Daniel",       showBlank: true, meaning: "但以理書" },
+      { word: "Hosea",        showBlank: true, meaning: "何西阿書" },
+      { word: "Yoel",         showBlank: true, meaning: "約珥書" },
+      { word: "Amos",         showBlank: true, meaning: "阿摩司書" },
+      { word: "Obaja",        showBlank: true, meaning: "俄巴底亞書" },
+      { word: "Yunus",        showBlank: true, meaning: "約拿書" },
+      { word: "Mikha",        showBlank: true, meaning: "彌迦書" },
+      { word: "Nahum",        showBlank: true, meaning: "那鴻書" },
+      { word: "Habakuk",      showBlank: true, meaning: "哈巴谷書" },
+      { word: "Zefanya",      showBlank: true, meaning: "西番雅書" },
+      { word: "Hagai",        showBlank: true, meaning: "哈該書" },
+      { word: "Zakharia",     showBlank: true, meaning: "撒迦利亞書" },
+      { word: "Maleakhi",     showBlank: true, meaning: "瑪拉基書" }
+    ];
+
+    // 9. Kitab Yunani (7d)
+    const GREEK_SCRIPTURES_ITEMS = [
+      { word: "Matius",       showBlank: true, meaning: "馬太福音" },
+      { word: "Markus",       showBlank: true, meaning: "馬可福音" },
+      { word: "Lukas",        showBlank: true, meaning: "路加福音" },
+      { word: "Yohanes",      showBlank: true, meaning: "約翰福音" },
+      { word: "Kisah",        showBlank: true, meaning: "使徒行傳" },
+      { word: "Roma",         showBlank: true, meaning: "羅馬書" },
+      { word: "1 Korintus",   showBlank: true, meaning: "哥林多前書" },
+      { word: "2 Korintus",   showBlank: true, meaning: "哥林多後書" },
+      { word: "Galatia",      showBlank: true, meaning: "加拉太書" },
+      { word: "Efesus",       showBlank: true, meaning: "以弗所書" },
+      { word: "Filipi",       showBlank: true, meaning: "腓立比書" },
+      { word: "Kolose",       showBlank: true, meaning: "歌羅西書" },
+      { word: "1 Tesalonika", showBlank: true, meaning: "帖撒羅尼迦前書" },
+      { word: "2 Tesalonika", showBlank: true, meaning: "帖撒羅尼迦後書" },
+      { word: "1 Timotius",   showBlank: true, meaning: "提摩太前書" },
+      { word: "2 Timotius",   showBlank: true, meaning: "提摩太後書" },
+      { word: "Titus",        showBlank: true, meaning: "提多書" },
+      { word: "Filemon",      showBlank: true, meaning: "腓利門書" },
+      { word: "Ibrani",       showBlank: true, meaning: "希伯來書" },
+      { word: "Yakobus",      showBlank: true, meaning: "雅各書" },
+      { word: "1 Petrus",     showBlank: true, meaning: "彼得前書" },
+      { word: "2 Petrus",     showBlank: true, meaning: "彼得後書" },
+      { word: "1 Yohanes",    showBlank: true, meaning: "約翰一書" },
+      { word: "2 Yohanes",    showBlank: true, meaning: "約翰二書" },
+      { word: "3 Yohanes",    showBlank: true, meaning: "約翰三書" },
+      { word: "Yudas",        showBlank: true, meaning: "猶大書" },
+      { word: "Wahyu",        showBlank: true, meaning: "啟示錄" }
+    ];
+
+    // 10. Pasal & Ayat (10d) - 30 buku berbeda (14 Ibrani, 16 Yunani), 1 huruf kosong di nama buku
     const CHAPTERS_VERSES_ITEMS = [
       { word: "Kejadian 1:1",    meaning: "創世記 1:1" },
       { word: "Keluaran 3:14",   meaning: "出埃及記 3:14" },
@@ -31,3 +1251,1396 @@
       { word: "1 Yohanes 4:8",   meaning: "約翰一書 4:8" },
       { word: "Wahyu 21:4",      meaning: "啟示錄 21:4" }
     ].map((item) => ({ word: item.word, meaning: item.meaning, showBlank: true }));
+
+    const MODE_ITEMS = {
+      verbs: VERB_ITEMS,
+      greetings: GREETING_ITEMS,
+      vocab_practice: VOCAB_PRACTICE_ITEMS,
+      gesture: GESTURE_ITEMS,
+      numbers_1_9: NUMBERS_1_9_ITEMS,
+      numbers_tens: NUMBERS_TENS_ITEMS,
+      numbers_1_100: NUMBERS_1_100_ITEMS,
+      hebrew_bible: HEBREW_BIBLE_ITEMS,
+      greek_scriptures: GREEK_SCRIPTURES_ITEMS,
+      chapters_verses: CHAPTERS_VERSES_ITEMS
+    };
+
+    let selectedMode = "";
+    let soundOn = true;
+    let showMeaning = false;
+    let isSpinning = false;
+    let isPaused = true;
+    let isBlankStandby = true;
+    let isModeBannerStandby = false;
+    let revealed = false;
+    let answeredCelebrate = false;
+    let encouragingEnd = false;
+    let elapsedBeforePause = 0;
+    let timerStart = 0;
+    let rafId = null;
+    let lastLitCount = 0;
+    let pool = [];
+    let current1 = null;
+    let currentBlanks = [];
+    let audioCtx = null;
+
+    // State khusus Mode Undian Pasangan (Langkah 11)
+    let roundPairs = [];
+    let lastRoundPairKeys = new Set();
+    let lastRoles = new Map();
+    let pairRound = 0;
+    let pairInRound = 0;
+    let totalPairsInRound = 0;
+    let pairState = null;
+    let pairDrawTimers = [];
+    let pairStageRefs = null;
+
+    const stopBtn = document.getElementById("stop-foot-btn");
+    const stopLabel = document.getElementById("stop-label");
+    const spaceActionLabel = document.getElementById("space-action-label");
+    const soundLabel = document.getElementById("sound-label");
+    const meaningToggleBtn = document.getElementById("meaning-toggle-btn");
+    const modeDropdown = document.getElementById("mode-dropdown");
+    const modeTrigger = document.getElementById("mode-trigger");
+    const modeTriggerLabel = document.getElementById("mode-trigger-label");
+    const modeMenu = document.getElementById("mode-menu");
+    const modeOptions = [...modeMenu.querySelectorAll(".mode-option")];
+    const card1 = document.getElementById("card-1");
+    const word1 = document.getElementById("word-1");
+
+    function isMobileViewport() {
+      return window.innerWidth <= 768;
+    }
+
+    function isPairDrawMode() {
+      return selectedMode === "pair_draw";
+    }
+
+    function isNumberMode() {
+      return selectedMode === "numbers_1_9" || selectedMode === "numbers_tens" || selectedMode === "numbers_1_100";
+    }
+
+    function isPairMode() {
+      return Boolean(current1 && current1.pair);
+    }
+
+    function isBibleTextMode() {
+      return (
+        selectedMode === "hebrew_bible" ||
+        selectedMode === "greek_scriptures" ||
+        selectedMode === "chapters_verses"
+      );
+    }
+
+    function hasValidMode() {
+      return Boolean(selectedMode && (MODE_ITEMS[selectedMode] || isPairDrawMode()));
+    }
+
+    function getTimeLimitMs() {
+      if (selectedMode === "gesture") return GESTURE_TIME_LIMIT_MS;
+      if (selectedMode === "hebrew_bible" || selectedMode === "greek_scriptures") return BIBLE_BOOK_TIME_LIMIT_MS;
+      if (selectedMode === "numbers_tens" || selectedMode === "numbers_1_100" || selectedMode === "chapters_verses") return LONG_TIME_LIMIT_MS;
+      return SHORT_TIME_LIMIT_MS;
+    }
+
+    function getActiveItems() {
+      if (!hasValidMode()) return [];
+      return MODE_ITEMS[selectedMode] || [];
+    }
+
+    function getItemKey(item) {
+      return item ? (item.word || "") : "";
+    }
+
+    function getActiveModeLabelId() {
+      return hasValidMode() ? (MODE_LABELS_ID[selectedMode] || "") : "";
+    }
+
+    function getActiveModeSubtitle() {
+      return hasValidMode() ? (MODE_SUBTITLES[selectedMode] || "") : "";
+    }
+
+    function pickRandomBlanks(word) {
+      const chars = [...(word || "")];
+      const letterIndices = [];
+      for (let i = 0; i < chars.length; i++) {
+        if (/[a-zA-Z]/.test(chars[i])) letterIndices.push(i);
+      }
+      if (letterIndices.length === 0) return [];
+      let count = 1;
+      if (selectedMode !== "chapters_verses") {
+        const maxBlanks = letterIndices.length >= 4 ? 2 : 1;
+        count = maxBlanks === 2 && Math.random() < 0.5 ? 2 : 1;
+      }
+      const shuffled = [...letterIndices];
+      for (let i = shuffled.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+      }
+      return shuffled.slice(0, count).sort((a, b) => a - b);
+    }
+
+    function createLaneContainer(cardEl, wordEl) {
+      const layer = document.createElement("div");
+      layer.className = "lane-segments";
+      cardEl.insertBefore(layer, wordEl);
+
+      const pausedBadge = document.createElement("div");
+      pausedBadge.className = "paused-badge";
+      pausedBadge.textContent = "JEDA";
+      cardEl.appendChild(pausedBadge);
+
+      const celebrateBanner = document.createElement("div");
+      celebrateBanner.className = "celebrate-banner";
+      celebrateBanner.textContent = "Bagus! Mantap!";
+      cardEl.appendChild(celebrateBanner);
+
+      const encouragingBanner = document.createElement("div");
+      encouragingBanner.className = "encouraging-banner";
+      encouragingBanner.textContent = "Ayo coba lagi!";
+      cardEl.appendChild(encouragingBanner);
+
+      return { cardEl, wordEl, layer, segs: [], pausedBadge, celebrateBanner, encouragingBanner };
+    }
+
+    const lane = createLaneContainer(card1, word1);
+
+    function rebuildLaneSegments() {
+      if (lane.cardEl.offsetParent === null) return;
+      const cw = lane.cardEl.clientWidth;
+      const ch = lane.cardEl.clientHeight;
+      const mobile = isMobileViewport();
+      const pad = mobile ? 4 : 7;
+      const thick = mobile ? 12 : 20;
+      const halfT = thick * 0.5;
+      const x0 = pad;
+      const y0 = pad;
+      const w = Math.max(60, cw - pad * 2);
+      const h = Math.max(60, ch - pad * 2);
+
+      const innerW = Math.max(20, w - thick);
+      const innerH = Math.max(20, h - thick);
+      const topHalf = innerW * 0.5;
+      const totalInnerLen = 2 * (innerW + innerH);
+      const segLen = totalInnerLen / SEGMENT_COUNT;
+
+      lane.layer.innerHTML = "";
+      lane.segs = [];
+
+      for (let i = 0; i < SEGMENT_COUNT; i++) {
+        const cwDist = ((i + 0.5) / SEGMENT_COUNT) * totalInnerLen;
+        let cx = x0 + halfT + topHalf;
+        let cy = y0 + halfT;
+        let angle = 0;
+
+        if (cwDist <= topHalf) {
+          cx = (x0 + halfT + topHalf) + cwDist;
+          cy = y0 + halfT;
+          angle = 0;
+        } else if (cwDist <= topHalf + innerH) {
+          cx = x0 + w - halfT;
+          cy = (y0 + halfT) + (cwDist - topHalf);
+          angle = 90;
+        } else if (cwDist <= topHalf + innerH + innerW) {
+          cx = (x0 + w - halfT) - (cwDist - (topHalf + innerH));
+          cy = y0 + h - halfT;
+          angle = 180;
+        } else if (cwDist <= topHalf + innerH + innerW + innerH) {
+          cx = x0 + halfT;
+          cy = (y0 + h - halfT) - (cwDist - (topHalf + innerH + innerW));
+          angle = 270;
+        } else {
+          cx = (x0 + halfT) + (cwDist - (topHalf + innerH + innerW + innerH));
+          cy = y0 + halfT;
+          angle = 0;
+        }
+
+        const el = document.createElement("span");
+        el.className = "lane-seg";
+        el.style.width = `${(segLen * 1.04).toFixed(2)}px`;
+        el.style.height = `${thick}px`;
+        el.style.marginTop = `${-halfT}px`;
+        el.style.marginLeft = `${(-segLen * 0.52).toFixed(2)}px`;
+        el.style.left = `${cx.toFixed(2)}px`;
+        el.style.top = `${cy.toFixed(2)}px`;
+        el.style.transform = `rotate(${angle}deg)`;
+        lane.layer.appendChild(el);
+        lane.segs.push(el);
+      }
+
+      const corners = [
+        { x: x0 + w - halfT, y: y0 + halfT,     angle: 90,  triggerRatio: topHalf / totalInnerLen },
+        { x: x0 + w - halfT, y: y0 + h - halfT, angle: 180, triggerRatio: (topHalf + innerH) / totalInnerLen },
+        { x: x0 + halfT,     y: y0 + h - halfT, angle: 270, triggerRatio: (topHalf + innerH + innerW) / totalInnerLen },
+        { x: x0 + halfT,     y: y0 + halfT,     angle: 0,   triggerRatio: (topHalf + innerH + innerW + innerH) / totalInnerLen }
+      ];
+
+      corners.forEach((c) => {
+        const cornerEl = document.createElement("span");
+        cornerEl.className = "lane-seg corner-seg";
+        cornerEl.dataset.trigger = String(c.triggerRatio);
+        cornerEl.style.width = `${thick}px`;
+        cornerEl.style.height = `${thick}px`;
+        cornerEl.style.marginTop = `${-halfT}px`;
+        cornerEl.style.marginLeft = `${-halfT}px`;
+        cornerEl.style.left = `${c.x.toFixed(2)}px`;
+        cornerEl.style.top = `${c.y.toFixed(2)}px`;
+        cornerEl.style.transform = `rotate(${c.angle}deg)`;
+        lane.layer.appendChild(cornerEl);
+        lane.segs.push(cornerEl);
+      });
+    }
+
+    function getPhaseColorAndGlow(ratio, isEncouraging, isCelebrate) {
+      const approach = Math.max(0, (ratio - 0.666) / 0.334);
+      const glowStrength = (isEncouraging || isCelebrate) ? 1.45 : 0.25 + approach * 1.25;
+      let color = "#38bdf8";
+      if (isEncouraging) color = "#fb7185";
+      else if (isCelebrate) color = "#facc15";
+      else if (ratio >= 2 / 3) color = "#f87171";
+      else if (ratio >= 1 / 3) color = "#facc15";
+      return { color, glowStrength };
+    }
+
+    function applyLaneProgress(ratio, isEncouraging, isCelebrate = false, customColor = null) {
+      const litCount = isEncouraging
+        ? SEGMENT_COUNT
+        : Math.min(SEGMENT_COUNT, Math.floor(ratio * SEGMENT_COUNT));
+      const { color, glowStrength } = getPhaseColorAndGlow(ratio, isEncouraging, isCelebrate);
+
+      lane.cardEl.style.setProperty("--glow-strength", (customColor ? 1.15 : glowStrength).toFixed(2));
+      lane.cardEl.style.setProperty("--seg-color", customColor || color);
+
+      for (let i = 0; i < lane.segs.length; i++) {
+        const s = lane.segs[i];
+        if (s.classList.contains("corner-seg")) {
+          const trig = parseFloat(s.dataset.trigger || "0");
+          s.classList.toggle("lit", isEncouraging || ratio >= trig);
+        } else {
+          s.classList.toggle("lit", i < litCount);
+        }
+      }
+      return litCount;
+    }
+
+    function syncStopUi() {
+      const isStandby = isBlankStandby || isModeBannerStandby;
+      const pairActive = isPairDrawMode() && !isStandby;
+      const isTimerRunning = !pairActive && !isStandby && !isPaused && !encouragingEnd && !answeredCelebrate;
+      stopLabel.textContent = isPaused ? "Lanjut" : "Jeda";
+      stopBtn.classList.toggle("active", !pairActive && !isStandby && isPaused && !answeredCelebrate);
+      spaceActionLabel.textContent = isPairDrawMode()
+        ? "Undi Pasangan"
+        : (isTimerRunning ? "Stop & Jawab" : "Kata Berikutnya");
+      card1.classList.toggle("paused", !pairActive && !isStandby && isPaused);
+      card1.classList.toggle("pair-draw-active", pairActive);
+      card1.classList.toggle("blank-standby", isBlankStandby);
+      card1.classList.toggle("mode-banner-standby", isModeBannerStandby);
+      card1.classList.toggle("answered-celebrate", answeredCelebrate);
+      word1.classList.toggle("paused", !pairActive && !isStandby && isPaused);
+      word1.classList.toggle("answered-celebrate", answeredCelebrate);
+      word1.classList.toggle("number-mode", !isStandby && isNumberMode());
+      word1.classList.toggle("pair-mode", !isStandby && isPairMode());
+      word1.classList.toggle("bible-mode", !isStandby && isBibleTextMode());
+    }
+
+    function measureContentFits(boxContainer, lineContainer) {
+      const boxRect = boxContainer.getBoundingClientRect();
+      if (boxRect.width <= 0 || boxRect.height <= 0) return true;
+      const mobile = isMobileViewport();
+      const sideMargin = Math.max(mobile ? 12 : 24, boxRect.width * 0.04);
+      const vMargin = Math.max(mobile ? 34 : 52, boxRect.height * 0.14);
+      const safeLeft = boxRect.left + sideMargin;
+      const safeRight = boxRect.right - sideMargin;
+      const safeTop = boxRect.top + vMargin;
+      const safeBottom = boxRect.bottom - vMargin;
+
+      const children = [...lineContainer.children];
+      if (children.length === 0) return true;
+
+      let minL = Infinity, maxR = -Infinity, minT = Infinity, maxB = -Infinity;
+      for (const el of children) {
+        const r = el.getBoundingClientRect();
+        if (r.width === 0 && r.height === 0) continue;
+        if (r.left < minL) minL = r.left;
+        if (r.right > maxR) maxR = r.right;
+        if (r.top < minT) minT = r.top;
+        if (r.bottom > maxB) maxB = r.bottom;
+      }
+      if (minL === Infinity) return true;
+      return minL >= safeLeft && maxR <= safeRight && minT >= safeTop && maxB <= safeBottom;
+    }
+
+    function fitSingleLine(boxContainer, lineContainer) {
+      if (boxContainer.clientWidth <= 0 || boxContainer.clientHeight <= 0) return;
+      if (lineContainer.children.length === 0) return;
+
+      const prevVisibility = lineContainer.style.visibility;
+      lineContainer.style.visibility = "hidden";
+      try {
+        let lo = 0.05, hi = 16.0;
+        boxContainer.style.setProperty("--word-scale", hi.toFixed(3));
+        while (measureContentFits(boxContainer, lineContainer) && hi < 64) {
+          lo = hi;
+          hi *= 2;
+          boxContainer.style.setProperty("--word-scale", hi.toFixed(3));
+        }
+        for (let i = 0; i < 24; i++) {
+          const mid = (lo + hi) * 0.5;
+          boxContainer.style.setProperty("--word-scale", mid.toFixed(3));
+          if (measureContentFits(boxContainer, lineContainer)) lo = mid;
+          else hi = mid;
+        }
+        boxContainer.style.setProperty("--word-scale", lo.toFixed(3));
+      } finally {
+        lineContainer.style.visibility = prevVisibility;
+      }
+    }
+
+    function clearPairStageDom() {
+      pairStageRefs = null;
+    }
+
+    function renderBlankScreen(container) {
+      clearPairStageDom();
+      container.classList.remove("revealed", "encouraging", "answered-celebrate", "paused", "number-mode", "pair-mode", "bible-mode");
+      container.innerHTML = "";
+    }
+
+    function renderModeBanner(container, modeLabelId, subtitle = "") {
+      clearPairStageDom();
+      container.classList.remove("revealed", "encouraging", "answered-celebrate", "paused", "number-mode", "pair-mode", "bible-mode");
+      container.innerHTML = "";
+      if (!modeLabelId) return;
+
+      const line = document.createElement("div");
+      line.className = "word-line";
+      const titleEl = document.createElement("div");
+      titleEl.className = "mode-title";
+      titleEl.textContent = modeLabelId;
+      line.appendChild(titleEl);
+      container.appendChild(line);
+
+      if (subtitle) {
+        const subEl = document.createElement("div");
+        subEl.className = "mode-subtitle";
+        subEl.textContent = subtitle;
+        container.appendChild(subEl);
+      }
+
+      fitSingleLine(container, line);
+      requestAnimationFrame(() => fitSingleLine(container, line));
+    }
+
+    function ensurePairStageDom(container) {
+      if (pairStageRefs && container.contains(pairStageRefs.stage)) {
+        return pairStageRefs;
+      }
+      container.classList.remove("revealed", "encouraging", "answered-celebrate", "paused", "number-mode", "pair-mode", "bible-mode");
+      container.innerHTML = "";
+
+      const stage = document.createElement("div");
+      stage.className = "pair-stage";
+
+      const badge = document.createElement("div");
+      badge.className = "pair-round-badge";
+      stage.appendChild(badge);
+
+      const row = document.createElement("div");
+      row.className = "pair-slots-row";
+
+      // Kiri: Penyiar
+      const slotLeft = document.createElement("div");
+      slotLeft.className = "pair-slot";
+      const labelLeft = document.createElement("div");
+      labelLeft.className = "pair-slot-label";
+      labelLeft.textContent = "Penyiar";
+      const nameLeft = document.createElement("div");
+      nameLeft.className = "pair-slot-name";
+      slotLeft.appendChild(labelLeft);
+      slotLeft.appendChild(nameLeft);
+
+      const amp = document.createElement("div");
+      amp.className = "pair-amp";
+      amp.textContent = "&";
+
+      // Kanan: orang Indo
+      const slotRight = document.createElement("div");
+      slotRight.className = "pair-slot";
+      const labelRight = document.createElement("div");
+      labelRight.className = "pair-slot-label";
+      labelRight.textContent = "orang Indo";
+      const nameRight = document.createElement("div");
+      nameRight.className = "pair-slot-name";
+      slotRight.appendChild(labelRight);
+      slotRight.appendChild(nameRight);
+
+      row.appendChild(slotLeft);
+      row.appendChild(amp);
+      row.appendChild(slotRight);
+      stage.appendChild(row);
+      container.appendChild(stage);
+
+      const statusLine = document.createElement("div");
+      statusLine.className = "pair-status-line";
+      container.appendChild(statusLine);
+
+      pairStageRefs = {
+        stage,
+        badge,
+        slotLeft,
+        labelLeft,
+        nameLeft,
+        amp,
+        slotRight,
+        labelRight,
+        nameRight,
+        statusLine
+      };
+      return pairStageRefs;
+    }
+
+    function renderPairStage(container, state) {
+      if (!state) {
+        renderBlankScreen(container);
+        return;
+      }
+      const refs = ensurePairStageDom(container);
+
+      // Update Kiri (Penyiar)
+      if (refs.nameLeft.textContent !== state.penyiar) {
+        refs.nameLeft.textContent = state.penyiar;
+      }
+      if (state.phase === "spin_both") {
+        refs.slotLeft.className = "pair-slot spinning";
+        refs.labelLeft.textContent = "Penyiar";
+      } else if (state.phase === "spin_penyiar") {
+        refs.slotLeft.className = "pair-slot suspense";
+        refs.labelLeft.textContent = "Penyiar";
+      } else {
+        refs.slotLeft.className = "pair-slot locked-penyiar";
+        refs.labelLeft.textContent = "Penyiar ✓";
+      }
+
+      // Update Kanan (orang Indo): hanya disentuh saat belum terkunci atau tepat saat terkunci!
+      if (state.phase === "spin_both") {
+        if (refs.nameRight.textContent !== state.indo) {
+          refs.nameRight.textContent = state.indo;
+        }
+        if (refs.slotRight.className !== "pair-slot spinning") {
+          refs.slotRight.className = "pair-slot spinning";
+          refs.labelRight.textContent = "orang Indo";
+        }
+      } else {
+        if (!refs.slotRight.classList.contains("locked-indo")) {
+          refs.nameRight.textContent = state.indo;
+          refs.slotRight.className = "pair-slot locked-indo";
+          refs.labelRight.textContent = "orang Indo ✓";
+        }
+      }
+
+      const isDone = state.phase === "done";
+      refs.amp.classList.toggle("done", isDone);
+
+      if (isDone && state.isRoundDone) {
+        refs.badge.textContent = `🎉 1 Putaran Selesai! (${PAIR_STUDENTS.length}人已全部輪流完畢)`;
+        refs.badge.classList.add("visible");
+      } else {
+        refs.badge.classList.remove("visible");
+      }
+
+      const remainingPeople = roundPairs.length * 2;
+      refs.statusLine.classList.toggle("round-complete", isDone && state.isRoundDone);
+      if (isDone) {
+        if (state.isRoundDone) {
+          refs.statusLine.textContent = `Putaran ${pairRound} Selesai (${pairInRound}/${totalPairsInRound})  •  Tekan Space / Klik untuk mulai Putaran ${pairRound + 1}`;
+        } else {
+          refs.statusLine.textContent = `Putaran ${pairRound} • Pasangan #${pairInRound} / ${totalPairsInRound}  •  Belum tampil: ${remainingPeople} orang`;
+        }
+      } else {
+        refs.statusLine.textContent = `Putaran ${pairRound} • Mengundi Pasangan #${pairInRound} / ${totalPairsInRound}...`;
+      }
+    }
+
+    function createBlankSlot(ch) {
+      const slot = document.createElement("span");
+      slot.className = "blank-slot";
+      const inner = document.createElement("span");
+      inner.className = "blank-char";
+      inner.textContent = ch;
+      slot.appendChild(inner);
+      return slot;
+    }
+
+    function renderWord(container, item, showAnswer, fixedScale = null, blanksOverride = null, measureOnly = false) {
+      clearPairStageDom();
+      if (!item) {
+        renderBlankScreen(container);
+        return;
+      }
+
+      const isStandby = isBlankStandby || isModeBannerStandby;
+      const numMode = !isStandby && isNumberMode();
+      const pairMode = !isStandby && Boolean(item.pair);
+      const bibleMode = !isStandby && isBibleTextMode();
+      container.innerHTML = "";
+      container.classList.toggle("revealed", showAnswer);
+      container.classList.toggle("encouraging", encouragingEnd);
+      container.classList.toggle("answered-celebrate", answeredCelebrate);
+      container.classList.toggle("paused", !isStandby && isPaused);
+      container.classList.toggle("number-mode", numMode);
+      container.classList.toggle("pair-mode", pairMode);
+      container.classList.toggle("bible-mode", bibleMode);
+
+      const line = document.createElement("div");
+      line.className = "word-line";
+      if (measureOnly) line.style.visibility = "hidden";
+      container.appendChild(line);
+
+      if (numMode) {
+        const numEl = document.createElement("span");
+        numEl.className = "number-display";
+        numEl.textContent = item.word;
+        line.appendChild(numEl);
+      } else if (pairMode) {
+        const w1 = document.createElement("span");
+        w1.className = "pair-word pair-first";
+        w1.textContent = item.pair[0];
+        const plus = document.createElement("span");
+        plus.className = "pair-plus";
+        plus.textContent = "+";
+        const w2 = document.createElement("span");
+        w2.className = "pair-word";
+        w2.textContent = item.pair[1];
+        line.appendChild(w1);
+        line.appendChild(plus);
+        line.appendChild(w2);
+      } else {
+        const chars = [...item.word];
+        const blankList = blanksOverride !== null ? blanksOverride : currentBlanks;
+        const blankSet = new Set(item.showBlank ? blankList : []);
+
+        chars.forEach((ch, idx) => {
+          if (ch === " ") {
+            const sp = document.createElement("span");
+            sp.className = "space-gap";
+            line.appendChild(sp);
+          } else if (blankSet.has(idx)) {
+            line.appendChild(createBlankSlot(ch));
+          } else {
+            const span = document.createElement("span");
+            span.className = "char";
+            span.textContent = ch;
+            line.appendChild(span);
+          }
+        });
+      }
+
+      if (!measureOnly && !isStandby && !numMode && showMeaning && item.meaning) {
+        const mEl = document.createElement("div");
+        mEl.className = "meaning-line";
+        mEl.textContent = item.meaning;
+        container.appendChild(mEl);
+      }
+
+      if (fixedScale !== null) {
+        container.style.setProperty("--word-scale", fixedScale.toFixed(3));
+      } else {
+        fitSingleLine(container, line);
+        if (!measureOnly) requestAnimationFrame(() => fitSingleLine(container, line));
+      }
+    }
+
+    function renderCard() {
+      if (isBlankStandby) {
+        renderBlankScreen(word1);
+      } else if (isModeBannerStandby) {
+        renderModeBanner(word1, getActiveModeLabelId(), getActiveModeSubtitle());
+      } else if (isPairDrawMode()) {
+        renderPairStage(word1, pairState);
+      } else {
+        renderWord(word1, current1, revealed);
+      }
+      rebuildLaneSegments();
+      if (isPairDrawMode() && !isBlankStandby && !isModeBannerStandby && pairState) {
+        if (pairState.phase === "spin_both") {
+          applyLaneProgress(0.18, false, false, "#38bdf8");
+        } else if (pairState.phase === "spin_penyiar") {
+          applyLaneProgress(0.55, false, false, "#fbbf24");
+        } else if (pairState.isRoundDone) {
+          applyLaneProgress(1, false, false, "#facc15");
+        } else {
+          applyLaneProgress(1, false, false, "#34d399");
+        }
+      } else {
+        const limitMs = getTimeLimitMs();
+        const ratio = (isBlankStandby || isModeBannerStandby) ? 0 : Math.min(1, elapsedBeforePause / limitMs);
+        applyLaneProgress(ratio, encouragingEnd, answeredCelebrate);
+      }
+    }
+
+    function stopTimerLoop() {
+      if (rafId !== null) {
+        cancelAnimationFrame(rafId);
+        rafId = null;
+      }
+    }
+
+    function stopPairDrawTimers() {
+      for (const t of pairDrawTimers) clearTimeout(t);
+      pairDrawTimers = [];
+    }
+
+    function triggerEncouragingFinish() {
+      const limitMs = getTimeLimitMs();
+      stopTimerLoop();
+      elapsedBeforePause = limitMs;
+      isPaused = false;
+      answeredCelebrate = false;
+      encouragingEnd = true;
+      if (current1 && current1.showBlank) revealed = true;
+      syncStopUi();
+      renderCard();
+      card1.classList.remove("encouraging", "answered-celebrate");
+      void card1.offsetWidth;
+      card1.classList.add("encouraging");
+      word1.classList.add("encouraging");
+      applyLaneProgress(1, true, false);
+      playEncouragingSound();
+    }
+
+    function updateFrame(now) {
+      if (isSpinning || encouragingEnd || answeredCelebrate || isPaused || isBlankStandby || isModeBannerStandby || isPairDrawMode()) return;
+      const limitMs = getTimeLimitMs();
+      const elapsed = elapsedBeforePause + (now - timerStart);
+      const ratio = Math.min(1, elapsed / limitMs);
+      const currentLit = applyLaneProgress(ratio, false, false);
+
+      if (currentLit > lastLitCount && currentLit % 3 === 0) {
+        lastLitCount = currentLit;
+        const pitchBoost = Math.max(0, (ratio - 0.666) / 0.334) * 240;
+        playTick(540 + pitchBoost, 0.02, 0.025);
+      } else if (currentLit > lastLitCount) {
+        lastLitCount = currentLit;
+      }
+
+      if (elapsed >= limitMs) {
+        triggerEncouragingFinish();
+        return;
+      }
+      rafId = requestAnimationFrame(updateFrame);
+    }
+
+    function startTimer() {
+      stopTimerLoop();
+      encouragingEnd = false;
+      answeredCelebrate = false;
+      isBlankStandby = false;
+      isModeBannerStandby = false;
+      isPaused = false;
+      elapsedBeforePause = 0;
+      lastLitCount = 0;
+      syncStopUi();
+      card1.classList.remove("encouraging", "answered-celebrate", "paused", "blank-standby", "mode-banner-standby");
+      word1.classList.remove("encouraging", "answered-celebrate", "paused");
+      rebuildLaneSegments();
+      applyLaneProgress(0, false, false);
+      timerStart = performance.now();
+      rafId = requestAnimationFrame(updateFrame);
+    }
+
+    function enterBlankStandby() {
+      stopTimerLoop();
+      stopPairDrawTimers();
+      encouragingEnd = false;
+      answeredCelebrate = false;
+      isSpinning = false;
+      isPaused = true;
+      isBlankStandby = true;
+      isModeBannerStandby = false;
+      elapsedBeforePause = 0;
+      lastLitCount = 0;
+      revealed = false;
+      current1 = null;
+      currentBlanks = [];
+      pairState = null;
+      clearPairStageDom();
+      card1.classList.remove("pop", "spinning", "encouraging", "answered-celebrate", "mode-banner-standby", "pair-draw-active");
+      syncStopUi();
+      renderCard();
+    }
+
+    function enterModeBannerStandby() {
+      if (!hasValidMode()) {
+        enterBlankStandby();
+        return;
+      }
+      stopTimerLoop();
+      stopPairDrawTimers();
+      encouragingEnd = false;
+      answeredCelebrate = false;
+      isSpinning = false;
+      isPaused = true;
+      isBlankStandby = false;
+      isModeBannerStandby = true;
+      elapsedBeforePause = 0;
+      lastLitCount = 0;
+      revealed = false;
+      current1 = null;
+      currentBlanks = [];
+      pairState = null;
+      clearPairStageDom();
+      card1.classList.remove("pop", "spinning", "encouraging", "answered-celebrate", "blank-standby", "pair-draw-active");
+      syncStopUi();
+      renderCard();
+    }
+
+    function stopAndCelebrateAnswer() {
+      if (isSpinning || isBlankStandby || isModeBannerStandby || isPairDrawMode() || !current1) return;
+      const limitMs = getTimeLimitMs();
+      elapsedBeforePause = Math.min(limitMs, elapsedBeforePause + (performance.now() - timerStart));
+      stopTimerLoop();
+      isPaused = true;
+      revealed = true;
+      answeredCelebrate = true;
+      encouragingEnd = false;
+      syncStopUi();
+      renderCard();
+
+      card1.classList.remove("answered-celebrate");
+      void card1.offsetWidth;
+      card1.classList.add("answered-celebrate");
+      word1.classList.add("answered-celebrate");
+      playCelebrateSound();
+    }
+
+    function toggleStop() {
+      if (isSpinning || encouragingEnd || isBlankStandby || isModeBannerStandby || isPairDrawMode()) return;
+      const limitMs = getTimeLimitMs();
+      if (!isPaused) {
+        isPaused = true;
+        elapsedBeforePause = Math.min(limitMs, elapsedBeforePause + (performance.now() - timerStart));
+        stopTimerLoop();
+        syncStopUi();
+        playTick(440, 0.05, 0.07);
+      } else {
+        answeredCelebrate = false;
+        isPaused = false;
+        syncStopUi();
+        renderCard();
+        timerStart = performance.now();
+        rafId = requestAnimationFrame(updateFrame);
+        playTick(660, 0.05, 0.07);
+      }
+    }
+
+    function toggleReveal() {
+      if (isSpinning || isBlankStandby || isModeBannerStandby || isPairDrawMode() || !current1) return;
+      revealed = !revealed;
+      renderCard();
+      playTick(revealed ? 780 : 520, 0.06, 0.09);
+    }
+
+    function toggleMeaning() {
+      showMeaning = !showMeaning;
+      meaningToggleBtn.textContent = showMeaning ? "中文翻譯：開" : "中文翻譯：關";
+      meaningToggleBtn.classList.toggle("active", showMeaning);
+      renderCard();
+      playTick(showMeaning ? 700 : 480, 0.05, 0.07);
+    }
+
+    function refillPool() {
+      pool = [...getActiveItems()];
+      for (let i = pool.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [pool[i], pool[j]] = [pool[j], pool[i]];
+      }
+    }
+
+    function shuffleArray(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function makePairKey(a, b) {
+      return [a, b].sort().join("|");
+    }
+
+    function buildPairRound() {
+      const hasBrother1 = PAIR_STUDENTS.includes(FIXED_BROTHERS[0]);
+      const hasBrother2 = PAIR_STUDENTS.includes(FIXED_BROTHERS[1]);
+      const hasBothBrothers = hasBrother1 && hasBrother2;
+
+      const others = hasBothBrothers
+        ? PAIR_STUDENTS.filter((name) => !FIXED_BROTHERS.includes(name))
+        : [...PAIR_STUDENTS];
+
+      const prevPenyiars = others.filter((n) => lastRoles.get(n) === "penyiar");
+      const prevIndos = others.filter((n) => lastRoles.get(n) === "indo");
+      const canStrictlySwapRoles =
+        lastRoles.size > 0 &&
+        prevPenyiars.length + prevIndos.length === others.length &&
+        prevPenyiars.length === prevIndos.length;
+
+      let bestPairs = [];
+
+      if (canStrictlySwapRoles) {
+        for (let attempt = 0; attempt < 250; attempt++) {
+          const newPenyiars = shuffleArray(prevIndos);
+          const newIndos = shuffleArray(prevPenyiars);
+          const tempPairs = [];
+          let hasRepeat = false;
+
+          for (let i = 0; i < newPenyiars.length; i++) {
+            const penyiar = newPenyiars[i];
+            const indo = newIndos[i];
+            if (lastRoundPairKeys.has(makePairKey(penyiar, indo))) {
+              hasRepeat = true;
+            }
+            tempPairs.push({ penyiar, indo });
+          }
+
+          bestPairs = tempPairs;
+          if (!hasRepeat) break;
+        }
+      } else {
+        for (let attempt = 0; attempt < 250; attempt++) {
+          const shuffled = shuffleArray(others);
+          const tempPairs = [];
+          let hasRepeat = false;
+
+          for (let i = 0; i + 1 < shuffled.length; i += 2) {
+            const a = shuffled[i];
+            const b = shuffled[i + 1];
+            if (lastRoundPairKeys.has(makePairKey(a, b))) {
+              hasRepeat = true;
+            }
+            const aIsPenyiar = Math.random() < 0.5;
+            tempPairs.push(aIsPenyiar ? { penyiar: a, indo: b } : { penyiar: b, indo: a });
+          }
+
+          if (shuffled.length % 2 === 1) {
+            const lastPerson = shuffled[shuffled.length - 1];
+            const partnerPool = PAIR_STUDENTS.filter((n) => n !== lastPerson);
+            const partner = partnerPool[Math.floor(Math.random() * partnerPool.length)];
+            const firstIsPenyiar = lastRoles.get(lastPerson) === "indo"
+              ? true
+              : (lastRoles.get(lastPerson) === "penyiar" ? false : Math.random() < 0.5);
+            tempPairs.push(firstIsPenyiar ? { penyiar: lastPerson, indo: partner } : { penyiar: partner, indo: lastPerson });
+          }
+
+          bestPairs = tempPairs;
+          if (!hasRepeat) break;
+        }
+      }
+
+      const nextKeys = new Set();
+      bestPairs.forEach((p) => nextKeys.add(makePairKey(p.penyiar, p.indo)));
+      lastRoundPairKeys = nextKeys;
+
+      if (hasBothBrothers) {
+        const b1 = FIXED_BROTHERS[0];
+        const b2 = FIXED_BROTHERS[1];
+        let b1IsPenyiar;
+        if (lastRoles.get(b1) === "penyiar") {
+          b1IsPenyiar = false;
+        } else if (lastRoles.get(b1) === "indo") {
+          b1IsPenyiar = true;
+        } else {
+          b1IsPenyiar = Math.random() < 0.5;
+        }
+        bestPairs.push(b1IsPenyiar ? { penyiar: b1, indo: b2 } : { penyiar: b2, indo: b1 });
+      }
+
+      const nextRoles = new Map();
+      bestPairs.forEach((p) => {
+        nextRoles.set(p.penyiar, "penyiar");
+        nextRoles.set(p.indo, "indo");
+      });
+      lastRoles = nextRoles;
+
+      roundPairs = shuffleArray(bestPairs);
+      totalPairsInRound = roundPairs.length;
+    }
+
+    function resetPairDrawState() {
+      roundPairs = [];
+      lastRoundPairKeys = new Set();
+      lastRoles = new Map();
+      pairRound = 0;
+      pairInRound = 0;
+      totalPairsInRound = 0;
+      pairState = null;
+      clearPairStageDom();
+    }
+
+    function drawPairTargets() {
+      if (roundPairs.length === 0) {
+        pairRound++;
+        pairInRound = 0;
+        buildPairRound();
+      }
+      const pair = roundPairs.shift();
+      pairInRound++;
+      const isRoundDone = roundPairs.length === 0;
+      return { penyiar: pair.penyiar, indo: pair.indo, isRoundDone };
+    }
+
+    function drawOne(excludeKey = null) {
+      if (pool.length === 0) refillPool();
+      if (pool.length === 0) return null;
+      let idx = pool.findIndex((item) => getItemKey(item) !== excludeKey);
+      if (idx === -1) {
+        refillPool();
+        idx = 0;
+      }
+      return pool.splice(idx, 1)[0];
+    }
+
+    function ensureAudio() {
+      if (!audioCtx) {
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        if (Ctx) audioCtx = new Ctx();
+      }
+      if (audioCtx && audioCtx.state === "suspended") audioCtx.resume();
+    }
+
+    function playTick(freq = 520, duration = 0.04, vol = 0.07) {
+      if (!soundOn) return;
+      ensureAudio();
+      if (!audioCtx) return;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = "triangle";
+      osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+      gain.gain.setValueAtTime(vol, audioCtx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start();
+      osc.stop(audioCtx.currentTime + duration);
+    }
+
+    function playFirstLockChime() {
+      if (!soundOn) return;
+      ensureAudio();
+      if (!audioCtx) return;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = "sine";
+      const t = audioCtx.currentTime;
+      osc.frequency.setValueAtTime(783.99, t);
+      osc.frequency.exponentialRampToValueAtTime(1046.5, t + 0.06);
+      gain.gain.setValueAtTime(0.13, t);
+      gain.gain.exponentialRampToValueAtTime(0.001, t + 0.24);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(t);
+      osc.stop(t + 0.26);
+    }
+
+    function playPairCompleteChime() {
+      if (!soundOn) return;
+      ensureAudio();
+      if (!audioCtx) return;
+      [659.25, 880, 1174.66, 1318.51].forEach((freq, i) => {
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = "triangle";
+        const start = audioCtx.currentTime + i * 0.065;
+        osc.frequency.setValueAtTime(freq, start);
+        gain.gain.setValueAtTime(0.13, start);
+        gain.gain.exponentialRampToValueAtTime(0.001, start + 0.34);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(start);
+        osc.stop(start + 0.36);
+      });
+    }
+
+    function playRoundCompleteFanfare() {
+      if (!soundOn) return;
+      ensureAudio();
+      if (!audioCtx) return;
+      [523.25, 659.25, 783.99, 1046.5, 1318.51].forEach((freq, i) => {
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = "triangle";
+        const start = audioCtx.currentTime + i * 0.07;
+        osc.frequency.setValueAtTime(freq, start);
+        gain.gain.setValueAtTime(0.14, start);
+        gain.gain.exponentialRampToValueAtTime(0.001, start + 0.42);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(start);
+        osc.stop(start + 0.45);
+      });
+    }
+
+    function playStopChime() {
+      if (!soundOn) return;
+      ensureAudio();
+      if (!audioCtx) return;
+      [587.33, 880].forEach((freq, i) => {
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = "sine";
+        const start = audioCtx.currentTime + i * 0.08;
+        osc.frequency.setValueAtTime(freq, start);
+        gain.gain.setValueAtTime(0.11, start);
+        gain.gain.exponentialRampToValueAtTime(0.001, start + 0.2);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(start);
+        osc.stop(start + 0.22);
+      });
+    }
+
+    function playCelebrateSound() {
+      if (!soundOn) return;
+      ensureAudio();
+      if (!audioCtx) return;
+      [587.33, 783.99, 1046.5].forEach((freq, i) => {
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = "triangle";
+        const start = audioCtx.currentTime + i * 0.075;
+        osc.frequency.setValueAtTime(freq, start);
+        gain.gain.setValueAtTime(0.12, start);
+        gain.gain.exponentialRampToValueAtTime(0.001, start + 0.26);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(start);
+        osc.stop(start + 0.28);
+      });
+    }
+
+    function playEncouragingSound() {
+      if (!soundOn) return;
+      ensureAudio();
+      if (!audioCtx) return;
+      [523.25, 659.25, 783.99].forEach((freq, i) => {
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = "sine";
+        const start = audioCtx.currentTime + i * 0.1;
+        osc.frequency.setValueAtTime(freq, start);
+        gain.gain.setValueAtTime(0.1, start);
+        gain.gain.exponentialRampToValueAtTime(0.001, start + 0.28);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(start);
+        osc.stop(start + 0.3);
+      });
+    }
+
+    function getSpinScale(items) {
+      if (!items || items.length === 0) return 1;
+      let longest = items[0];
+      for (const it of items) {
+        if ((it.word || "").length > (longest.word || "").length) longest = it;
+      }
+      renderWord(word1, longest, false, null, [], true);
+      const raw = parseFloat(word1.style.getPropertyValue("--word-scale") || "1");
+      word1.innerHTML = "";
+      return Math.max(0.05, raw * 0.94);
+    }
+
+    function spinPairDraw() {
+      if (isSpinning || !isPairDrawMode()) return;
+      stopTimerLoop();
+      stopPairDrawTimers();
+      encouragingEnd = false;
+      answeredCelebrate = false;
+      isBlankStandby = false;
+      isModeBannerStandby = false;
+      isPaused = true;
+      isSpinning = true;
+      clearPairStageDom();
+      syncStopUi();
+
+      const { penyiar: targetPenyiar, indo: targetIndo, isRoundDone } = drawPairTargets();
+      const otherNames = PAIR_STUDENTS.filter((n) => n !== targetIndo);
+
+      card1.classList.remove("pop", "encouraging", "answered-celebrate", "blank-standby", "mode-banner-standby");
+      card1.classList.add("spinning");
+
+      const pickRandomName = (excludeName = null) => {
+        const list = excludeName ? PAIR_STUDENTS.filter((n) => n !== excludeName) : PAIR_STUDENTS;
+        return list[Math.floor(Math.random() * list.length)];
+      };
+
+      const phase1Steps = 11;
+      const phase1Delay = 70;
+      let elapsedMs = 0;
+
+      for (let i = 0; i < phase1Steps; i++) {
+        const t = setTimeout(() => {
+          const rPenyiar = pickRandomName();
+          const rIndo = pickRandomName(rPenyiar);
+          pairState = { penyiar: rPenyiar, indo: rIndo, phase: "spin_both", isRoundDone: false };
+          renderPairStage(word1, pairState);
+          applyLaneProgress(0.08 + (i / phase1Steps) * 0.35, false, false, "#38bdf8");
+          playTick(480 + (i % 4) * 45, 0.032, 0.065);
+        }, elapsedMs);
+        pairDrawTimers.push(t);
+        elapsedMs += phase1Delay;
+      }
+
+      const lockIndoTimer = setTimeout(() => {
+        const rPenyiar = otherNames[Math.floor(Math.random() * otherNames.length)];
+        pairState = { penyiar: rPenyiar, indo: targetIndo, phase: "spin_penyiar", isRoundDone: false };
+        renderPairStage(word1, pairState);
+        applyLaneProgress(0.55, false, false, "#fbbf24");
+        playFirstLockChime();
+      }, elapsedMs);
+      pairDrawTimers.push(lockIndoTimer);
+
+      const phase2Delays = [110, 85, 95, 105, 120, 140, 165, 200, 240];
+      let prevRPenyiar = "";
+      for (let j = 0; j < phase2Delays.length; j++) {
+        elapsedMs += phase2Delays[j];
+        const t = setTimeout(() => {
+          const candidates = otherNames.filter((n) => n !== prevRPenyiar);
+          const rPenyiar = candidates[Math.floor(Math.random() * candidates.length)] || otherNames[0];
+          prevRPenyiar = rPenyiar;
+          pairState = { penyiar: rPenyiar, indo: targetIndo, phase: "spin_penyiar", isRoundDone: false };
+          renderPairStage(word1, pairState);
+          applyLaneProgress(0.55 + ((j + 1) / (phase2Delays.length + 1)) * 0.35, false, false, "#fbbf24");
+          playTick(560 + j * 42, 0.038, 0.075);
+        }, elapsedMs);
+        pairDrawTimers.push(t);
+      }
+
+      elapsedMs += 270;
+      const lockPenyiarTimer = setTimeout(() => {
+        pairState = { penyiar: targetPenyiar, indo: targetIndo, phase: "done", isRoundDone };
+        renderPairStage(word1, pairState);
+        card1.classList.remove("spinning");
+        card1.classList.add("pop");
+        if (isRoundDone) {
+          applyLaneProgress(1, false, false, "#facc15");
+          playRoundCompleteFanfare();
+        } else {
+          applyLaneProgress(1, false, false, "#34d399");
+          playPairCompleteChime();
+        }
+        isSpinning = false;
+        syncStopUi();
+      }, elapsedMs);
+      pairDrawTimers.push(lockPenyiarTimer);
+    }
+
+    function spinNext() {
+      if (isPairDrawMode()) {
+        spinPairDraw();
+        return;
+      }
+      if (isSpinning || !hasValidMode()) return;
+      const items = getActiveItems();
+      stopTimerLoop();
+      encouragingEnd = false;
+      answeredCelebrate = false;
+      isBlankStandby = false;
+      isModeBannerStandby = false;
+      isPaused = false;
+      elapsedBeforePause = 0;
+      isSpinning = true;
+      revealed = false;
+      syncStopUi();
+      applyLaneProgress(0, false, false);
+
+      const target1 = drawOne(getItemKey(current1));
+      const targetBlanks = target1 && target1.showBlank ? pickRandomBlanks(target1.word) : [];
+      const spinScale = getSpinScale(items);
+
+      card1.classList.remove("pop", "encouraging", "answered-celebrate", "blank-standby", "mode-banner-standby");
+      card1.classList.add("spinning");
+
+      let step = 0;
+      const totalSteps = 8;
+      const showSpinStep = () => {
+        const rnd1 = items[Math.floor(Math.random() * items.length)];
+        const rndBlanks = rnd1 && rnd1.showBlank ? pickRandomBlanks(rnd1.word) : [];
+        renderWord(word1, rnd1, false, spinScale, rndBlanks);
+      };
+
+      showSpinStep();
+      playTick(460, 0.035, 0.07);
+
+      const roll = setInterval(() => {
+        step++;
+        if (step >= totalSteps) {
+          clearInterval(roll);
+          current1 = target1;
+          currentBlanks = targetBlanks;
+          renderCard();
+          card1.classList.remove("spinning");
+          card1.classList.add("pop");
+          playStopChime();
+          isSpinning = false;
+          startTimer();
+        } else {
+          showSpinStep();
+          playTick(460 + step * 35, 0.035, 0.07);
+        }
+      }, 75);
+    }
+
+    function handleSpaceAction() {
+      if (isSpinning) return;
+      if (isPairDrawMode()) {
+        spinPairDraw();
+        return;
+      }
+      const isStandby = isBlankStandby || isModeBannerStandby;
+      const isTimerRunning = !isStandby && !isPaused && !encouragingEnd && !answeredCelebrate;
+      if (isTimerRunning) {
+        stopAndCelebrateAnswer();
+      } else if (hasValidMode()) {
+        spinNext();
+      }
+    }
+
+    function toggleSound() {
+      soundOn = !soundOn;
+      soundLabel.textContent = soundOn ? "Suara Nyala" : "Suara Mati";
+      if (soundOn) playTick(660, 0.06, 0.08);
+    }
+
+    function applyModeChange(newMode) {
+      selectedMode = newMode;
+      refillPool();
+      if (isPairDrawMode()) resetPairDrawState();
+      if (hasValidMode()) {
+        enterModeBannerStandby();
+        playTick(620, 0.05, 0.07);
+      } else {
+        enterBlankStandby();
+      }
+    }
+
+    function resetAll() {
+      refillPool();
+      if (isPairDrawMode()) resetPairDrawState();
+      if (hasValidMode()) {
+        enterModeBannerStandby();
+        playTick(580, 0.06, 0.08);
+      } else {
+        enterBlankStandby();
+      }
+    }
+
+    function isModeMenuOpen() {
+      return modeDropdown.classList.contains("open");
+    }
+
+    function openModeMenu() {
+      modeDropdown.classList.add("open");
+      modeTrigger.setAttribute("aria-expanded", "true");
+    }
+
+    function closeModeMenu() {
+      modeDropdown.classList.remove("open");
+      modeTrigger.setAttribute("aria-expanded", "false");
+    }
+
+    function toggleModeMenu() {
+      if (isModeMenuOpen()) {
+        closeModeMenu();
+        modeTrigger.blur();
+      } else {
+        openModeMenu();
+      }
+    }
+
+    modeTrigger.addEventListener("click", (e) => {
+      e.stopPropagation();
+      toggleModeMenu();
+    });
+
+    modeOptions.forEach((opt) => {
+      opt.addEventListener("click", (e) => {
+        e.stopPropagation();
+        const val = opt.dataset.value || "";
+        modeOptions.forEach((o) => {
+          const isSel = o === opt;
+          o.classList.toggle("selected", isSel);
+          o.setAttribute("aria-selected", isSel ? "true" : "false");
+        });
+        modeTriggerLabel.textContent = opt.textContent;
+        closeModeMenu();
+        modeTrigger.blur();
+        applyModeChange(val);
+      });
+    });
+
+    window.addEventListener("resize", () => renderCard());
+    if (document.fonts && document.fonts.ready) {
+      document.fonts.ready.then(() => renderCard());
+    }
+
+    meaningToggleBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      if (isModeMenuOpen()) closeModeMenu();
+      toggleMeaning();
+    });
+
+    word1.addEventListener("click", (e) => {
+      e.stopPropagation();
+      if (isModeMenuOpen()) {
+        closeModeMenu();
+        return;
+      }
+      handleSpaceAction();
+    });
+
+    document.getElementById("next-foot-btn").addEventListener("click", (e) => { e.stopPropagation(); if (isModeMenuOpen()) closeModeMenu(); handleSpaceAction(); });
+    document.getElementById("reveal-foot-btn").addEventListener("click", (e) => { e.stopPropagation(); if (isModeMenuOpen()) closeModeMenu(); toggleReveal(); });
+    stopBtn.addEventListener("click", (e) => { e.stopPropagation(); if (isModeMenuOpen()) closeModeMenu(); toggleStop(); });
+    document.getElementById("sound-foot-btn").addEventListener("click", (e) => { e.stopPropagation(); if (isModeMenuOpen()) closeModeMenu(); toggleSound(); });
+    document.getElementById("reset-foot-btn").addEventListener("click", (e) => { e.stopPropagation(); if (isModeMenuOpen()) closeModeMenu(); resetAll(); });
+
+    document.addEventListener("click", (e) => {
+      if (isModeMenuOpen()) {
+        if (!e.target.closest("#mode-dropdown")) closeModeMenu();
+        return;
+      }
+      if (e.target.closest("footer") || e.target.closest(".word-box")) return;
+      handleSpaceAction();
+    });
+
+    document.addEventListener("keydown", (e) => {
+      if (isModeMenuOpen()) {
+        if (e.key === "Escape") {
+          e.preventDefault();
+          closeModeMenu();
+          modeTrigger.blur();
+        }
+        return;
+      }
+      if (e.code === "Space") {
+        e.preventDefault();
+        handleSpaceAction();
+      } else if (e.key === "Enter") {
+        e.preventDefault();
+        toggleReveal();
+      } else if (e.key.toLowerCase() === "p") {
+        toggleStop();
+      } else if (e.key.toLowerCase() === "s") {
+        toggleSound();
+      } else if (e.key.toLowerCase() === "r") {
+        resetAll();
+      }
+    });
+
+    refillPool();
+    resetPairDrawState();
+    enterBlankStandby();
+  </script>
+</body>
+</html>
