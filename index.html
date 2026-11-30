@@ -131,8 +131,6 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      flex-wrap: nowrap;
-      gap: calc(4px * var(--word-scale));
       padding: 12px;
       border-radius: 0;
       background: #000000;
@@ -143,13 +141,41 @@
       --word-scale: 1;
     }
 
-    .word-box.bible-mode {
+    .word-line {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: nowrap;
+      gap: calc(4px * var(--word-scale));
+      z-index: 2;
+    }
+
+    .word-box.bible-mode .word-line {
       gap: calc(2.5px * var(--word-scale));
     }
 
-    .word-box.number-mode,
-    .word-box.pair-mode {
+    .word-box.number-mode .word-line,
+    .word-box.pair-mode .word-line {
       gap: 0;
+    }
+
+    /* Terjemahan Bahasa Tionghoa Tradisional di bawah kata */
+    .meaning-line {
+      position: absolute;
+      left: 24px;
+      right: 24px;
+      bottom: 18px;
+      text-align: center;
+      font-size: clamp(1.15rem, 2.3vw, 2rem);
+      font-weight: 700;
+      color: #94a3b8;
+      letter-spacing: 0.04em;
+      line-height: 1.25;
+      pointer-events: none;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      z-index: 3;
     }
 
     .word-box:hover {
@@ -501,22 +527,23 @@
       font-weight: 700;
     }
 
-    .quiz-launch-btn {
-      background: rgba(56, 189, 248, 0.14);
-      border: 1px solid rgba(56, 189, 248, 0.45);
-      color: var(--accent);
+    .meaning-toggle-btn {
+      background: rgba(148, 163, 184, 0.14);
+      border: 1px solid rgba(148, 163, 184, 0.4);
+      color: var(--muted);
       border-radius: 6px;
       padding: 4px 11px;
       font-size: 0.88rem;
       font-weight: 700;
       cursor: pointer;
       white-space: nowrap;
-      transition: background-color 0.15s ease, color 0.15s ease;
+      transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
     }
 
-    .quiz-launch-btn:hover {
-      background: var(--accent);
-      color: #06101f;
+    .meaning-toggle-btn.active {
+      background: rgba(52, 211, 153, 0.16);
+      border-color: rgba(52, 211, 153, 0.55);
+      color: var(--playful);
     }
 
     kbd {
@@ -526,377 +553,6 @@
       padding: 2px 8px;
       color: var(--text);
       font-family: monospace;
-    }
-
-    /* ============================================================
-       Layar Kuis Langsung Kahoot (Host & HP Peserta)
-       ============================================================ */
-    .quiz-overlay {
-      position: fixed;
-      inset: 0;
-      z-index: 100;
-      background: #060b14;
-      color: var(--text);
-      display: none;
-      flex-direction: column;
-      cursor: default;
-      overflow-y: auto;
-    }
-
-    .quiz-overlay.open {
-      display: flex;
-    }
-
-    .quiz-topbar {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 12px;
-      padding: 12px 20px;
-      background: #0b1322;
-      border-bottom: 1px solid rgba(255, 255, 255, 0.14);
-      flex-wrap: wrap;
-    }
-
-    .quiz-brand {
-      font-weight: 900;
-      font-size: 1.1rem;
-      color: var(--accent);
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
-
-    .quiz-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      padding: 4px 12px;
-      border-radius: 999px;
-      background: rgba(255, 255, 255, 0.08);
-      font-size: 0.88rem;
-      font-weight: 700;
-      color: var(--text);
-    }
-
-    .quiz-btn {
-      background: var(--accent);
-      color: #06101f;
-      border: none;
-      border-radius: 10px;
-      padding: 10px 20px;
-      font-size: 1rem;
-      font-weight: 800;
-      cursor: pointer;
-      touch-action: manipulation;
-      -webkit-tap-highlight-color: transparent;
-      transition: transform 0.12s ease, opacity 0.15s ease, background-color 0.15s ease;
-    }
-
-    .quiz-btn:hover {
-      opacity: 0.92;
-    }
-
-    .quiz-btn:active {
-      transform: scale(0.98);
-    }
-
-    .quiz-btn.secondary {
-      background: rgba(255, 255, 255, 0.12);
-      color: var(--text);
-    }
-
-    .quiz-btn.success {
-      background: var(--playful);
-      color: #052016;
-    }
-
-    .quiz-btn.warn {
-      background: var(--warn);
-      color: #1c1205;
-    }
-
-    .quiz-btn:disabled {
-      opacity: 0.45;
-      cursor: not-allowed;
-    }
-
-    .quiz-body {
-      flex: 1;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      padding: 16px 22px;
-      gap: 16px;
-      width: 100%;
-      max-width: 1320px;
-      margin: 0 auto;
-    }
-
-    .quiz-card {
-      width: 100%;
-      background: #0b1322;
-      border: 2px solid rgba(255, 255, 255, 0.18);
-      border-radius: 18px;
-      padding: 24px;
-      display: flex;
-      flex-direction: column;
-      gap: 18px;
-    }
-
-    .quiz-input {
-      width: 100%;
-      background: #050a14;
-      color: var(--text);
-      border: 2px solid rgba(255, 255, 255, 0.22);
-      border-radius: 10px;
-      padding: 12px 14px;
-      font-size: 1rem;
-      font-weight: 600;
-      outline: none;
-      user-select: text;
-    }
-
-    .quiz-input:focus {
-      border-color: var(--accent);
-    }
-
-    .quiz-lobby-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 24px;
-      align-items: center;
-    }
-
-    .qr-box {
-      background: #ffffff;
-      padding: 12px;
-      border-radius: 14px;
-      display: inline-flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 6px;
-      width: fit-content;
-      margin: 0 auto;
-    }
-
-    .qr-box img {
-      width: 180px;
-      height: 180px;
-      display: block;
-    }
-
-    .players-list {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
-      min-height: 60px;
-    }
-
-    .player-chip {
-      background: rgba(56, 189, 248, 0.16);
-      border: 1px solid rgba(56, 189, 248, 0.4);
-      color: var(--text);
-      padding: 7px 14px;
-      border-radius: 999px;
-      font-weight: 700;
-      font-size: 1rem;
-    }
-
-    .host-prompt-box {
-      background: #000000;
-      border: 2px solid rgba(255, 255, 255, 0.25);
-      border-radius: 16px;
-      padding: 20px;
-      text-align: center;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 12px;
-    }
-
-    .host-prompt-sub {
-      color: var(--accent);
-      font-size: clamp(1.4rem, 2.8vw, 2.2rem);
-      font-weight: 900;
-    }
-
-    .visual-emoji {
-      font-size: clamp(3.6rem, 8vw, 6.2rem);
-      line-height: 1.2;
-      letter-spacing: 0.08em;
-    }
-
-    .visual-color-swatch {
-      width: clamp(100px, 14vw, 150px);
-      height: clamp(100px, 14vw, 150px);
-      border-radius: 26px;
-      border: 4px solid rgba(255, 255, 255, 0.55);
-    }
-
-    .player-visual-emoji {
-      font-size: 2.6rem;
-      line-height: 1.25;
-      letter-spacing: 0.06em;
-    }
-
-    .player-visual-swatch {
-      width: 64px;
-      height: 64px;
-      border-radius: 14px;
-      border: 3px solid rgba(255, 255, 255, 0.55);
-      margin: 4px auto 0;
-    }
-
-    /* 4つの選択肢を大きく表示（モニター側） */
-    .choices-grid {
-      flex: 1;
-      min-height: 220px;
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 16px;
-      width: 100%;
-    }
-
-    .choice-tile {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 16px;
-      padding: 24px 28px;
-      border-radius: 18px;
-      font-size: clamp(2rem, 4.2vw, 3.6rem);
-      font-weight: 900;
-      color: #ffffff;
-      border: 3px solid rgba(255, 255, 255, 0.25);
-      cursor: default;
-      text-align: left;
-      transition: transform 0.1s ease, opacity 0.2s ease, border-color 0.2s ease, filter 0.15s ease;
-    }
-
-    .choice-tile.clickable {
-      cursor: pointer;
-      touch-action: manipulation;
-    }
-
-    .choice-tile.clickable:hover {
-      filter: brightness(1.09);
-      border-color: rgba(255, 255, 255, 0.65);
-    }
-
-    .choice-tile.clickable:active {
-      transform: scale(0.98);
-    }
-
-    .choice-tile span {
-      pointer-events: none;
-    }
-
-    .choice-tile.c0 { background: #e11d48; }
-    .choice-tile.c1 { background: #2563eb; }
-    .choice-tile.c2 { background: #d97706; }
-    .choice-tile.c3 { background: #059669; }
-
-    .choice-tile.dimmed {
-      opacity: 0.32;
-    }
-
-    .choice-tile.correct-mark {
-      border-color: #fef08a;
-      box-shadow: 0 0 32px rgba(250, 204, 21, 0.6);
-      transform: scale(1.015);
-    }
-
-    .choice-tile.wrong-mark {
-      opacity: 0.72;
-      border-color: #fb7185;
-      box-shadow: 0 0 24px rgba(251, 113, 133, 0.5);
-    }
-
-    .choice-shape {
-      font-size: 1.05em;
-      opacity: 0.92;
-      flex-shrink: 0;
-    }
-
-    .choice-label {
-      flex: 1;
-      text-align: left;
-      word-break: break-word;
-    }
-
-    .choice-count {
-      background: rgba(0, 0, 0, 0.35);
-      padding: 6px 16px;
-      border-radius: 999px;
-      font-size: 0.52em;
-      flex-shrink: 0;
-    }
-
-    /* スマホ側 4つの回答ボタンを大きく・押しやすく */
-    .player-choices-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 14px;
-      width: 100%;
-      flex: 1;
-      min-height: 320px;
-    }
-
-    .player-choice-btn {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 10px;
-      padding: 20px 12px;
-      min-height: 110px;
-      border-radius: 18px;
-      border: 3px solid rgba(255, 255, 255, 0.28);
-      color: #ffffff;
-      font-size: clamp(1.7rem, 6.8vw, 2.6rem);
-      font-weight: 900;
-      line-height: 1.15;
-      cursor: pointer;
-      text-align: center;
-      word-break: break-word;
-      touch-action: manipulation;
-      -webkit-tap-highlight-color: transparent;
-      appearance: none;
-    }
-
-    .player-choice-btn span {
-      pointer-events: none;
-    }
-
-    .player-choice-btn.c0 { background: #e11d48; }
-    .player-choice-btn.c1 { background: #2563eb; }
-    .player-choice-btn.c2 { background: #d97706; }
-    .player-choice-btn.c3 { background: #059669; }
-
-    .player-choice-btn:active {
-      transform: scale(0.96);
-    }
-
-    .player-result-banner {
-      width: 100%;
-      border-radius: 18px;
-      padding: 32px 20px;
-      text-align: center;
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-    }
-
-    .player-result-banner.win {
-      background: linear-gradient(135deg, #059669, #10b981);
-      color: #ecfdf5;
-    }
-
-    .player-result-banner.lose {
-      background: linear-gradient(135deg, #be123c, #e11d48);
-      color: #fff1f2;
     }
 
     @media (max-width: 768px) {
@@ -910,6 +566,13 @@
 
       .word-box {
         padding: 8px;
+      }
+
+      .meaning-line {
+        bottom: 10px;
+        left: 12px;
+        right: 12px;
+        font-size: clamp(0.95rem, 4vw, 1.35rem);
       }
 
       .paused-badge {
@@ -964,21 +627,6 @@
         padding: 1px 5px;
         font-size: 0.72rem;
       }
-
-      .quiz-lobby-grid,
-      .choices-grid {
-        grid-template-columns: 1fr;
-      }
-
-      .quiz-body {
-        padding: 12px;
-        gap: 12px;
-      }
-
-      .player-choices-grid {
-        grid-template-columns: 1fr 1fr;
-        gap: 10px;
-      }
     }
   </style>
 </head>
@@ -999,68 +647,29 @@
     </div>
 
     <div class="mode-wrap" onclick="event.stopPropagation()">
-      <label for="mode-select">Tahap:</label>
-      <select id="mode-select" class="mode-select" aria-label="Tahap">
-        <option value="" selected>Pilih tahap...</option>
-        <option value="verbs">1. Kata Kerja (5d)</option>
-        <option value="nouns">2. Kata Benda (5d)</option>
-        <option value="greetings">3. Salam & Respons (5d)</option>
-        <option value="sentences">4. Buat Kalimat (10d)</option>
-        <option value="numbers_1_9">5. Angka 1–9 (5d)</option>
-        <option value="numbers_tens">6. Angka 10–100 (10d)</option>
-        <option value="numbers_1_100">7. Angka 1–100 Acak (10d)</option>
-        <option value="hebrew_bible">8. Alkitab Ibrani (7d)</option>
-        <option value="greek_scriptures">9. Kitab Yunani (7d)</option>
-        <option value="chapters_verses">10. Pasal & Ayat (10d)</option>
+      <label for="mode-select">步驟：</label>
+      <select id="mode-select" class="mode-select" aria-label="步驟">
+        <option value="" selected>請選擇步驟...</option>
+        <option value="verbs">1. 動詞 (5秒)</option>
+        <option value="nouns">2. 名詞 (5秒)</option>
+        <option value="greetings">3. 問候與回應 (5秒)</option>
+        <option value="sentences">4. 造句練習 (10秒)</option>
+        <option value="numbers_1_9">5. 數字 1–9 (5秒)</option>
+        <option value="numbers_tens">6. 數字 10–100 (10秒)</option>
+        <option value="numbers_1_100">7. 數字 1–100 隨機 (10秒)</option>
+        <option value="hebrew_bible">8. 希伯來語聖經 (7秒)</option>
+        <option value="greek_scriptures">9. 希臘語聖經 (7秒)</option>
+        <option value="chapters_verses">10. 經文章節 (10秒)</option>
       </select>
-      <button id="quiz-open-btn" type="button" class="quiz-launch-btn">Kuis (Kahoot)</button>
+      <button id="meaning-toggle-btn" type="button" class="meaning-toggle-btn">中文翻譯：關</button>
     </div>
   </footer>
-
-  <!-- Overlay Kuis Kahoot -->
-  <div id="quiz-overlay" class="quiz-overlay" onclick="event.stopPropagation()">
-    <div class="quiz-topbar">
-      <div class="quiz-brand">
-        <span id="quiz-brand-title">Kuis Bahasa Indonesia</span>
-        <span id="quiz-status-pill" class="quiz-pill">Pengaturan</span>
-      </div>
-      <div style="display:flex; gap:10px; align-items:center;">
-        <button id="quiz-close-btn" type="button" class="quiz-btn secondary">Kembali ke Latihan</button>
-      </div>
-    </div>
-    <div id="quiz-body" class="quiz-body"></div>
-  </div>
 
   <script>
     const SHORT_TIME_LIMIT_MS = 5000;
     const BIBLE_BOOK_TIME_LIMIT_MS = 7000;
     const LONG_TIME_LIMIT_MS = 10000;
     const SEGMENT_COUNT = 360;
-
-    // URL Publik untuk tautan LINE & QR Code
-    const PUBLIC_BASE_URL = "https://nikai-japanese.github.io/indo/";
-
-    // Tempel URL Firebase Realtime Database di sini jika ingin tersimpan permanen
-    const FIREBASE_DB_URL = "";
-
-    // Daftar nama siswa (urut abjad A-Z)
-    const STUDENT_NAMES = [
-      "Haru",
-      "Kim",
-      "Koko",
-      "Mawar",
-      "Melati",
-      "Nora",
-      "Olivia",
-      "Puni",
-      "Samuel",
-      "Sara",
-      "Suli",
-      "Vika",
-      "Yani",
-      "Yiling",
-      "Yolan"
-    ];
 
     // Judul tahap dalam bahasa Indonesia
     const MODE_LABELS_ID = {
@@ -1078,190 +687,184 @@
 
     // 1. Kata Kerja (5d)
     const VERB_ITEMS = [
-      { word: "baca",   blank: 1, showBlank: true },
-      { word: "lihat",  blank: 2, showBlank: true },
-      { word: "dengar", blank: 2, showBlank: true },
-      { word: "bicara", blank: 2, showBlank: true },
-      { word: "datang", blank: 2, showBlank: true }
+      { word: "baca",   showBlank: true, meaning: "讀 / 閱讀" },
+      { word: "lihat",  showBlank: true, meaning: "看" },
+      { word: "dengar", showBlank: true, meaning: "聽" },
+      { word: "bicara", showBlank: true, meaning: "說 / 說話" },
+      { word: "datang", showBlank: true, meaning: "來" }
     ];
 
     // 2. Kata Benda (5d)
     const NOUN_ITEMS = [
-      { word: "ayat",    blank: 1, showBlank: true },
-      { word: "brosur",  blank: 2, showBlank: true },
-      { word: "risalah", blank: 3, showBlank: true },
-      { word: "rumah",   blank: 2, showBlank: true },
-      { word: "nama",    blank: 1, showBlank: true }
+      { word: "ayat",    showBlank: true, meaning: "經文" },
+      { word: "brosur",  showBlank: true, meaning: "冊子" },
+      { word: "risalah", showBlank: true, meaning: "傳單" },
+      { word: "rumah",   showBlank: true, meaning: "家 / 房子" },
+      { word: "nama",    showBlank: true, meaning: "名字" }
     ];
 
     // 3. Salam & Respons (5d)
     const GREETING_ITEMS = [
-      { word: "Halo",         blank: 1, showBlank: true },
-      { word: "Permisi",      blank: 3, showBlank: true },
-      { word: "Maaf",         blank: 1, showBlank: true },
-      { word: "Silakan",      blank: 2, showBlank: true },
-      { word: "Baik",         blank: 1, showBlank: true },
-      { word: "Betul",        blank: 2, showBlank: true },
-      { word: "Terima kasih", blank: 4, showBlank: true },
-      { word: "Sama-sama",    blank: 6, showBlank: true },
-      { word: "Apa kabar",    blank: 5, showBlank: true },
-      { word: "Selamat pagi", blank: 2, showBlank: true }
+      { word: "Halo",         showBlank: true, meaning: "你好 / 哈囉" },
+      { word: "Permisi",      showBlank: true, meaning: "不好意思 / 打擾一下" },
+      { word: "Maaf",         showBlank: true, meaning: "對不起 / 抱歉" },
+      { word: "Silakan",      showBlank: true, meaning: "請" },
+      { word: "Baik",         showBlank: true, meaning: "好的 / 我很好" },
+      { word: "Betul",        showBlank: true, meaning: "沒錯 / 對的" },
+      { word: "Terima kasih", showBlank: true, meaning: "謝謝" },
+      { word: "Sama-sama",    showBlank: true, meaning: "不客氣" },
+      { word: "Apa kabar",    showBlank: true, meaning: "你好嗎" },
+      { word: "Selamat pagi", showBlank: true, meaning: "早安" }
     ];
 
     // 4. Buat Kalimat - 2 Kata (10d)
     const SENTENCE_ITEMS = [
-      { pair: ["mau",   "baca"] },
-      { pair: ["bisa",  "baca"] },
-      { pair: ["boleh", "baca"] },
-      { pair: ["saya",  "baca"] },
-      { pair: ["mau",   "lihat"] },
-      { pair: ["bisa",  "lihat"] },
-      { pair: ["boleh", "lihat"] },
-      { pair: ["mau",   "dengar"] },
-      { pair: ["bisa",  "dengar"] },
-      { pair: ["saya",  "dengar"] },
-      { pair: ["mau",   "bicara"] },
-      { pair: ["bisa",  "bicara"] },
-      { pair: ["boleh", "bicara"] },
-      { pair: ["mau",   "datang"] },
-      { pair: ["bisa",  "datang"] },
-      { pair: ["boleh", "datang"] },
-      { pair: ["baca",  "ayat"] },
-      { pair: ["lihat", "ayat"] },
-      { pair: ["ini",   "brosur"] },
-      { pair: ["baca",  "brosur"] },
-      { pair: ["ini",   "risalah"] },
-      { pair: ["baca",  "risalah"] },
-      { pair: ["datang", "rumah"] },
-      { pair: ["nama",  "saya"] }
+      { pair: ["mau",   "baca"],    meaning: "想讀" },
+      { pair: ["bisa",  "baca"],    meaning: "會讀 / 能讀" },
+      { pair: ["boleh", "baca"],    meaning: "可以讀" },
+      { pair: ["saya",  "baca"],    meaning: "我讀" },
+      { pair: ["mau",   "lihat"],   meaning: "想看" },
+      { pair: ["bisa",  "lihat"],   meaning: "看得到 / 能看" },
+      { pair: ["boleh", "lihat"],   meaning: "可以看" },
+      { pair: ["mau",   "dengar"],  meaning: "想聽" },
+      { pair: ["bisa",  "dengar"],  meaning: "聽得到 / 能聽" },
+      { pair: ["saya",  "dengar"],  meaning: "我聽" },
+      { pair: ["mau",   "bicara"],  meaning: "想說" },
+      { pair: ["bisa",  "bicara"],  meaning: "會說 / 能說" },
+      { pair: ["boleh", "bicara"],  meaning: "可以說" },
+      { pair: ["mau",   "datang"],  meaning: "想來" },
+      { pair: ["bisa",  "datang"],  meaning: "能來" },
+      { pair: ["boleh", "datang"],  meaning: "可以來" },
+      { pair: ["baca",  "ayat"],    meaning: "讀經文" },
+      { pair: ["lihat", "ayat"],    meaning: "看經文" },
+      { pair: ["ini",   "brosur"],  meaning: "這是冊子" },
+      { pair: ["baca",  "brosur"],  meaning: "讀冊子" },
+      { pair: ["ini",   "risalah"], meaning: "這是傳單" },
+      { pair: ["baca",  "risalah"], meaning: "讀傳單" },
+      { pair: ["datang", "rumah"],  meaning: "來家裡" },
+      { pair: ["nama",  "saya"],    meaning: "我的名字" }
     ].map((item) => ({
       word: `${item.pair[0]} + ${item.pair[1]}`,
       pair: item.pair,
-      blank: -1,
+      meaning: item.meaning,
       showBlank: false
     }));
 
     // 5. Angka 1–9 (5d)
     const NUMBERS_1_9_ITEMS = Array.from({ length: 9 }, (_, i) => ({
       word: String(i + 1),
-      num: i + 1,
-      blank: -1,
       showBlank: false
     }));
 
     // 6. Angka 10–100 (10d)
     const NUMBERS_TENS_ITEMS = Array.from({ length: 10 }, (_, i) => ({
       word: String((i + 1) * 10),
-      num: (i + 1) * 10,
-      blank: -1,
       showBlank: false
     }));
 
     // 7. Angka 1–100 Acak (10d)
     const NUMBERS_1_100_ITEMS = Array.from({ length: 100 }, (_, i) => ({
       word: String(i + 1),
-      num: i + 1,
-      blank: -1,
       showBlank: false
     }));
 
     // 8. Alkitab Ibrani (7d)
     const HEBREW_BIBLE_ITEMS = [
-      { word: "Kejadian",     blank: 2, showBlank: true },
-      { word: "Keluaran",     blank: 3, showBlank: true },
-      { word: "Imamat",       blank: 2, showBlank: true },
-      { word: "Bilangan",     blank: 3, showBlank: true },
-      { word: "Ulangan",      blank: 2, showBlank: true },
-      { word: "Yosua",        blank: 2, showBlank: true },
-      { word: "Hakim-hakim",  blank: 2, showBlank: true },
-      { word: "Rut",          blank: 1, showBlank: true },
-      { word: "1 Samuel",     blank: 4, showBlank: true },
-      { word: "2 Samuel",     blank: 4, showBlank: true },
-      { word: "1 Raja-raja",  blank: 4, showBlank: true },
-      { word: "2 Raja-raja",  blank: 4, showBlank: true },
-      { word: "1 Tawarikh",   blank: 4, showBlank: true },
-      { word: "2 Tawarikh",   blank: 4, showBlank: true },
-      { word: "Ezra",         blank: 1, showBlank: true },
-      { word: "Nehemia",      blank: 3, showBlank: true },
-      { word: "Ester",        blank: 2, showBlank: true },
-      { word: "Ayub",         blank: 2, showBlank: true },
-      { word: "Mazmur",       blank: 2, showBlank: true },
-      { word: "Amsal",        blank: 2, showBlank: true },
-      { word: "Pengkhotbah",  blank: 4, showBlank: true },
-      { word: "Kidung Agung", blank: 3, showBlank: true },
-      { word: "Yesaya",       blank: 2, showBlank: true },
-      { word: "Yeremia",      blank: 3, showBlank: true },
-      { word: "Ratapan",      blank: 3, showBlank: true },
-      { word: "Yehezkiel",    blank: 3, showBlank: true },
-      { word: "Daniel",       blank: 2, showBlank: true },
-      { word: "Hosea",        blank: 2, showBlank: true },
-      { word: "Yoel",         blank: 2, showBlank: true },
-      { word: "Amos",         blank: 2, showBlank: true },
-      { word: "Obaja",        blank: 2, showBlank: true },
-      { word: "Yunus",        blank: 2, showBlank: true },
-      { word: "Mikha",        blank: 2, showBlank: true },
-      { word: "Nahum",        blank: 2, showBlank: true },
-      { word: "Habakuk",      blank: 3, showBlank: true },
-      { word: "Zefanya",      blank: 3, showBlank: true },
-      { word: "Hagai",        blank: 2, showBlank: true },
-      { word: "Zakharia",     blank: 3, showBlank: true },
-      { word: "Maleakhi",     blank: 3, showBlank: true }
+      { word: "Kejadian",     showBlank: true, meaning: "創世記" },
+      { word: "Keluaran",     showBlank: true, meaning: "出埃及記" },
+      { word: "Imamat",       showBlank: true, meaning: "利未記" },
+      { word: "Bilangan",     showBlank: true, meaning: "民數記" },
+      { word: "Ulangan",      showBlank: true, meaning: "申命記" },
+      { word: "Yosua",        showBlank: true, meaning: "約書亞記" },
+      { word: "Hakim-hakim",  showBlank: true, meaning: "士師記" },
+      { word: "Rut",          showBlank: true, meaning: "路得記" },
+      { word: "1 Samuel",     showBlank: true, meaning: "撒母耳記上" },
+      { word: "2 Samuel",     showBlank: true, meaning: "撒母耳記下" },
+      { word: "1 Raja-raja",  showBlank: true, meaning: "列王紀上" },
+      { word: "2 Raja-raja",  showBlank: true, meaning: "列王紀下" },
+      { word: "1 Tawarikh",   showBlank: true, meaning: "歷代志上" },
+      { word: "2 Tawarikh",   showBlank: true, meaning: "歷代志下" },
+      { word: "Ezra",         showBlank: true, meaning: "以斯拉記" },
+      { word: "Nehemia",      showBlank: true, meaning: "尼希米記" },
+      { word: "Ester",        showBlank: true, meaning: "以斯帖記" },
+      { word: "Ayub",         showBlank: true, meaning: "約伯記" },
+      { word: "Mazmur",       showBlank: true, meaning: "詩篇" },
+      { word: "Amsal",        showBlank: true, meaning: "箴言" },
+      { word: "Pengkhotbah",  showBlank: true, meaning: "傳道書" },
+      { word: "Kidung Agung", showBlank: true, meaning: "雅歌" },
+      { word: "Yesaya",       showBlank: true, meaning: "以賽亞書" },
+      { word: "Yeremia",      showBlank: true, meaning: "耶利米書" },
+      { word: "Ratapan",      showBlank: true, meaning: "耶利米哀歌" },
+      { word: "Yehezkiel",    showBlank: true, meaning: "以西結書" },
+      { word: "Daniel",       showBlank: true, meaning: "但以理書" },
+      { word: "Hosea",        showBlank: true, meaning: "何西阿書" },
+      { word: "Yoel",         showBlank: true, meaning: "約珥書" },
+      { word: "Amos",         showBlank: true, meaning: "阿摩司書" },
+      { word: "Obaja",        showBlank: true, meaning: "俄巴底亞書" },
+      { word: "Yunus",        showBlank: true, meaning: "約拿書" },
+      { word: "Mikha",        showBlank: true, meaning: "彌迦書" },
+      { word: "Nahum",        showBlank: true, meaning: "那鴻書" },
+      { word: "Habakuk",      showBlank: true, meaning: "哈巴谷書" },
+      { word: "Zefanya",      showBlank: true, meaning: "西番雅書" },
+      { word: "Hagai",        showBlank: true, meaning: "哈該書" },
+      { word: "Zakharia",     showBlank: true, meaning: "撒迦利亞書" },
+      { word: "Maleakhi",     showBlank: true, meaning: "瑪拉基書" }
     ];
 
     // 9. Kitab Yunani (7d)
     const GREEK_SCRIPTURES_ITEMS = [
-      { word: "Matius",       blank: 2, showBlank: true },
-      { word: "Markus",       blank: 2, showBlank: true },
-      { word: "Lukas",        blank: 2, showBlank: true },
-      { word: "Yohanes",      blank: 3, showBlank: true },
-      { word: "Kisah",        blank: 2, showBlank: true },
-      { word: "Roma",         blank: 2, showBlank: true },
-      { word: "1 Korintus",   blank: 4, showBlank: true },
-      { word: "2 Korintus",   blank: 4, showBlank: true },
-      { word: "Galatia",      blank: 3, showBlank: true },
-      { word: "Efesus",       blank: 2, showBlank: true },
-      { word: "Filipi",       blank: 2, showBlank: true },
-      { word: "Kolose",       blank: 2, showBlank: true },
-      { word: "1 Tesalonika", blank: 4, showBlank: true },
-      { word: "2 Tesalonika", blank: 4, showBlank: true },
-      { word: "1 Timotius",   blank: 4, showBlank: true },
-      { word: "2 Timotius",   blank: 4, showBlank: true },
-      { word: "Titus",        blank: 2, showBlank: true },
-      { word: "Filemon",      blank: 3, showBlank: true },
-      { word: "Ibrani",       blank: 2, showBlank: true },
-      { word: "Yakobus",      blank: 3, showBlank: true },
-      { word: "1 Petrus",     blank: 4, showBlank: true },
-      { word: "2 Petrus",     blank: 4, showBlank: true },
-      { word: "1 Yohanes",    blank: 4, showBlank: true },
-      { word: "2 Yohanes",    blank: 4, showBlank: true },
-      { word: "3 Yohanes",    blank: 4, showBlank: true },
-      { word: "Yudas",        blank: 2, showBlank: true },
-      { word: "Wahyu",        blank: 2, showBlank: true }
+      { word: "Matius",       showBlank: true, meaning: "馬太福音" },
+      { word: "Markus",       showBlank: true, meaning: "馬可福音" },
+      { word: "Lukas",        showBlank: true, meaning: "路加福音" },
+      { word: "Yohanes",      showBlank: true, meaning: "約翰福音" },
+      { word: "Kisah",        showBlank: true, meaning: "使徒行傳" },
+      { word: "Roma",         showBlank: true, meaning: "羅馬書" },
+      { word: "1 Korintus",   showBlank: true, meaning: "哥林多前書" },
+      { word: "2 Korintus",   showBlank: true, meaning: "哥林多後書" },
+      { word: "Galatia",      showBlank: true, meaning: "加拉太書" },
+      { word: "Efesus",       showBlank: true, meaning: "以弗所書" },
+      { word: "Filipi",       showBlank: true, meaning: "腓立比書" },
+      { word: "Kolose",       showBlank: true, meaning: "歌羅西書" },
+      { word: "1 Tesalonika", showBlank: true, meaning: "帖撒羅尼迦前書" },
+      { word: "2 Tesalonika", showBlank: true, meaning: "帖撒羅尼迦後書" },
+      { word: "1 Timotius",   showBlank: true, meaning: "提摩太前書" },
+      { word: "2 Timotius",   showBlank: true, meaning: "提摩太後書" },
+      { word: "Titus",        showBlank: true, meaning: "提多書" },
+      { word: "Filemon",      showBlank: true, meaning: "腓利門書" },
+      { word: "Ibrani",       showBlank: true, meaning: "希伯來書" },
+      { word: "Yakobus",      showBlank: true, meaning: "雅各書" },
+      { word: "1 Petrus",     showBlank: true, meaning: "彼得前書" },
+      { word: "2 Petrus",     showBlank: true, meaning: "彼得後書" },
+      { word: "1 Yohanes",    showBlank: true, meaning: "約翰一書" },
+      { word: "2 Yohanes",    showBlank: true, meaning: "約翰二書" },
+      { word: "3 Yohanes",    showBlank: true, meaning: "約翰三書" },
+      { word: "Yudas",        showBlank: true, meaning: "猶大書" },
+      { word: "Wahyu",        showBlank: true, meaning: "啟示錄" }
     ];
 
     // 10. Pasal & Ayat (10d)
     const CHAPTERS_VERSES_ITEMS = [
-      "Kejadian 1:1",
-      "Keluaran 3:14",
-      "Keluaran 20:13",
-      "Imamat 19:18",
-      "Ulangan 6:5",
-      "Yosua 24:15",
-      "Mazmur 23:1",
-      "Mazmur 37:29",
-      "Mazmur 83:18",
-      "Amsal 3:5",
-      "Matius 5:3",
-      "Matius 6:9",
-      "Matius 24:14",
-      "Matius 28:19",
-      "Yohanes 3:16",
-      "Yohanes 14:6",
-      "Yohanes 17:3",
-      "Kisah 20:35",
-      "Roma 6:23",
-      "Wahyu 21:4"
-    ].map((word) => ({ word, blank: -1, showBlank: false }));
+      { word: "Kejadian 1:1",   meaning: "創世記 1:1" },
+      { word: "Keluaran 3:14",  meaning: "出埃及記 3:14" },
+      { word: "Keluaran 20:13", meaning: "出埃及記 20:13" },
+      { word: "Imamat 19:18",   meaning: "利未記 19:18" },
+      { word: "Ulangan 6:5",    meaning: "申命記 6:5" },
+      { word: "Yosua 24:15",    meaning: "約書亞記 24:15" },
+      { word: "Mazmur 23:1",    meaning: "詩篇 23:1" },
+      { word: "Mazmur 37:29",   meaning: "詩篇 37:29" },
+      { word: "Mazmur 83:18",   meaning: "詩篇 83:18" },
+      { word: "Amsal 3:5",      meaning: "箴言 3:5" },
+      { word: "Matius 5:3",     meaning: "馬太福音 5:3" },
+      { word: "Matius 6:9",     meaning: "馬太福音 6:9" },
+      { word: "Matius 24:14",   meaning: "馬太福音 24:14" },
+      { word: "Matius 28:19",   meaning: "馬太福音 28:19" },
+      { word: "Yohanes 3:16",   meaning: "約翰福音 3:16" },
+      { word: "Yohanes 14:6",   meaning: "約翰福音 14:6" },
+      { word: "Yohanes 17:3",   meaning: "約翰福音 17:3" },
+      { word: "Kisah 20:35",    meaning: "使徒行傳 20:35" },
+      { word: "Roma 6:23",      meaning: "羅馬書 6:23" },
+      { word: "Wahyu 21:4",     meaning: "啟示錄 21:4" }
+    ].map((item) => ({ word: item.word, meaning: item.meaning, showBlank: false }));
 
     const MODE_ITEMS = {
       verbs: VERB_ITEMS,
@@ -1276,149 +879,9 @@
       chapters_verses: CHAPTERS_VERSES_ITEMS
     };
 
-    /* ============================================================
-       Bank Soal Khusus Kahoot (3 Kategori, Masing-masing 5 Soal)
-       ============================================================ */
-    const KAHOOT_CATEGORIES = {
-      what: {
-        label: "1. Apa ini? (5 soal)",
-        questions: [
-          {
-            promptId: "Apa ini?",
-            promptZh: "這是什麼？",
-            visualType: "emoji",
-            visualValue: "📚",
-            answer: "buku",
-            choices: ["buku", "rumah", "kursi", "mobil"]
-          },
-          {
-            promptId: "Apa ini?",
-            promptZh: "這是什麼？",
-            visualType: "emoji",
-            visualValue: "🏠",
-            answer: "rumah",
-            choices: ["rumah", "buku", "meja", "pintu"]
-          },
-          {
-            promptId: "Apa ini?",
-            promptZh: "這是什麼？",
-            visualType: "emoji",
-            visualValue: "🪑",
-            answer: "kursi",
-            choices: ["kursi", "meja", "tas", "kunci"]
-          },
-          {
-            promptId: "Apa ini?",
-            promptZh: "這是什麼？",
-            visualType: "emoji",
-            visualValue: "🚗",
-            answer: "mobil",
-            choices: ["mobil", "sepeda", "rumah", "buku"]
-          },
-          {
-            promptId: "Apa ini?",
-            promptZh: "這是什麼？",
-            visualType: "emoji",
-            visualValue: "🍎",
-            answer: "apel",
-            choices: ["apel", "pisang", "air", "roti"]
-          }
-        ]
-      },
-      color: {
-        label: "2. Apa warna ini? (5 soal)",
-        questions: [
-          {
-            promptId: "Apa warna ini?",
-            promptZh: "這是什麼顏色？",
-            visualType: "color",
-            visualValue: "#ef4444",
-            answer: "merah",
-            choices: ["merah", "biru", "kuning", "hijau"]
-          },
-          {
-            promptId: "Apa warna ini?",
-            promptZh: "這是什麼顏色？",
-            visualType: "color",
-            visualValue: "#3b82f6",
-            answer: "biru",
-            choices: ["biru", "merah", "hijau", "putih"]
-          },
-          {
-            promptId: "Apa warna ini?",
-            promptZh: "這是什麼顏色？",
-            visualType: "color",
-            visualValue: "#facc15",
-            answer: "kuning",
-            choices: ["kuning", "merah", "biru", "hitam"]
-          },
-          {
-            promptId: "Apa warna ini?",
-            promptZh: "這是什麼顏色？",
-            visualType: "color",
-            visualValue: "#22c55e",
-            answer: "hijau",
-            choices: ["hijau", "kuning", "biru", "putih"]
-          },
-          {
-            promptId: "Apa warna ini?",
-            promptZh: "這是什麼顏色？",
-            visualType: "color",
-            visualValue: "#ffffff",
-            answer: "putih",
-            choices: ["putih", "hitam", "merah", "kuning"]
-          }
-        ]
-      },
-      count: {
-        label: "3. Ada berapa ini? (5 soal)",
-        questions: [
-          {
-            promptId: "Ada berapa ini?",
-            promptZh: "這有幾個？",
-            visualType: "emoji",
-            visualValue: "📚 📚",
-            answer: "dua",
-            choices: ["satu", "dua", "tiga", "empat"]
-          },
-          {
-            promptId: "Ada berapa ini?",
-            promptZh: "這有幾個？",
-            visualType: "emoji",
-            visualValue: "🍎 🍎 🍎",
-            answer: "tiga",
-            choices: ["dua", "tiga", "empat", "lima"]
-          },
-          {
-            promptId: "Ada berapa ini?",
-            promptZh: "這有幾個？",
-            visualType: "emoji",
-            visualValue: "⭐ ⭐ ⭐ ⭐ ⭐",
-            answer: "lima",
-            choices: ["tiga", "empat", "lima", "enam"]
-          },
-          {
-            promptId: "Ada berapa ini?",
-            promptZh: "這有幾個？",
-            visualType: "emoji",
-            visualValue: "🌸 🌸 🌸\n🌸 🌸 🌸",
-            answer: "enam",
-            choices: ["empat", "lima", "enam", "tujuh"]
-          },
-          {
-            promptId: "Ada berapa ini?",
-            promptZh: "這有幾個？",
-            visualType: "emoji",
-            visualValue: "🎈 🎈 🎈 🎈\n🎈 🎈 🎈 🎈",
-            answer: "delapan",
-            choices: ["enam", "tujuh", "delapan", "sembilan"]
-          }
-        ]
-      }
-    };
-
     let selectedMode = "";
     let soundOn = true;
+    let showMeaning = false;
     let isSpinning = false;
     let isPaused = true;
     let isBlankStandby = true;
@@ -1432,12 +895,14 @@
     let lastLitCount = 0;
     let pool = [];
     let current1 = null;
+    let currentBlanks = [];
     let audioCtx = null;
 
     const stopBtn = document.getElementById("stop-foot-btn");
     const stopLabel = document.getElementById("stop-label");
     const spaceActionLabel = document.getElementById("space-action-label");
     const soundLabel = document.getElementById("sound-label");
+    const meaningToggleBtn = document.getElementById("meaning-toggle-btn");
     const modeSelect = document.getElementById("mode-select");
     const card1 = document.getElementById("card-1");
     const word1 = document.getElementById("word-1");
@@ -1492,6 +957,27 @@
 
     function getActiveModeLabelId() {
       return hasValidMode() ? (MODE_LABELS_ID[selectedMode] || "") : "";
+    }
+
+    // Pilih 1 atau 2 posisi huruf secara acak untuk dijadikan bagian kosong
+    function pickRandomBlanks(word) {
+      const chars = [...(word || "")];
+      const letterIndices = [];
+      for (let i = 0; i < chars.length; i++) {
+        if (/[a-zA-Z]/.test(chars[i])) {
+          letterIndices.push(i);
+        }
+      }
+      if (letterIndices.length === 0) return [];
+      const maxBlanks = letterIndices.length >= 4 ? 2 : 1;
+      const count = maxBlanks === 2 && Math.random() < 0.5 ? 2 : 1;
+
+      const shuffled = [...letterIndices];
+      for (let i = shuffled.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+      }
+      return shuffled.slice(0, count).sort((a, b) => a - b);
     }
 
     function createLaneContainer(cardEl, wordEl) {
@@ -1663,20 +1149,20 @@
       word1.classList.toggle("bible-mode", !isStandby && isBibleTextMode());
     }
 
-    function measureContentFits(container) {
-      const boxRect = container.getBoundingClientRect();
+    function measureContentFits(boxContainer, lineContainer) {
+      const boxRect = boxContainer.getBoundingClientRect();
       if (boxRect.width <= 0 || boxRect.height <= 0) return true;
 
       const mobile = isMobileViewport();
       const sideMargin = Math.max(mobile ? 12 : 24, boxRect.width * 0.04);
-      const vMargin = Math.max(mobile ? 28 : 40, boxRect.height * 0.13);
+      const vMargin = Math.max(mobile ? 34 : 52, boxRect.height * 0.14);
 
       const safeLeft = boxRect.left + sideMargin;
       const safeRight = boxRect.right - sideMargin;
       const safeTop = boxRect.top + vMargin;
       const safeBottom = boxRect.bottom - vMargin;
 
-      const children = [...container.children];
+      const children = [...lineContainer.children];
       if (children.length === 0) return true;
 
       let minL = Infinity;
@@ -1698,31 +1184,31 @@
       return minL >= safeLeft && maxR <= safeRight && minT >= safeTop && maxB <= safeBottom;
     }
 
-    function fitSingleLine(container) {
-      if (container.clientWidth <= 0 || container.clientHeight <= 0) return;
-      if (container.children.length === 0) return;
+    function fitSingleLine(boxContainer, lineContainer) {
+      if (boxContainer.clientWidth <= 0 || boxContainer.clientHeight <= 0) return;
+      if (lineContainer.children.length === 0) return;
 
       let lo = 0.05;
       let hi = 16.0;
 
-      container.style.setProperty("--word-scale", hi.toFixed(3));
-      while (measureContentFits(container) && hi < 64) {
+      boxContainer.style.setProperty("--word-scale", hi.toFixed(3));
+      while (measureContentFits(boxContainer, lineContainer) && hi < 64) {
         lo = hi;
         hi *= 2;
-        container.style.setProperty("--word-scale", hi.toFixed(3));
+        boxContainer.style.setProperty("--word-scale", hi.toFixed(3));
       }
 
       for (let i = 0; i < 24; i++) {
         const mid = (lo + hi) * 0.5;
-        container.style.setProperty("--word-scale", mid.toFixed(3));
-        if (measureContentFits(container)) {
+        boxContainer.style.setProperty("--word-scale", mid.toFixed(3));
+        if (measureContentFits(boxContainer, lineContainer)) {
           lo = mid;
         } else {
           hi = mid;
         }
       }
 
-      container.style.setProperty("--word-scale", lo.toFixed(3));
+      boxContainer.style.setProperty("--word-scale", lo.toFixed(3));
     }
 
     function renderBlankScreen(container) {
@@ -1735,13 +1221,16 @@
       container.innerHTML = "";
       if (!modeLabelId) return;
 
+      const line = document.createElement("div");
+      line.className = "word-line";
       const titleEl = document.createElement("div");
       titleEl.className = "mode-title";
       titleEl.textContent = modeLabelId;
-      container.appendChild(titleEl);
+      line.appendChild(titleEl);
+      container.appendChild(line);
 
-      fitSingleLine(container);
-      requestAnimationFrame(() => fitSingleLine(container));
+      fitSingleLine(container, line);
+      requestAnimationFrame(() => fitSingleLine(container, line));
     }
 
     function createBlankSlot(ch) {
@@ -1754,7 +1243,7 @@
       return slot;
     }
 
-    function renderWord(container, item, showAnswer, fixedScale = null) {
+    function renderWord(container, item, showAnswer, fixedScale = null, blanksOverride = null) {
       if (!item) {
         renderBlankScreen(container);
         return;
@@ -1773,22 +1262,16 @@
       container.classList.toggle("pair-mode", pairMode);
       container.classList.toggle("bible-mode", bibleMode);
 
+      const line = document.createElement("div");
+      line.className = "word-line";
+      container.appendChild(line);
+
       if (numMode) {
         const numEl = document.createElement("span");
         numEl.className = "number-display";
         numEl.textContent = item.word;
-        container.appendChild(numEl);
-
-        if (fixedScale !== null) {
-          container.style.setProperty("--word-scale", fixedScale.toFixed(3));
-        } else {
-          fitSingleLine(container);
-          requestAnimationFrame(() => fitSingleLine(container));
-        }
-        return;
-      }
-
-      if (pairMode) {
+        line.appendChild(numEl);
+      } else if (pairMode) {
         const w1 = document.createElement("span");
         w1.className = "pair-word pair-first";
         w1.textContent = item.pair[0];
@@ -1801,53 +1284,43 @@
         w2.className = "pair-word";
         w2.textContent = item.pair[1];
 
-        container.appendChild(w1);
-        container.appendChild(plus);
-        container.appendChild(w2);
+        line.appendChild(w1);
+        line.appendChild(plus);
+        line.appendChild(w2);
+      } else {
+        const chars = [...item.word];
+        const blankList = blanksOverride !== null ? blanksOverride : currentBlanks;
+        const blankSet = new Set(item.showBlank ? blankList : []);
 
-        if (fixedScale !== null) {
-          container.style.setProperty("--word-scale", fixedScale.toFixed(3));
-        } else {
-          fitSingleLine(container);
-          requestAnimationFrame(() => fitSingleLine(container));
-        }
-        return;
+        chars.forEach((ch, idx) => {
+          if (ch === " ") {
+            const sp = document.createElement("span");
+            sp.className = "space-gap";
+            line.appendChild(sp);
+          } else if (blankSet.has(idx)) {
+            line.appendChild(createBlankSlot(ch));
+          } else {
+            const span = document.createElement("span");
+            span.className = "char";
+            span.textContent = ch;
+            line.appendChild(span);
+          }
+        });
       }
 
-      const chars = [...item.word];
-      const hasBlank = Boolean(item.showBlank && item.blank >= 0);
-      const safeBlankIndex = hasBlank ? Math.max(0, Math.min(chars.length - 1, item.blank)) : -1;
-      let blankPlaced = false;
-
-      chars.forEach((ch, idx) => {
-        if (ch === " ") {
-          const sp = document.createElement("span");
-          sp.className = "space-gap";
-          container.appendChild(sp);
-        } else if (hasBlank && !blankPlaced && idx === safeBlankIndex) {
-          blankPlaced = true;
-          container.appendChild(createBlankSlot(ch));
-        } else {
-          const span = document.createElement("span");
-          span.className = "char";
-          span.textContent = ch;
-          container.appendChild(span);
-        }
-      });
-
-      if (hasBlank && !blankPlaced && container.firstElementChild) {
-        const firstEl = container.firstElementChild;
-        if (!firstEl.classList.contains("space-gap")) {
-          const chText = firstEl.textContent || "";
-          container.replaceChild(createBlankSlot(chText), firstEl);
-        }
+      // Tampilkan terjemahan Bahasa Tionghoa Tradisional kecil di bawah (kecuali angka)
+      if (!isStandby && !numMode && showMeaning && item.meaning) {
+        const mEl = document.createElement("div");
+        mEl.className = "meaning-line";
+        mEl.textContent = item.meaning;
+        container.appendChild(mEl);
       }
 
       if (fixedScale !== null) {
         container.style.setProperty("--word-scale", fixedScale.toFixed(3));
       } else {
-        fitSingleLine(container);
-        requestAnimationFrame(() => fitSingleLine(container));
+        fitSingleLine(container, line);
+        requestAnimationFrame(() => fitSingleLine(container, line));
       }
     }
 
@@ -1946,6 +1419,7 @@
       lastLitCount = 0;
       revealed = false;
       current1 = null;
+      currentBlanks = [];
       card1.classList.remove("pop", "spinning", "encouraging", "answered-celebrate", "mode-banner-standby");
       syncStopUi();
       renderCard();
@@ -1967,6 +1441,7 @@
       lastLitCount = 0;
       revealed = false;
       current1 = null;
+      currentBlanks = [];
       card1.classList.remove("pop", "spinning", "encouraging", "answered-celebrate", "blank-standby");
       syncStopUi();
       renderCard();
@@ -2016,6 +1491,14 @@
       revealed = !revealed;
       renderCard();
       playTick(revealed ? 780 : 520, 0.06, 0.09);
+    }
+
+    function toggleMeaning() {
+      showMeaning = !showMeaning;
+      meaningToggleBtn.textContent = showMeaning ? "中文翻譯：開" : "中文翻譯：關";
+      meaningToggleBtn.classList.toggle("active", showMeaning);
+      renderCard();
+      playTick(showMeaning ? 700 : 480, 0.05, 0.07);
     }
 
     function refillPool() {
@@ -2128,7 +1611,7 @@
           longest = it;
         }
       }
-      renderWord(word1, longest, false);
+      renderWord(word1, longest, false, null, []);
       const raw = parseFloat(word1.style.getPropertyValue("--word-scale") || "1");
       return Math.max(0.05, raw * 0.94);
     }
@@ -2149,6 +1632,7 @@
       applyLaneProgress(0, false, false);
 
       const target1 = drawOne(getItemKey(current1));
+      const targetBlanks = target1 && target1.showBlank ? pickRandomBlanks(target1.word) : [];
       const spinScale = getSpinScale(items);
 
       card1.classList.remove("pop", "encouraging", "answered-celebrate", "blank-standby", "mode-banner-standby");
@@ -2158,7 +1642,8 @@
       const totalSteps = 8;
       const showSpinStep = () => {
         const rnd1 = items[Math.floor(Math.random() * items.length)];
-        renderWord(word1, rnd1, false, spinScale);
+        const rndBlanks = rnd1 && rnd1.showBlank ? pickRandomBlanks(rnd1.word) : [];
+        renderWord(word1, rnd1, false, spinScale, rndBlanks);
       };
 
       showSpinStep();
@@ -2169,6 +1654,7 @@
         if (step >= totalSteps) {
           clearInterval(roll);
           current1 = target1;
+          currentBlanks = targetBlanks;
           renderCard();
 
           card1.classList.remove("spinning");
@@ -2185,7 +1671,7 @@
     }
 
     function handleSpaceAction() {
-      if (isSpinning || quizOverlayOpen) return;
+      if (isSpinning) return;
       const isStandby = isBlankStandby || isModeBannerStandby;
       const isTimerRunning = !isStandby && !isPaused && !encouragingEnd && !answeredCelebrate;
       if (isTimerRunning) {
@@ -2222,755 +1708,13 @@
       }
     }
 
-    /* ============================================================
-       Kuis Langsung Kahoot (Host = Indonesia, HP Peserta = 繁體中文)
-       ============================================================ */
-    const quizOverlay = document.getElementById("quiz-overlay");
-    const quizBody = document.getElementById("quiz-body");
-    const quizBrandTitle = document.getElementById("quiz-brand-title");
-    const quizStatusPill = document.getElementById("quiz-status-pill");
-    const quizOpenBtn = document.getElementById("quiz-open-btn");
-    const quizCloseBtn = document.getElementById("quiz-close-btn");
-
-    const SHAPES = ["▲", "◆", "●", "■"];
-    let quizOverlayOpen = false;
-    let quizRole = "host";
-    let quizDbUrl = "";
-    let quizPin = "";
-    let quizPollTimer = null;
-    let hostQuestionTimer = null;
-    let hostQuestions = [];
-    let hostQIndex = 0;
-    let hostTimeLeft = 0;
-    let hostCategoryKey = "what";
-    let hostQSec = 10;
-
-    let playerId = localStorage.getItem("id_drill_player_id") || ("p_" + Math.random().toString(36).slice(2, 10));
-    localStorage.setItem("id_drill_player_id", playerId);
-    let playerName = localStorage.getItem("id_drill_player_name") || "";
-    let playerLastQIndex = -1;
-    let playerSelectedChoice = -1;
-    let playerLastRoom = null;
-
-    function normalizeDbUrl(url) {
-      return (url || "").trim().replace(/\/+$/, "");
-    }
-
-    function getStoredDbUrl() {
-      return normalizeDbUrl(FIREBASE_DB_URL || localStorage.getItem("id_drill_firebase_url") || "");
-    }
-
-    function shuffleArray(arr) {
-      const copy = [...arr];
-      for (let i = copy.length - 1; i > 0; i--) {
-        const j = Math.floor(Math.random() * (i + 1));
-        [copy[i], copy[j]] = [copy[j], copy[i]];
-      }
-      return copy;
-    }
-
-    function buildKahootQuestions(categoryKey) {
-      let rawList = [];
-      if (categoryKey === "all") {
-        rawList = [
-          ...KAHOOT_CATEGORIES.what.questions,
-          ...KAHOOT_CATEGORIES.color.questions,
-          ...KAHOOT_CATEGORIES.count.questions
-        ];
-      } else {
-        rawList = [...((KAHOOT_CATEGORIES[categoryKey] && KAHOOT_CATEGORIES[categoryKey].questions) || KAHOOT_CATEGORIES.what.questions)];
-      }
-
-      return rawList.map((q) => {
-        const shuffledChoices = shuffleArray(q.choices);
-        return {
-          promptId: q.promptId,
-          promptZh: q.promptZh,
-          visualType: q.visualType,
-          visualValue: q.visualValue,
-          choices: shuffledChoices,
-          correctIndex: shuffledChoices.indexOf(q.answer)
-        };
-      });
-    }
-
-    function renderVisualHtml(q, isHost) {
-      if (q.visualType === "color") {
-        const cls = isHost ? "visual-color-swatch" : "player-visual-swatch";
-        const glow = q.visualValue === "#ffffff" ? "rgba(255,255,255,0.28)" : `${q.visualValue}55`;
-        return `<div class="${cls}" style="background:${escapeHtml(q.visualValue)}; box-shadow:0 0 32px ${glow};"></div>`;
-      }
-      const cls = isHost ? "visual-emoji" : "player-visual-emoji";
-      const formatted = escapeHtml(q.visualValue || "").replace(/\n/g, "<br>");
-      return `<div class="${cls}">${formatted}</div>`;
-    }
-
-    async function fbFetch(path, method = "GET", body = undefined) {
-      const base = normalizeDbUrl(quizDbUrl);
-      if (!base) throw new Error("URL Firebase kosong");
-      const opts = { method, cache: "no-store" };
-      if (body !== undefined) {
-        opts.headers = { "Content-Type": "application/json" };
-        opts.body = JSON.stringify(body);
-      }
-      const res = await fetch(`${base}${path}`, opts);
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      return res.json();
-    }
-
-    async function copyText(text) {
-      if (navigator.clipboard && window.isSecureContext) {
-        await navigator.clipboard.writeText(text);
-        return;
-      }
-      const ta = document.createElement("textarea");
-      ta.value = text;
-      ta.style.position = "fixed";
-      ta.style.opacity = "0";
-      document.body.appendChild(ta);
-      ta.select();
-      document.execCommand("copy");
-      document.body.removeChild(ta);
-    }
-
-    function stopQuizLoops() {
-      if (quizPollTimer) {
-        clearInterval(quizPollTimer);
-        quizPollTimer = null;
-      }
-      if (hostQuestionTimer) {
-        clearInterval(hostQuestionTimer);
-        hostQuestionTimer = null;
-      }
-    }
-
-    function escapeHtml(str) {
-      return String(str)
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;");
-    }
-
-    function getJoinUrl() {
-      const base = PUBLIC_BASE_URL || window.location.href;
-      const url = new URL(base);
-      url.search = "";
-      url.hash = "";
-      url.searchParams.set("room", quizPin);
-      if (!FIREBASE_DB_URL && quizDbUrl) {
-        url.searchParams.set("db", quizDbUrl);
-      }
-      return url.toString();
-    }
-
-    function getCategoryLabel(catKey) {
-      if (catKey === "all") return "Semua Kategori (15 soal)";
-      return (KAHOOT_CATEGORIES[catKey] && KAHOOT_CATEGORIES[catKey].label) || "";
-    }
-
-    /* ---------------- Host (Layar Kelas - Bahasa Indonesia) ---------------- */
-    function openHostSetup() {
-      stopQuizLoops();
-      quizRole = "host";
-      quizDbUrl = getStoredDbUrl();
-      quizBrandTitle.textContent = "Kuis Bahasa Indonesia";
-      quizStatusPill.textContent = "Pengaturan";
-      quizCloseBtn.style.display = "inline-flex";
-      quizCloseBtn.textContent = "Kembali ke Latihan";
-      quizOverlayOpen = true;
-      quizOverlay.classList.add("open");
-      if (!isPaused) toggleStop();
-
-      quizBody.innerHTML = `
-        <div class="quiz-card" style="max-width:680px;">
-          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
-            <h2 style="font-size:1.6rem; font-weight:900;">Pengaturan Kuis (Kahoot)</h2>
-            <span class="quiz-pill" style="color:var(--accent);">${escapeHtml(PUBLIC_BASE_URL)}</span>
-          </div>
-          <p style="color:var(--muted); line-height:1.5;">
-            Kirim tautan bergabung ke grup LINE agar peserta bisa langsung ikut dari HP masing-masing.<br>
-            Masukkan URL Firebase Realtime Database untuk pertama kali.
-          </p>
-
-          <div>
-            <label style="display:block; margin-bottom:6px; font-weight:700;">URL Firebase Realtime Database</label>
-            <input id="host-db-input" class="quiz-input" type="url" placeholder="https://xxxxx-default-rtdb.asia-southeast1.firebasedatabase.app" value="${escapeHtml(quizDbUrl)}" />
-          </div>
-
-          <div style="display:grid; grid-template-columns: 2fr 1fr; gap:12px;">
-            <div>
-              <label style="display:block; margin-bottom:6px; font-weight:700;">Kategori Kuis</label>
-              <select id="host-cat-select" class="quiz-input">
-                <option value="what">1. Apa ini? (5 soal)</option>
-                <option value="color">2. Apa warna ini? (5 soal)</option>
-                <option value="count">3. Ada berapa ini? (5 soal)</option>
-                <option value="all">Semua 3 Kategori (15 soal)</option>
-              </select>
-            </div>
-            <div>
-              <label style="display:block; margin-bottom:6px; font-weight:700;">Waktu per Soal</label>
-              <select id="host-qsec-select" class="quiz-input">
-                <option value="7">7 detik</option>
-                <option value="10" selected>10 detik</option>
-                <option value="15">15 detik</option>
-              </select>
-            </div>
-          </div>
-
-          <div id="host-setup-error" style="color:#fb7185; font-weight:700; display:none;"></div>
-
-          <div style="display:flex; gap:12px; justify-content:flex-end; flex-wrap:wrap;">
-            <button id="host-create-btn" type="button" class="quiz-btn">Buat Ruangan</button>
-          </div>
-        </div>
-      `;
-
-      const catSel = document.getElementById("host-cat-select");
-      catSel.value = hostCategoryKey;
-
-      document.getElementById("host-create-btn").addEventListener("click", async () => {
-        const dbInput = normalizeDbUrl(document.getElementById("host-db-input").value);
-        const errEl = document.getElementById("host-setup-error");
-        if (!dbInput || !dbInput.startsWith("https://")) {
-          errEl.textContent = "Masukkan URL Firebase Realtime Database yang dimulai dengan https://.";
-          errEl.style.display = "block";
-          return;
-        }
-        errEl.style.display = "none";
-        quizDbUrl = dbInput;
-        localStorage.setItem("id_drill_firebase_url", quizDbUrl);
-
-        hostCategoryKey = catSel.value;
-        hostQSec = parseInt(document.getElementById("host-qsec-select").value, 10) || 10;
-        quizPin = String(Math.floor(1000 + Math.random() * 9000));
-        hostQuestions = buildKahootQuestions(hostCategoryKey);
-        hostQIndex = 0;
-
-        try {
-          await fbFetch(`/rooms/${quizPin}.json`, "PUT", {
-            createdAt: Date.now(),
-            status: "lobby",
-            category: hostCategoryKey,
-            qIndex: 0,
-            totalQ: hostQuestions.length,
-            timeLimitSec: hostQSec,
-            players: {},
-            answers: {}
-          });
-          renderHostLobby();
-        } catch (err) {
-          errEl.textContent = `Gagal terhubung (${err.message}). Pastikan Firebase sudah dalam mode uji (test mode).`;
-          errEl.style.display = "block";
-        }
-      });
-    }
-
-    function renderHostLobby() {
-      stopQuizLoops();
-      quizStatusPill.textContent = `Lobi · PIN ${quizPin}`;
-      const joinUrl = getJoinUrl();
-      const qrSrc = `https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=${encodeURIComponent(joinUrl)}`;
-
-      quizBody.innerHTML = `
-        <div class="quiz-card">
-          <div class="quiz-lobby-grid">
-            <div style="display:flex; flex-direction:column; align-items:center; gap:12px; text-align:center;">
-              <div style="font-size:1.15rem; font-weight:800; color:var(--text);">Kirim tautan ini ke grup LINE untuk bergabung</div>
-              <button id="host-copy-link-btn" type="button" class="quiz-btn" style="width:100%; max-width:340px; padding:14px 18px; font-size:1.08rem;">
-                Salin Tautan (untuk LINE)
-              </button>
-              <div style="font-size:0.8rem; color:var(--muted); word-break:break-all; max-width:340px;">${escapeHtml(joinUrl)}</div>
-              <div class="qr-box" style="margin-top:4px;">
-                <img src="${qrSrc}" alt="QR Code" />
-                <div style="color:#0f172a; font-weight:900; font-size:0.9rem;">Atau pindai QR · PIN ${quizPin}</div>
-              </div>
-            </div>
-
-            <div style="display:flex; flex-direction:column; gap:14px; height:100%;">
-              <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
-                <h3 style="font-size:1.4rem; font-weight:900;">Peserta (<span id="host-player-count">0</span> orang)</h3>
-                <span class="quiz-pill">${escapeHtml(getCategoryLabel(hostCategoryKey))}</span>
-              </div>
-              <div id="host-players-list" class="players-list">
-                <span style="color:var(--muted);">Menunggu peserta masuk…</span>
-              </div>
-              <div style="margin-top:auto; display:flex; gap:12px; justify-content:flex-end;">
-                <button id="host-back-setup-btn" type="button" class="quiz-btn secondary">Kembali</button>
-                <button id="host-start-quiz-btn" type="button" class="quiz-btn success">Mulai Kuis!</button>
-              </div>
-            </div>
-          </div>
-        </div>
-      `;
-
-      const copyBtn = document.getElementById("host-copy-link-btn");
-      copyBtn.addEventListener("click", async () => {
-        try {
-          await copyText(joinUrl);
-          copyBtn.textContent = "Tersalin! (Siap ditempel di LINE)";
-          copyBtn.classList.add("success");
-          setTimeout(() => {
-            copyBtn.textContent = "Salin Tautan (untuk LINE)";
-            copyBtn.classList.remove("success");
-          }, 2500);
-        } catch (_) {
-          window.prompt("Salin tautan ini untuk dibagikan:", joinUrl);
-        }
-      });
-
-      document.getElementById("host-back-setup-btn").addEventListener("click", openHostSetup);
-      document.getElementById("host-start-quiz-btn").addEventListener("click", startHostQuestion);
-
-      const refreshLobby = async () => {
-        try {
-          const room = await fbFetch(`/rooms/${quizPin}.json`);
-          if (!room) return;
-          const players = Object.values(room.players || {});
-          const countEl = document.getElementById("host-player-count");
-          const listEl = document.getElementById("host-players-list");
-          if (countEl) countEl.textContent = String(players.length);
-          if (listEl) {
-            listEl.innerHTML = players.length
-              ? players.map((p) => `<span class="player-chip">${escapeHtml(p.name)}</span>`).join("")
-              : `<span style="color:var(--muted);">Menunggu peserta masuk…</span>`;
-          }
-        } catch (_) {}
-      };
-      refreshLobby();
-      quizPollTimer = setInterval(refreshLobby, 1000);
-    }
-
-    async function startHostQuestion() {
-      stopQuizLoops();
-      const q = hostQuestions[hostQIndex];
-      if (!q) {
-        await finishHostQuiz();
-        return;
-      }
-
-      hostTimeLeft = hostQSec;
-      quizStatusPill.textContent = `Soal ${hostQIndex + 1} / ${hostQuestions.length}`;
-
-      await fbFetch(`/rooms/${quizPin}.json`, "PATCH", {
-        status: "question",
-        qIndex: hostQIndex,
-        totalQ: hostQuestions.length,
-        qStartAt: Date.now(),
-        timeLimitSec: hostQSec,
-        promptId: q.promptId,
-        promptZh: q.promptZh,
-        visualType: q.visualType,
-        visualValue: q.visualValue,
-        choices: q.choices,
-        correctIndex: q.correctIndex
-      });
-
-      quizBody.innerHTML = `
-        <div style="width:100%; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
-          <span class="quiz-pill" style="font-size:1.1rem;">Soal ${hostQIndex + 1} / ${hostQuestions.length}</span>
-          <span id="host-timer-pill" class="quiz-pill" style="font-size:1.3rem; color:var(--warn);">Sisa ${hostTimeLeft} detik</span>
-          <span id="host-ans-pill" class="quiz-pill" style="font-size:1.1rem;">Sudah menjawab: 0 / 0</span>
-        </div>
-
-        <div class="host-prompt-box" style="width:100%;">
-          <div class="host-prompt-sub">${escapeHtml(q.promptId)}</div>
-          ${renderVisualHtml(q, true)}
-        </div>
-
-        <div class="choices-grid">
-          ${q.choices.map((c, idx) => `
-            <button type="button" class="choice-tile clickable c${idx}" data-choice="${idx}">
-              <span class="choice-shape">${SHAPES[idx]}</span>
-              <span class="choice-label">${escapeHtml(c)}</span>
-            </button>
-          `).join("")}
-        </div>
-
-        <div style="width:100%; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
-          <span style="color:var(--muted); font-size:0.95rem; font-weight:700;">Klik jawaban di layar atau jawab dari HP</span>
-          <button id="host-reveal-now-btn" type="button" class="quiz-btn warn">Tutup & Lihat Jawaban</button>
-        </div>
-      `;
-
-      playTick(660, 0.06, 0.08);
-      document.getElementById("host-reveal-now-btn").addEventListener("click", () => revealHostQuestion(-1));
-
-      quizBody.querySelectorAll(".choice-tile.clickable").forEach((btn) => {
-        btn.addEventListener("click", () => {
-          const pickedIdx = parseInt(btn.dataset.choice, 10);
-          revealHostQuestion(pickedIdx);
-        });
-      });
-
-      hostQuestionTimer = setInterval(() => {
-        hostTimeLeft--;
-        const tEl = document.getElementById("host-timer-pill");
-        if (tEl) tEl.textContent = `Sisa ${Math.max(0, hostTimeLeft)} detik`;
-        if (hostTimeLeft <= 3 && hostTimeLeft > 0) playTick(780, 0.04, 0.05);
-        if (hostTimeLeft <= 0) {
-          revealHostQuestion(-1);
-        }
-      }, 1000);
-
-      quizPollTimer = setInterval(async () => {
-        try {
-          const room = await fbFetch(`/rooms/${quizPin}.json`);
-          if (!room) return;
-          const totalPlayers = Object.keys(room.players || {}).length;
-          const ansMap = (room.answers && room.answers[hostQIndex]) || {};
-          const ansCount = Object.keys(ansMap).length;
-          const aEl = document.getElementById("host-ans-pill");
-          if (aEl) aEl.textContent = `Sudah menjawab: ${ansCount} / ${totalPlayers}`;
-          if (totalPlayers > 0 && ansCount >= totalPlayers) {
-            revealHostQuestion(-1);
-          }
-        } catch (_) {}
-      }, 700);
-    }
-
-    async function revealHostQuestion(pcPickedIndex = -1) {
-      stopQuizLoops();
-      const q = hostQuestions[hostQIndex];
-      try {
-        await fbFetch(`/rooms/${quizPin}.json`, "PATCH", { status: "reveal" });
-      } catch (_) {}
-
-      const hasPcPick = pcPickedIndex >= 0;
-      const pcCorrect = hasPcPick && pcPickedIndex === q.correctIndex;
-      if (hasPcPick && !pcCorrect) {
-        playEncouragingSound();
-      } else {
-        playCelebrateSound();
-      }
-
-      let room = null;
-      try {
-        room = await fbFetch(`/rooms/${quizPin}.json`);
-      } catch (_) {}
-
-      const ansMap = (room && room.answers && room.answers[hostQIndex]) || {};
-      const counts = [0, 0, 0, 0];
-      Object.values(ansMap).forEach((a) => {
-        if (a && typeof a.choice === "number" && counts[a.choice] !== undefined) {
-          counts[a.choice]++;
-        }
-      });
-
-      const isLast = hostQIndex >= hostQuestions.length - 1;
-      const statusHeadline = hasPcPick
-        ? (pcCorrect
-            ? `<div style="font-size:clamp(1.6rem, 3.2vw, 2.5rem); font-weight:900; color:var(--warn);">Bagus! Mantap!</div>`
-            : `<div style="font-size:clamp(1.6rem, 3.2vw, 2.5rem); font-weight:900; color:#fb7185;">Kurang tepat! Ayo coba lagi!</div>`)
-        : "";
-
-      quizBody.innerHTML = `
-        <div class="host-prompt-box" style="width:100%; padding:18px;">
-          <div class="host-prompt-sub">${escapeHtml(q.promptId)}</div>
-          ${renderVisualHtml(q, false)}
-          ${statusHeadline}
-          <div style="font-size:clamp(2.4rem, 5.5vw, 4.2rem); font-weight:900; color:var(--playful);">Jawaban benar: ${escapeHtml(q.choices[q.correctIndex])}</div>
-        </div>
-
-        <div class="choices-grid">
-          ${q.choices.map((c, idx) => {
-            let cls = "dimmed";
-            if (idx === q.correctIndex) cls = "correct-mark";
-            else if (hasPcPick && idx === pcPickedIndex) cls = "wrong-mark";
-            return `
-              <div class="choice-tile c${idx} ${cls}">
-                <span class="choice-shape">${SHAPES[idx]}</span>
-                <span class="choice-label">${escapeHtml(c)}</span>
-                <span class="choice-count">${counts[idx]} orang</span>
-              </div>
-            `;
-          }).join("")}
-        </div>
-
-        <div style="width:100%; display:flex; justify-content:flex-end;">
-          <button id="host-next-q-btn" type="button" class="quiz-btn success">
-            ${isLast ? "Selesai" : "Soal Berikutnya"}
-          </button>
-        </div>
-      `;
-
-      document.getElementById("host-next-q-btn").addEventListener("click", async () => {
-        if (isLast) {
-          await finishHostQuiz();
-        } else {
-          hostQIndex++;
-          await startHostQuestion();
-        }
-      });
-    }
-
-    async function finishHostQuiz() {
-      stopQuizLoops();
-      quizStatusPill.textContent = "Selesai";
-      try {
-        await fbFetch(`/rooms/${quizPin}.json`, "PATCH", { status: "finished" });
-      } catch (_) {}
-      playStopChime();
-
-      let room = null;
-      try {
-        room = await fbFetch(`/rooms/${quizPin}.json`);
-      } catch (_) {}
-
-      const players = Object.values((room && room.players) || {});
-
-      quizBody.innerHTML = `
-        <div class="quiz-card" style="max-width:780px; text-align:center; padding:36px 24px;">
-          <div style="font-size:clamp(2.4rem, 5vw, 3.8rem); font-weight:900; color:var(--warn);">Luar biasa! Hebat sekali!</div>
-          <div style="font-size:clamp(1.3rem, 2.6vw, 1.8rem); font-weight:800; color:var(--playful);">Semua sudah berusaha dengan sangat baik!</div>
-          ${players.length ? `
-            <div class="players-list" style="justify-content:center; margin-top:8px;">
-              ${players.map((p) => `<span class="player-chip">${escapeHtml(p.name)}</span>`).join("")}
-            </div>
-          ` : ""}
-          <div style="display:flex; gap:12px; justify-content:center; margin-top:16px; flex-wrap:wrap;">
-            <button id="host-play-again-btn" type="button" class="quiz-btn">Main Lagi (Pilih Tema Lain)</button>
-            <button id="host-exit-btn" type="button" class="quiz-btn secondary">Kembali ke Latihan</button>
-          </div>
-        </div>
-      `;
-
-      document.getElementById("host-play-again-btn").addEventListener("click", openHostSetup);
-      document.getElementById("host-exit-btn").addEventListener("click", closeQuizOverlay);
-    }
-
-    /* ---------------- Peserta HP (繁體中文) ---------------- */
-    function openPlayerJoin(prefillPin = "", prefillDb = "") {
-      stopQuizLoops();
-      quizRole = "player";
-      quizDbUrl = normalizeDbUrl(prefillDb || getStoredDbUrl());
-      if (prefillDb) localStorage.setItem("id_drill_firebase_url", quizDbUrl);
-      quizPin = prefillPin || quizPin;
-      quizBrandTitle.textContent = "印尼語搶答測驗";
-      quizStatusPill.textContent = quizPin ? `房間 ${quizPin}` : "加入測驗";
-      quizCloseBtn.style.display = "none";
-      quizOverlayOpen = true;
-      quizOverlay.classList.add("open");
-
-      const nameOptionsHtml = STUDENT_NAMES.map((name) =>
-        `<option value="${escapeHtml(name)}" ${playerName === name ? "selected" : ""}>${escapeHtml(name)}</option>`
-      ).join("");
-
-      quizBody.innerHTML = `
-        <div class="quiz-card" style="max-width:460px;">
-          <h2 style="font-size:1.5rem; font-weight:900; text-align:center;">加入印尼語測驗！</h2>
-          <div>
-            <label style="display:block; margin-bottom:6px; font-weight:700;">房間號碼（4位數 PIN）</label>
-            <input id="player-pin-input" class="quiz-input" type="tel" maxlength="4" placeholder="1234" value="${escapeHtml(quizPin)}" />
-          </div>
-          <div>
-            <label style="display:block; margin-bottom:6px; font-weight:700;">請選擇您的名字</label>
-            <select id="player-name-select" class="quiz-input">
-              <option value="">請選擇您的名字...</option>
-              ${nameOptionsHtml}
-            </select>
-          </div>
-          <div id="player-join-error" style="color:#fb7185; font-weight:700; display:none;"></div>
-          <button id="player-join-btn" type="button" class="quiz-btn success" style="width:100%; padding:14px; font-size:1.15rem;">加入測驗</button>
-        </div>
-      `;
-
-      document.getElementById("player-join-btn").addEventListener("click", async () => {
-        const pinVal = document.getElementById("player-pin-input").value.trim();
-        const nameVal = document.getElementById("player-name-select").value.trim();
-        const errEl = document.getElementById("player-join-error");
-
-        if (!quizDbUrl) {
-          errEl.textContent = "缺少資料庫連線資訊，請從老師傳送的參加連結重新開啟。";
-          errEl.style.display = "block";
-          return;
-        }
-        if (!/^\d{4}$/.test(pinVal)) {
-          errEl.textContent = "請輸入 4 位數的房間號碼。";
-          errEl.style.display = "block";
-          return;
-        }
-        if (!nameVal) {
-          errEl.textContent = "請先選擇您的名字。";
-          errEl.style.display = "block";
-          return;
-        }
-
-        errEl.style.display = "none";
-        quizPin = pinVal;
-        playerName = nameVal;
-        localStorage.setItem("id_drill_player_name", playerName);
-
-        try {
-          const room = await fbFetch(`/rooms/${quizPin}.json`);
-          if (!room) {
-            errEl.textContent = "找不到該房間號碼。";
-            errEl.style.display = "block";
-            return;
-          }
-          await fbFetch(`/rooms/${quizPin}/players/${playerId}.json`, "PUT", {
-            name: playerName
-          });
-          playerLastQIndex = -1;
-          playerSelectedChoice = -1;
-          playerLastRoom = null;
-          startPlayerPolling();
-        } catch (err) {
-          errEl.textContent = `加入失敗 (${err.message})`;
-          errEl.style.display = "block";
-        }
-      });
-    }
-
-    function startPlayerPolling() {
-      stopQuizLoops();
-      const poll = async () => {
-        try {
-          const room = await fbFetch(`/rooms/${quizPin}.json`);
-          if (!room) return;
-          renderPlayerState(room);
-        } catch (_) {}
-      };
-      poll();
-      quizPollTimer = setInterval(poll, 750);
-    }
-
-    function renderPlayerState(room) {
-      const qIdx = room.qIndex || 0;
-
-      if (room.status === "lobby") {
-        playerLastQIndex = -1;
-        playerSelectedChoice = -1;
-      }
-
-      if (room.status === "question" && playerLastQIndex !== qIdx) {
-        playerLastQIndex = qIdx;
-        playerSelectedChoice = -1;
-      }
-
-      const stateKey = `${room.status}_${qIdx}_${playerSelectedChoice}`;
-      if (playerLastRoom === stateKey) return;
-      playerLastRoom = stateKey;
-      quizStatusPill.textContent = playerName;
-
-      if (room.status === "lobby") {
-        quizBody.innerHTML = `
-          <div class="quiz-card" style="max-width:460px; text-align:center;">
-            <div style="font-size:1.7rem; font-weight:900; color:var(--playful);">已成功加入！</div>
-            <div style="font-size:1.25rem; font-weight:800;">${escapeHtml(playerName)}</div>
-            <p style="color:var(--muted);">請等待大螢幕開始測驗…</p>
-          </div>
-        `;
-        return;
-      }
-
-      if (room.status === "question") {
-        if (playerSelectedChoice >= 0) {
-          const pickedText = (room.choices && room.choices[playerSelectedChoice]) || "";
-          quizBody.innerHTML = `
-            <div class="quiz-card" style="max-width:460px; text-align:center;">
-              <div style="font-size:1.6rem; font-weight:900; color:var(--accent);">已送出答案！</div>
-              <div style="font-size:2.2rem; font-weight:900; color:#ffffff;">${escapeHtml(pickedText)}</div>
-              <div id="player-send-status" style="font-size:1.05rem; color:var(--muted);">請稍候，等待揭曉結果…</div>
-            </div>
-          `;
-          return;
-        }
-
-        const choices = room.choices || [];
-        quizBody.innerHTML = `
-          <div style="width:100%; text-align:center;">
-            <div style="font-weight:800; color:var(--muted); margin-bottom:4px;">第 ${qIdx + 1} 題 / ${room.totalQ || ""}</div>
-            <div style="font-size:1.45rem; font-weight:900; color:#ffffff; margin-bottom:6px;">${escapeHtml(room.promptZh || room.promptId || "")}</div>
-            ${renderVisualHtml(room, false)}
-          </div>
-          <div class="player-choices-grid">
-            ${choices.map((c, idx) => `
-              <button type="button" class="player-choice-btn c${idx}" data-choice="${idx}">
-                <span style="font-size:1.6rem;">${SHAPES[idx]}</span>
-                <span>${escapeHtml(c)}</span>
-              </button>
-            `).join("")}
-          </div>
-        `;
-
-        quizBody.querySelectorAll(".player-choice-btn").forEach((btn) => {
-          btn.addEventListener("click", async (e) => {
-            e.preventDefault();
-            e.stopPropagation();
-            if (playerSelectedChoice >= 0) return;
-            const choiceIdx = parseInt(btn.dataset.choice, 10);
-            playerSelectedChoice = choiceIdx;
-            playerLastRoom = "";
-            renderPlayerState(room);
-
-            try {
-              await fbFetch(`/rooms/${quizPin}/answers/${qIdx}/${playerId}.json`, "PUT", {
-                choice: choiceIdx
-              });
-            } catch (err) {
-              const st = document.getElementById("player-send-status");
-              if (st) {
-                st.style.color = "#fb7185";
-                st.textContent = `傳送失敗，請確認網路連線 (${err.message})`;
-              }
-            }
-          });
-        });
-        return;
-      }
-
-      if (room.status === "reveal") {
-        const myAns = room.answers && room.answers[qIdx] && room.answers[qIdx][playerId];
-        const isCorrect = myAns && myAns.choice === room.correctIndex;
-
-        quizBody.innerHTML = `
-          <div class="player-result-banner ${isCorrect ? "win" : "lose"}" style="max-width:480px;">
-            <div style="font-size:2rem; font-weight:900;">${isCorrect ? "太棒了！答對了！" : "加油！再接再厲"}</div>
-            <div style="font-size:1.5rem; font-weight:900;">正確答案：${escapeHtml((room.choices || [])[room.correctIndex] || "")}</div>
-          </div>
-          <div style="color:var(--muted); font-weight:700;">請等待下一題…</div>
-        `;
-        return;
-      }
-
-      if (room.status === "finished") {
-        quizBody.innerHTML = `
-          <div class="quiz-card" style="max-width:460px; text-align:center; padding:32px 22px;">
-            <div style="font-size:2rem; font-weight:900; color:var(--warn);">辛苦了！大家都很棒！</div>
-            <div style="font-size:1.25rem; font-weight:800; color:var(--playful);">感謝你的參與，表現非常出色！</div>
-          </div>
-        `;
-      }
-    }
-
-    function closeQuizOverlay() {
-      stopQuizLoops();
-      quizOverlayOpen = false;
-      quizOverlay.classList.remove("open");
-      renderCard();
-    }
-
-    quizOpenBtn.addEventListener("click", (e) => {
-      e.stopPropagation();
-      openHostSetup();
-    });
-
-    quizCloseBtn.addEventListener("click", (e) => {
-      e.stopPropagation();
-      closeQuizOverlay();
-    });
-
-    /* ============================================================
-       Pengaturan Event
-       ============================================================ */
     window.addEventListener("resize", () => {
-      if (!quizOverlayOpen) renderCard();
+      renderCard();
     });
 
     if (document.fonts && document.fonts.ready) {
       document.fonts.ready.then(() => {
-        if (!quizOverlayOpen) renderCard();
+        renderCard();
       });
     }
 
@@ -2978,6 +1722,11 @@
       e.stopPropagation();
       applyModeChange(e.target.value);
       modeSelect.blur();
+    });
+
+    meaningToggleBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      toggleMeaning();
     });
 
     word1.addEventListener("click", (e) => {
@@ -2992,14 +1741,12 @@
     document.getElementById("reset-foot-btn").addEventListener("click", (e) => { e.stopPropagation(); resetAll(); });
 
     document.addEventListener("click", (e) => {
-      if (quizOverlayOpen || e.target.closest("footer") || e.target.closest(".word-box")) return;
+      if (e.target.closest("footer") || e.target.closest(".word-box")) return;
       handleSpaceAction();
     });
 
     document.addEventListener("keydown", (e) => {
-      if (quizOverlayOpen) return;
-      const tag = document.activeElement ? document.activeElement.tagName : "";
-      if (tag === "SELECT" || tag === "INPUT") return;
+      if (document.activeElement === modeSelect) return;
 
       if (e.code === "Space") {
         e.preventDefault();
@@ -3018,14 +1765,6 @@
 
     refillPool();
     enterBlankStandby();
-
-    // Buka halaman peserta otomatis jika URL berisi ?room=XXXX
-    const urlParams = new URLSearchParams(window.location.search);
-    const paramRoom = urlParams.get("room");
-    const paramDb = urlParams.get("db");
-    if (paramRoom) {
-      openPlayerJoin(paramRoom, paramDb || "");
-    }
   </script>
 </body>
 </html>
