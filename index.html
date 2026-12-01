@@ -671,7 +671,7 @@
       display: flex;
       justify-content: center;
       align-items: center;
-      gap: 16px;
+      gap: 14px;
       flex-wrap: wrap;
       flex: 1;
     }
@@ -811,6 +811,8 @@
       display: inline-flex;
       align-items: center;
       gap: 6px;
+      white-space: nowrap;
+      transition: color 0.15s ease;
     }
 
     .foot-btn:hover,
@@ -820,6 +822,11 @@
 
     .foot-btn.active {
       color: var(--warn);
+      font-weight: 700;
+    }
+
+    .foot-btn.fullscreen-on {
+      color: var(--playful);
       font-weight: 700;
     }
 
@@ -1042,6 +1049,7 @@
       <button id="stop-foot-btn" type="button" class="foot-btn"><kbd>P</kbd> <span id="stop-label">暫停</span></button>
       <button id="sound-foot-btn" type="button" class="foot-btn"><kbd>S</kbd> <span id="sound-label">聲音開</span></button>
       <button id="reset-foot-btn" type="button" class="foot-btn"><kbd>R</kbd> 重新開始</button>
+      <button id="fullscreen-foot-btn" type="button" class="foot-btn" title="切換全螢幕顯示"><kbd>F</kbd> <span id="fullscreen-label">⛶ 全螢幕</span></button>
     </div>
 
     <div class="mode-wrap" onclick="event.stopPropagation()">
@@ -1077,12 +1085,16 @@
           <button type="button" class="mode-option" data-value="family" role="option">16. 家人與稱謂 (5秒)</button>
           <button type="button" class="mode-option" data-value="body_health" role="option">17. 身體與健康 (5秒)</button>
           <button type="button" class="mode-option" data-value="colors_items" role="option">18. 顏色與日常用品 (5秒)</button>
-          <button type="button" class="mode-option" data-value="jobs_people" role="option">19. 職業與人物 (5秒)</button>
+          <button type="button" class="mode-option" data-value="jobs_people" role="option">19. 人物與生活名詞 (5秒)</button>
+          <button type="button" class="mode-option" data-value="questions_conjunctions" role="option">20. 疑問詞與連接詞 (7秒)</button>
+
+          <div class="mode-group-label" aria-hidden="true">── 進階練習 ──</div>
+          <button type="button" class="mode-option" data-value="short_sentences" role="option">21. 短文挑戰 (12秒)</button>
 
           <div class="mode-group-label" aria-hidden="true">── JW詞彙 ──</div>
-          <button type="button" class="mode-option" data-value="jw_meeting" role="option">20. JW：聚會 (10秒)</button>
-          <button type="button" class="mode-option" data-value="jw_ministry" role="option">21. JW：傳道 (10秒)</button>
-          <button type="button" class="mode-option" data-value="jw_other" role="option">22. JW：其他 (10秒)</button>
+          <button type="button" class="mode-option" data-value="jw_meeting" role="option">22. JW：聚會 (10秒)</button>
+          <button type="button" class="mode-option" data-value="jw_ministry" role="option">23. JW：傳道 (10秒)</button>
+          <button type="button" class="mode-option" data-value="jw_other" role="option">24. JW：其他 (10秒)</button>
         </div>
       </div>
       <label id="blank-toggle-wrap" class="blank-toggle-wrap" title="切換是否顯示字母填空">
@@ -1095,8 +1107,9 @@
 
   <script>
     const SHORT_TIME_LIMIT_MS = 5000;
-    const BIBLE_BOOK_TIME_LIMIT_MS = 7000;
+    const MEDIUM_TIME_LIMIT_MS = 7000;
     const LONG_TIME_LIMIT_MS = 10000;
+    const SENTENCE_TIME_LIMIT_MS = 12000;
     const GESTURE_TIME_LIMIT_MS = 20000;
     const SEGMENT_COUNT = 360;
 
@@ -1120,7 +1133,9 @@
       family: "Keluarga",
       body_health: "Tubuh & Kesehatan",
       colors_items: "Warna & Benda",
-      jobs_people: "Pekerjaan & Orang",
+      jobs_people: "Orang & Kata Benda",
+      questions_conjunctions: "Kata Tanya & Sambung",
+      short_sentences: "Kalimat Pendek",
       jw_meeting: "Perhimpunan",
       jw_ministry: "Dinas",
       jw_other: "Istilah Rohani"
@@ -1131,6 +1146,7 @@
       numbers_tens: "10-100",
       numbers_1_100: "1-100",
       food_drink_fruit: "Makanan, Minuman & Buah",
+      short_sentences: "Tantangan Kalimat Pendek",
       jw_meeting: "Saksi-Saksi Yehuwa",
       jw_ministry: "Saksi-Saksi Yehuwa",
       jw_other: "Saksi-Saksi Yehuwa"
@@ -1324,53 +1340,73 @@
       { word: "Sampai jumpa",  meaning: "再見 / 下次見" }
     ];
 
-    // 10. Kata Kerja (5d)
+    // 10. Kata Kerja (5d) — termasuk kosakata tingkat N3
     const VERB_ITEMS = [
-      { word: "baca",      meaning: "讀 / 閱讀" },
-      { word: "lihat",     meaning: "看" },
-      { word: "dengar",    meaning: "聽" },
-      { word: "bicara",    meaning: "說 / 說話" },
-      { word: "datang",    meaning: "來" },
-      { word: "pergi",     meaning: "去" },
-      { word: "pulang",    meaning: "回家 / 回去" },
-      { word: "masuk",     meaning: "進入 / 進去" },
-      { word: "keluar",    meaning: "出去 / 出來" },
-      { word: "jalan",     meaning: "走路" },
-      { word: "lari",      meaning: "跑步" },
-      { word: "duduk",     meaning: "坐" },
-      { word: "berdiri",   meaning: "站立 / 站起來" },
-      { word: "naik",      meaning: "搭乘 / 上去" },
-      { word: "turun",     meaning: "下車 / 下來" },
-      { word: "tunggu",    meaning: "等 / 等待" },
-      { word: "makan",     meaning: "吃" },
-      { word: "minum",     meaning: "喝" },
-      { word: "tidur",     meaning: "睡覺" },
-      { word: "bangun",    meaning: "起床 / 醒來" },
-      { word: "mandi",     meaning: "洗澡" },
-      { word: "masak",     meaning: "煮菜 / 做飯" },
-      { word: "cuci",      meaning: "洗" },
-      { word: "istirahat", meaning: "休息" },
-      { word: "tulis",     meaning: "寫 / 寫字" },
-      { word: "belajar",   meaning: "學習" },
-      { word: "kerja",     meaning: "工作" },
-      { word: "buka",      meaning: "打開" },
-      { word: "tutup",     meaning: "關上" },
-      { word: "pakai",     meaning: "使用 / 穿戴" },
-      { word: "bawa",      meaning: "帶" },
-      { word: "ambil",     meaning: "拿 / 取" },
-      { word: "kasih",     meaning: "給" },
-      { word: "beli",      meaning: "買" },
-      { word: "bayar",     meaning: "付錢" },
-      { word: "cari",      meaning: "找" },
-      { word: "main",      meaning: "玩" },
-      { word: "coba",      meaning: "試試看" },
-      { word: "tanya",     meaning: "問" },
-      { word: "jawab",     meaning: "回答" },
-      { word: "bantu",     meaning: "幫忙" },
-      { word: "tahu",      meaning: "知道" },
-      { word: "ingat",     meaning: "記得" },
-      { word: "lupa",      meaning: "忘記" },
-      { word: "suka",      meaning: "喜歡" }
+      { word: "baca",         meaning: "讀 / 閱讀" },
+      { word: "lihat",        meaning: "看" },
+      { word: "dengar",       meaning: "聽" },
+      { word: "bicara",       meaning: "說 / 說話" },
+      { word: "datang",       meaning: "來" },
+      { word: "pergi",        meaning: "去" },
+      { word: "pulang",       meaning: "回家 / 回去" },
+      { word: "masuk",        meaning: "進入 / 進去" },
+      { word: "keluar",       meaning: "出去 / 出來" },
+      { word: "jalan",        meaning: "走路" },
+      { word: "lari",         meaning: "跑步" },
+      { word: "duduk",        meaning: "坐" },
+      { word: "berdiri",      meaning: "站立 / 站起來" },
+      { word: "naik",         meaning: "搭乘 / 上去" },
+      { word: "turun",        meaning: "下車 / 下來" },
+      { word: "tunggu",       meaning: "等 / 等待" },
+      { word: "makan",        meaning: "吃" },
+      { word: "minum",        meaning: "喝" },
+      { word: "tidur",        meaning: "睡覺" },
+      { word: "bangun",       meaning: "起床 / 醒來" },
+      { word: "mandi",        meaning: "洗澡" },
+      { word: "masak",        meaning: "煮菜 / 做飯" },
+      { word: "cuci",         meaning: "洗" },
+      { word: "istirahat",    meaning: "休息" },
+      { word: "tulis",        meaning: "寫 / 寫字" },
+      { word: "belajar",      meaning: "學習" },
+      { word: "kerja",        meaning: "工作" },
+      { word: "buka",         meaning: "打開" },
+      { word: "tutup",        meaning: "關上" },
+      { word: "pakai",        meaning: "使用 / 穿戴" },
+      { word: "bawa",         meaning: "帶" },
+      { word: "ambil",        meaning: "拿 / 取" },
+      { word: "kasih",        meaning: "給" },
+      { word: "beli",         meaning: "買" },
+      { word: "bayar",        meaning: "付錢" },
+      { word: "cari",         meaning: "找" },
+      { word: "main",         meaning: "玩" },
+      { word: "coba",         meaning: "試試看" },
+      { word: "tanya",        meaning: "問" },
+      { word: "jawab",        meaning: "回答" },
+      { word: "bantu",        meaning: "幫忙" },
+      { word: "tahu",         meaning: "知道" },
+      { word: "ingat",        meaning: "記得" },
+      { word: "lupa",         meaning: "忘記" },
+      { word: "suka",         meaning: "喜歡" },
+      { word: "mengerti",     meaning: "明白 / 理解" },
+      { word: "menjelaskan",  meaning: "解釋 / 說明" },
+      { word: "memilih",      meaning: "選擇" },
+      { word: "menggunakan",  meaning: "使用 / 運用" },
+      { word: "menyiapkan",   meaning: "準備" },
+      { word: "memperbaiki",  meaning: "修理 / 改善" },
+      { word: "berharap",     meaning: "希望 / 盼望" },
+      { word: "berjanji",     meaning: "答應 / 承諾" },
+      { word: "percaya",      meaning: "相信" },
+      { word: "setuju",       meaning: "同意" },
+      { word: "berubah",      meaning: "改變" },
+      { word: "berhasil",     meaning: "成功" },
+      { word: "gagal",        meaning: "失敗" },
+      { word: "mengundang",   meaning: "邀請" },
+      { word: "mengunjungi",  meaning: "拜訪 / 探訪" },
+      { word: "berbagi",      meaning: "分享" },
+      { word: "merasa",       meaning: "感覺 / 覺得" },
+      { word: "memikirkan",   meaning: "思考 / 考慮" },
+      { word: "memutuskan",   meaning: "決定" },
+      { word: "menyelesaikan",meaning: "完成 / 解決" }
     ];
 
     // 11. Kata Keterangan (5d)
@@ -1401,40 +1437,60 @@
       { word: "sendirian",     meaning: "獨自 / 一個人" }
     ];
 
-    // 12. Kata Sifat (5d)
+    // 12. Kata Sifat (5d) — termasuk kosakata tingkat N3
     const ADJECTIVE_ITEMS = [
-      { word: "baik",    meaning: "好 / 善良" },
-      { word: "bagus",   meaning: "很棒 / 好看" },
-      { word: "buruk",   meaning: "壞 / 糟糕" },
-      { word: "besar",   meaning: "大" },
-      { word: "kecil",   meaning: "小" },
-      { word: "panjang", meaning: "長" },
-      { word: "pendek",  meaning: "短 / 矮" },
-      { word: "tinggi",  meaning: "高" },
-      { word: "baru",    meaning: "新" },
-      { word: "lama",    meaning: "舊 / 久" },
-      { word: "banyak",  meaning: "多" },
-      { word: "sedikit", meaning: "少" },
-      { word: "mahal",   meaning: "貴" },
-      { word: "murah",   meaning: "便宜" },
-      { word: "mudah",   meaning: "容易" },
-      { word: "sulit",   meaning: "困難" },
-      { word: "panas",   meaning: "熱" },
-      { word: "dingin",  meaning: "冷" },
-      { word: "hangat",  meaning: "溫暖" },
-      { word: "enak",    meaning: "好吃 / 舒服" },
-      { word: "manis",   meaning: "甜" },
-      { word: "pedas",   meaning: "辣" },
-      { word: "senang",  meaning: "開心 / 高興" },
-      { word: "sedih",   meaning: "難過" },
-      { word: "marah",   meaning: "生氣" },
-      { word: "takut",   meaning: "害怕" },
-      { word: "capek",   meaning: "累" },
-      { word: "sibuk",   meaning: "忙碌" },
-      { word: "bersih",  meaning: "乾淨" },
-      { word: "kotor",   meaning: "髒" },
-      { word: "cantik",  meaning: "漂亮" },
-      { word: "ramah",   meaning: "親切" }
+      { word: "baik",      meaning: "好 / 善良" },
+      { word: "bagus",     meaning: "很棒 / 好看" },
+      { word: "buruk",     meaning: "壞 / 糟糕" },
+      { word: "besar",     meaning: "大" },
+      { word: "kecil",     meaning: "小" },
+      { word: "panjang",   meaning: "長" },
+      { word: "pendek",    meaning: "短 / 矮" },
+      { word: "tinggi",    meaning: "高" },
+      { word: "baru",      meaning: "新" },
+      { word: "lama",      meaning: "舊 / 久" },
+      { word: "banyak",    meaning: "多" },
+      { word: "sedikit",   meaning: "少" },
+      { word: "mahal",     meaning: "貴" },
+      { word: "murah",     meaning: "便宜" },
+      { word: "mudah",     meaning: "容易" },
+      { word: "sulit",     meaning: "困難" },
+      { word: "panas",     meaning: "熱" },
+      { word: "dingin",    meaning: "冷" },
+      { word: "hangat",    meaning: "溫暖" },
+      { word: "enak",      meaning: "好吃 / 舒服" },
+      { word: "manis",     meaning: "甜" },
+      { word: "pedas",     meaning: "辣" },
+      { word: "senang",    meaning: "開心 / 高興" },
+      { word: "sedih",     meaning: "難過" },
+      { word: "marah",     meaning: "生氣" },
+      { word: "takut",     meaning: "害怕" },
+      { word: "capek",     meaning: "累" },
+      { word: "sibuk",     meaning: "忙碌" },
+      { word: "bersih",    meaning: "乾淨" },
+      { word: "kotor",     meaning: "髒" },
+      { word: "cantik",    meaning: "漂亮" },
+      { word: "ramah",     meaning: "親切" },
+      { word: "penting",   meaning: "重要" },
+      { word: "perlu",     meaning: "必要 / 需要" },
+      { word: "aman",      meaning: "安全" },
+      { word: "berbahaya", meaning: "危險" },
+      { word: "nyaman",    meaning: "舒適 / 自在" },
+      { word: "tenang",    meaning: "平靜 / 冷靜" },
+      { word: "sabar",     meaning: "有耐心" },
+      { word: "jujur",     meaning: "誠實" },
+      { word: "rajin",     meaning: "勤勞 / 用功" },
+      { word: "yakin",     meaning: "確信 / 肯定" },
+      { word: "berbeda",   meaning: "不同" },
+      { word: "sama",      meaning: "相同 / 一樣" },
+      { word: "cocok",     meaning: "合適 / 適合" },
+      { word: "lengkap",   meaning: "完整 / 齊全" },
+      { word: "jelas",     meaning: "清楚 / 明確" },
+      { word: "biasa",     meaning: "平常 / 普通" },
+      { word: "khusus",    meaning: "特別 / 專門" },
+      { word: "terkenal",  meaning: "有名 / 著名" },
+      { word: "kuat",      meaning: "強壯 / 堅強" },
+      { word: "lemah",     meaning: "虛弱 / 軟弱" }
     ];
 
     // 13. Makanan, Minuman & Buah (5d)
@@ -1611,100 +1667,191 @@
       { word: "mobil",      meaning: "汽車" }
     ];
 
-    // 19. Pekerjaan & Orang (5d)
+    // 19. Orang, Pekerjaan & Kata Benda Kehidupan (5d) — termasuk kata benda abstrak N3
     const JOB_PEOPLE_ITEMS = [
-      { word: "orang",     meaning: "人" },
-      { word: "teman",     meaning: "朋友" },
-      { word: "tetangga",  meaning: "鄰居" },
-      { word: "tamu",      meaning: "客人" },
-      { word: "pekerjaan", meaning: "工作 / 職業" },
-      { word: "guru",      meaning: "老師" },
-      { word: "murid",     meaning: "學生" },
-      { word: "perawat",   meaning: "護士 / 看護" },
-      { word: "pekerja",   meaning: "工人 / 員工" },
-      { word: "karyawan",  meaning: "職員" },
-      { word: "bos",       meaning: "老闆" },
-      { word: "penjual",   meaning: "店員 / 賣家" },
-      { word: "pembeli",   meaning: "顧客 / 買家" },
-      { word: "sopir",     meaning: "司機" },
-      { word: "petani",    meaning: "農夫" },
-      { word: "nelayan",   meaning: "漁夫" },
-      { word: "koki",      meaning: "廚師" },
-      { word: "polisi",    meaning: "警察" }
+      { word: "orang",       meaning: "人" },
+      { word: "teman",       meaning: "朋友" },
+      { word: "tetangga",    meaning: "鄰居" },
+      { word: "tamu",        meaning: "客人" },
+      { word: "pekerjaan",   meaning: "工作 / 職業" },
+      { word: "guru",        meaning: "老師" },
+      { word: "murid",       meaning: "學生" },
+      { word: "perawat",     meaning: "護士 / 看護" },
+      { word: "pekerja",     meaning: "工人 / 員工" },
+      { word: "karyawan",    meaning: "職員" },
+      { word: "bos",         meaning: "老闆" },
+      { word: "penjual",     meaning: "店員 / 賣家" },
+      { word: "pembeli",     meaning: "顧客 / 買家" },
+      { word: "sopir",       meaning: "司機" },
+      { word: "petani",      meaning: "農夫" },
+      { word: "nelayan",     meaning: "漁夫" },
+      { word: "koki",        meaning: "廚師" },
+      { word: "polisi",      meaning: "警察" },
+      { word: "masalah",     meaning: "問題 / 麻煩" },
+      { word: "rencana",     meaning: "計畫" },
+      { word: "pengalaman",  meaning: "經驗" },
+      { word: "kesempatan",  meaning: "機會" },
+      { word: "tujuan",      meaning: "目標 / 目的" },
+      { word: "alasan",      meaning: "理由 / 原因" },
+      { word: "pendapat",    meaning: "意見 / 看法" },
+      { word: "perasaan",    meaning: "感受 / 心情" },
+      { word: "kebiasaan",   meaning: "習慣" },
+      { word: "aturan",      meaning: "規定 / 規則" },
+      { word: "kegiatan",    meaning: "活動" },
+      { word: "acara",       meaning: "節目 / 活動" },
+      { word: "informasi",   meaning: "資訊" },
+      { word: "berita",      meaning: "新聞 / 消息" },
+      { word: "hasil",       meaning: "結果 / 成果" },
+      { word: "contoh",      meaning: "例子" },
+      { word: "bantuan",     meaning: "幫助 / 協助" },
+      { word: "pilihan",     meaning: "選擇" },
+      { word: "perubahan",   meaning: "變化 / 改變" },
+      { word: "waktu luang", meaning: "空閒時間" }
     ];
 
-    // 20. JW: Perhimpunan (10d)
+    // 20. Kata Tanya & Kata Sambung (7d)
+    const QUESTION_CONJUNCTION_ITEMS = [
+      { word: "apa",          meaning: "什麼" },
+      { word: "siapa",        meaning: "誰" },
+      { word: "di mana",      meaning: "在哪裡" },
+      { word: "ke mana",      meaning: "去哪裡" },
+      { word: "dari mana",    meaning: "從哪裡" },
+      { word: "kapan",        meaning: "什麼時候" },
+      { word: "kenapa",       meaning: "為什麼（口語）" },
+      { word: "mengapa",      meaning: "為什麼（正式）" },
+      { word: "bagaimana",    meaning: "怎麼 / 如何" },
+      { word: "berapa",       meaning: "多少 / 幾個" },
+      { word: "yang mana",    meaning: "哪一個" },
+      { word: "apakah",       meaning: "是否 / 嗎" },
+      { word: "dan",          meaning: "和 / 與" },
+      { word: "atau",         meaning: "或者" },
+      { word: "tetapi",       meaning: "但是（正式）" },
+      { word: "tapi",         meaning: "但是（口語）" },
+      { word: "karena",       meaning: "因為" },
+      { word: "jadi",         meaning: "所以" },
+      { word: "kalau",        meaning: "如果（口語）" },
+      { word: "jika",         meaning: "如果（正式）" },
+      { word: "supaya",       meaning: "為了 / 以便" },
+      { word: "walaupun",     meaning: "雖然" },
+      { word: "lalu",         meaning: "然後" },
+      { word: "setelah itu",  meaning: "之後" },
+      { word: "sebelum",      meaning: "在……之前" },
+      { word: "sambil",       meaning: "一邊……一邊" },
+      { word: "sedangkan",    meaning: "而 / 然而" }
+    ];
+
+    // 21. Tantangan Kalimat Pendek (12d)
+    const SHORT_SENTENCE_ITEMS = [
+      { word: "Saya belum mengerti.",                   meaning: "我還不明白。" },
+      { word: "Bisa tolong jelaskan lagi?",             meaning: "可以請你再解釋一次嗎？" },
+      { word: "Saya mau belajar bahasa Indonesia.",     meaning: "我想學印尼語。" },
+      { word: "Hari ini cuaca sangat panas.",           meaning: "今天天氣非常熱。" },
+      { word: "Maaf, saya agak terlambat.",             meaning: "不好意思，我有點遲到了。" },
+      { word: "Kamu sudah makan siang?",                meaning: "你吃過午餐了嗎？" },
+      { word: "Nanti kita pergi bersama ya.",           meaning: "等一下我們一起去吧。" },
+      { word: "Saya tinggal di Taiwan.",                meaning: "我住在台灣。" },
+      { word: "Tolong bicara pelan-pelan.",             meaning: "請慢慢說。" },
+      { word: "Bagaimana kabar keluarga kamu?",         meaning: "你的家人近況如何？" },
+      { word: "Saya suka membaca buku ini.",            meaning: "我喜歡讀這本書。" },
+      { word: "Kita harus saling membantu.",            meaning: "我們應該互相幫助。" },
+      { word: "Apa rencana kamu besok?",                meaning: "你明天有什麼計畫？" },
+      { word: "Terima kasih banyak atas bantuannya.",   meaning: "非常感謝你的幫忙。" },
+      { word: "Jangan lupa istirahat yang cukup.",      meaning: "別忘了充分休息。" },
+      { word: "Saya sangat senang bertemu kamu.",       meaning: "我很高興見到你。" },
+      { word: "Kapan kita bisa bertemu lagi?",          meaning: "我們什麼時候能再見面？" },
+      { word: "Menurut saya, itu ide bagus.",           meaning: "我認為那是個好主意。" },
+      { word: "Saya perlu waktu untuk berpikir.",       meaning: "我需要一點時間思考。" },
+      { word: "Apakah Anda punya waktu sebentar?",      meaning: "請問您有一點時間嗎？" },
+      { word: "Saya ingin berbagi kabar baik.",         meaning: "我想分享一個好消息。" },
+      { word: "Mari kita baca ayat ini bersama.",       meaning: "我們一起來讀這節經文吧。" }
+    ];
+
+// 22. JW: Perhimpunan (10d)
     const JW_MEETING_ITEMS = [
-      { word: "perhimpunan",               meaning: "聚會" },
-      { word: "Balai Kerajaan",            meaning: "王國聚會所" },
-      { word: "sidang",                    meaning: "會眾" },
-      { word: "komentar",                  meaning: "評論 / 回答" },
-      { word: "khotbah",                   meaning: "演講" },
-      { word: "khotbah umum",              meaning: "公眾演講" },
-      { word: "pelajaran Menara Pengawal", meaning: "守望台研究" },
-      { word: "doa",                       meaning: "禱告" },
-      { word: "nyanyian",                  meaning: "詩歌 / 唱詩" },
-      { word: "penatua",                   meaning: "長老" },
-      { word: "hamba pelayanan",           meaning: "助理僕人" },
-      { word: "saudara",                   meaning: "弟兄" },
-      { word: "saudari",                   meaning: "姊妹" },
-      { word: "saudara-saudari",           meaning: "弟兄姊妹" },
-      { word: "kebaktian",                 meaning: "大會" },
-      { word: "kebaktian wilayah",         meaning: "分區大會" },
-      { word: "kebaktian regional",        meaning: "區域大會" },
-      { word: "Peringatan",                meaning: "耶穌受難紀念" },
-      { word: "hadirin",                   meaning: "出席者 / 聽眾" },
-      { word: "mimbar",                    meaning: "講台" }
+      { word: "perhimpunan",                    meaning: "聚會" },
+      { word: "Balai Kerajaan",                 meaning: "王國聚會所" },
+      { word: "sidang",                         meaning: "會眾" },
+      { word: "komentar",                       meaning: "評論" },
+      { word: "khotbah",                        meaning: "演講" },
+      { word: "khotbah umum",                   meaning: "公眾演講" },
+      { word: "Pelajaran Menara Pengawal",      meaning: "守望台研究" },
+      { word: "Pelayanan dan Kehidupan Kristen", meaning: "傳道與生活聚會" },
+      { word: "doa",                            meaning: "禱告" },
+      { word: "nyanyian",                       meaning: "詩歌" },
+      { word: "penatua",                        meaning: "長老" },
+      { word: "hamba pelayanan",                meaning: "助理僕人" },
+      { word: "saudara",                        meaning: "弟兄" },
+      { word: "saudari",                        meaning: "姊妹" },
+      { word: "saudara-saudari",                meaning: "弟兄姊妹" },
+      { word: "pertemuan",                      meaning: "大會" },
+      { word: "pertemuan wilayah",              meaning: "分區大會" },
+      { word: "pertemuan regional",             meaning: "區域大會" },
+      { word: "Peringatan",                     meaning: "耶穌受難紀念" },
+      { word: "hadirin",                        meaning: "出席者 / 聽眾" },
+      { word: "pengumuman",                     meaning: "宣布" },
+      { word: "pembacaan Alkitab",              meaning: "經文朗讀" },
+      { word: "pembicara",                      meaning: "講者" },
+      { word: "pengawas wilayah",               meaning: "分區監督" },
+      { word: "sumbangan",                      meaning: "捐款" }
     ];
 
-    // 21. JW: Dinas (10d)
+    // 23. JW: Dinas (10d)
     const JW_MINISTRY_ITEMS = [
-      { word: "dinas",                   meaning: "傳道 / 服務" },
-      { word: "penyiar",                 meaning: "傳道員" },
-      { word: "pengabaran",              meaning: "傳道工作" },
-      { word: "kabar baik",              meaning: "好消息" },
-      { word: "dari rumah ke rumah",     meaning: "逐家逐戶" },
-      { word: "kunjungan kembali",       meaning: "續訪" },
-      { word: "pelajaran Alkitab",       meaning: "聖經討論" },
-      { word: "penghuni rumah",          meaning: "住戶" },
-      { word: "bacaan",                  meaning: "書刊 / 出版物" },
-      { word: "brosur",                  meaning: "冊子" },
-      { word: "risalah",                 meaning: "傳單" },
-      { word: "majalah",                 meaning: "雜誌" },
-      { word: "undangan",                meaning: "邀請函" },
-      { word: "perintis",                meaning: "先驅" },
-      { word: "perintis biasa",          meaning: "正規先驅" },
-      { word: "perintis ekstra",         meaning: "輔助先驅" },
-      { word: "kesaksian",               meaning: "作見證" },
-      { word: "kesaksian tidak resmi",   meaning: "非正式見證" },
-      { word: "daerah",                  meaning: "地區 / 傳道地區" },
-      { word: "penawaran",               meaning: "介紹詞 / 建議" }
+      { word: "dinas",                        meaning: "傳道 / 服務" },
+      { word: "penyiar",                      meaning: "傳道員" },
+      { word: "pengabaran",                   meaning: "傳道工作" },
+      { word: "kabar baik",                   meaning: "好消息" },
+      { word: "dari rumah ke rumah",          meaning: "逐家逐戶" },
+      { word: "kunjungan kembali",            meaning: "續訪" },
+      { word: "pelajaran Alkitab",            meaning: "聖經討論" },
+      { word: "penghuni rumah",               meaning: "住戶" },
+      { word: "bacaan",                       meaning: "出版物" },
+      { word: "brosur",                       meaning: "冊子" },
+      { word: "risalah",                      meaning: "傳單" },
+      { word: "majalah",                      meaning: "雜誌" },
+      { word: "undangan",                     meaning: "邀請函" },
+      { word: "perintis",                     meaning: "先驅" },
+      { word: "perintis biasa",               meaning: "正規先驅" },
+      { word: "perintis ekstra",              meaning: "輔助先驅" },
+      { word: "kesaksian",                    meaning: "作見證" },
+      { word: "kesaksian tidak resmi",        meaning: "非正式見證" },
+      { word: "daerah",                       meaning: "地區" },
+      { word: "penawaran",                    meaning: "介紹詞 / 建議" },
+      { word: "laporan dinas",                meaning: "傳道報告" },
+      { word: "mengajar",                     meaning: "教導" }
     ];
 
-    // 22. JW: Istilah Rohani & Lainnya (10d)
+    // 24. JW: Istilah Rohani & Lainnya (10d)
     const JW_OTHER_ITEMS = [
-      { word: "Yehuwa",          meaning: "耶和華" },
-      { word: "Yesus Kristus",   meaning: "耶穌基督" },
-      { word: "Alkitab",         meaning: "聖經" },
-      { word: "Firman Allah",    meaning: "上帝的話語" },
-      { word: "Kerajaan Allah",  meaning: "上帝的王國" },
-      { word: "kuasa kudus",     meaning: "聖靈" },
-      { word: "tebusan",         meaning: "贖價" },
-      { word: "kebangkitan",     meaning: "復活" },
-      { word: "Firdaus",         meaning: "樂園" },
-      { word: "kebenaran",       meaning: "真理" },
-      { word: "iman",            meaning: "信心" },
-      { word: "kasih",           meaning: "愛心" },
-      { word: "harapan",         meaning: "希望 / 盼望" },
-      { word: "pengampunan",     meaning: "寬恕" },
-      { word: "kehidupan abadi", meaning: "永遠的生命" },
-      { word: "baptisan",        meaning: "受浸" },
-      { word: "pembaktian",      meaning: "獻身" },
-      { word: "ibadah keluarga", meaning: "家庭崇拜" },
-      { word: "ayat",            meaning: "經文" },
-      { word: "pasal",           meaning: "章" },
-      { word: "nubuat",          meaning: "預言" },
-      { word: "setia",           meaning: "忠心 / 忠貞" }
+      { word: "Yehuwa",                       meaning: "耶和華" },
+      { word: "Yesus Kristus",                meaning: "耶穌基督" },
+      { word: "Alkitab",                      meaning: "聖經" },
+      { word: "Firman Allah",                 meaning: "上帝的話語" },
+      { word: "Kerajaan Allah",               meaning: "上帝的王國" },
+      { word: "kuasa kudus",                  meaning: "聖靈" },
+      { word: "tebusan",                      meaning: "贖價" },
+      { word: "kebangkitan",                  meaning: "復活" },
+      { word: "Firdaus",                      meaning: "樂園" },
+      { word: "kebenaran",                    meaning: "真理" },
+      { word: "iman",                         meaning: "信心" },
+      { word: "kasih",                        meaning: "愛心" },
+      { word: "harapan",                      meaning: "希望 / 盼望" },
+      { word: "pengampunan",                  meaning: "寬恕" },
+      { word: "kehidupan abadi",              meaning: "永遠的生命" },
+      { word: "baptisan",                     meaning: "受浸" },
+      { word: "pembaktian",                   meaning: "獻身" },
+      { word: "ibadah keluarga",              meaning: "家庭崇拜" },
+      { word: "ayat",                         meaning: "經文" },
+      { word: "pasal",                        meaning: "章" },
+      { word: "nubuat",                       meaning: "預言" },
+      { word: "setia",                        meaning: "忠心 / 忠貞" },
+      { word: "berkat",                       meaning: "祝福" },
+      { word: "rendah hati",                  meaning: "謙卑" },
+      { word: "lemah lembut",                 meaning: "溫和" },
+      { word: "sabar",                        meaning: "耐心" },
+      { word: "murah hati",                   meaning: "慷慨" },
+      { word: "taat",                         meaning: "服從" },
+      { word: "berani",                       meaning: "勇敢" }
     ];
 
     const MODE_ITEMS = {
@@ -1726,6 +1873,8 @@
       body_health: BODY_HEALTH_ITEMS,
       colors_items: COLOR_ITEM_ITEMS,
       jobs_people: JOB_PEOPLE_ITEMS,
+      questions_conjunctions: QUESTION_CONJUNCTION_ITEMS,
+      short_sentences: SHORT_SENTENCE_ITEMS,
       jw_meeting: JW_MEETING_ITEMS,
       jw_ministry: JW_MINISTRY_ITEMS,
       jw_other: JW_OTHER_ITEMS
@@ -1766,6 +1915,8 @@
     const stopLabel = document.getElementById("stop-label");
     const spaceActionLabel = document.getElementById("space-action-label");
     const soundLabel = document.getElementById("sound-label");
+    const fullscreenBtn = document.getElementById("fullscreen-foot-btn");
+    const fullscreenLabel = document.getElementById("fullscreen-label");
     const blankToggleWrap = document.getElementById("blank-toggle-wrap");
     const blankToggleCheckbox = document.getElementById("blank-toggle-checkbox");
     const meaningToggleBtn = document.getElementById("meaning-toggle-btn");
@@ -1807,7 +1958,12 @@
 
     function getTimeLimitMs() {
       if (selectedMode === "gesture") return GESTURE_TIME_LIMIT_MS;
-      if (selectedMode === "hebrew_bible" || selectedMode === "greek_scriptures") return BIBLE_BOOK_TIME_LIMIT_MS;
+      if (selectedMode === "short_sentences") return SENTENCE_TIME_LIMIT_MS;
+      if (
+        selectedMode === "hebrew_bible" ||
+        selectedMode === "greek_scriptures" ||
+        selectedMode === "questions_conjunctions"
+      ) return MEDIUM_TIME_LIMIT_MS;
       if (
         selectedMode === "numbers_tens" ||
         selectedMode === "numbers_1_100" ||
@@ -1860,6 +2016,23 @@
       blankToggleCheckbox.checked = enableBlanks;
       blankToggleWrap.classList.toggle("disabled", disabled);
       blankToggleWrap.classList.toggle("active", !disabled && enableBlanks);
+    }
+
+    function syncFullscreenUi() {
+      const isFull = Boolean(document.fullscreenElement);
+      fullscreenBtn.classList.toggle("fullscreen-on", isFull);
+      fullscreenLabel.textContent = isFull ? "⛶ 退出全螢幕" : "⛶ 全螢幕";
+    }
+
+    function toggleFullscreen() {
+      if (!document.fullscreenElement) {
+        if (document.documentElement.requestFullscreen) {
+          document.documentElement.requestFullscreen().catch(() => {});
+        }
+      } else if (document.exitFullscreen) {
+        document.exitFullscreen().catch(() => {});
+      }
+      fullscreenBtn.blur();
     }
 
     function createLaneContainer(cardEl, wordEl) {
@@ -3080,6 +3253,7 @@
     });
 
     window.addEventListener("resize", () => renderCard());
+    document.addEventListener("fullscreenchange", syncFullscreenUi);
     if (document.fonts && document.fonts.ready) {
       document.fonts.ready.then(() => renderCard());
     }
@@ -3104,6 +3278,7 @@
     stopBtn.addEventListener("click", (e) => { e.stopPropagation(); if (isModeMenuOpen()) closeModeMenu(); toggleStop(); });
     document.getElementById("sound-foot-btn").addEventListener("click", (e) => { e.stopPropagation(); if (isModeMenuOpen()) closeModeMenu(); toggleSound(); });
     document.getElementById("reset-foot-btn").addEventListener("click", (e) => { e.stopPropagation(); if (isModeMenuOpen()) closeModeMenu(); resetAll(); });
+    fullscreenBtn.addEventListener("click", (e) => { e.stopPropagation(); if (isModeMenuOpen()) closeModeMenu(); toggleFullscreen(); });
 
     document.addEventListener("click", (e) => {
       if (isModeMenuOpen()) {
@@ -3135,10 +3310,13 @@
         toggleSound();
       } else if (e.key.toLowerCase() === "r") {
         resetAll();
+      } else if (e.key.toLowerCase() === "f") {
+        toggleFullscreen();
       }
     });
 
     syncBlankToggleUi();
+    syncFullscreenUi();
     refillPool();
     resetPairDrawState();
     enterBlankStandby();
