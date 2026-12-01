@@ -1062,7 +1062,8 @@
         <div id="mode-menu" class="mode-menu" role="listbox" aria-label="步驟">
           <button type="button" class="mode-option selected" data-value="" role="option" aria-selected="true">請選擇步驟...</button>
           <button type="button" class="mode-option" data-value="pair_draw" role="option">1. 雙人配對抽籤</button>
-          <button type="button" class="mode-option" data-value="gesture" role="option">2. 比手畫腳 (20秒)</button>
+          <button type="button" class="mode-option" data-value="gesture" role="option">2-1. 比手畫腳 ① (20秒)</button>
+          <button type="button" class="mode-option" data-value="gesture_2" role="option">2-2. 比手畫腳 ② (20秒)</button>
 
           <div class="mode-group-label" aria-hidden="true">── 數字 ──</div>
           <button type="button" class="mode-option" data-value="numbers_1_9" role="option">3. 數字 1–9 (5秒)</button>
@@ -1116,7 +1117,8 @@
     // Judul tahap dalam bahasa Indonesia
     const MODE_LABELS_ID = {
       pair_draw: "Pilih Pasangan",
-      gesture: "Tebak Gaya",
+      gesture: "Tebak Gaya 1",
+      gesture_2: "Tebak Gaya 2",
       numbers_1_9: "Angka",
       numbers_tens: "Angka",
       numbers_1_100: "Angka",
@@ -1197,6 +1199,28 @@
       { word: "motor",    meaning: "機車" },
       { word: "rumah",    meaning: "家 / 房子" },
       { word: "taman",    meaning: "公園" }
+    ];
+
+    // 2-2. Tebak Gaya 2 / Permainan Gerakan 2 (20d, 18 kata)
+    const GESTURE_2_ITEMS = [
+      { word: "lari",     meaning: "跑步" },
+      { word: "lompat",   meaning: "跳" },
+      { word: "berenang", meaning: "游泳" },
+      { word: "mandi",    meaning: "洗澡" },
+      { word: "masak",    meaning: "煮菜 / 做飯" },
+      { word: "menyanyi", meaning: "唱歌" },
+      { word: "tertawa",  meaning: "笑 / 大笑" },
+      { word: "berdoa",   meaning: "禱告" },
+      { word: "tunggu",   meaning: "等 / 等待" },
+      { word: "dingin",   meaning: "冷" },
+      { word: "pedas",    meaning: "辣" },
+      { word: "capek",    meaning: "累" },
+      { word: "marah",    meaning: "生氣" },
+      { word: "pusing",   meaning: "頭暈" },
+      { word: "hujan",    meaning: "雨 / 下雨" },
+      { word: "pisang",   meaning: "香蕉" },
+      { word: "telepon",  meaning: "電話" },
+      { word: "pesawat",  meaning: "飛機" }
     ];
 
     // 3. Angka 1–9 (5d)
@@ -1873,6 +1897,7 @@
 
     const MODE_ITEMS = {
       gesture: GESTURE_ITEMS,
+      gesture_2: GESTURE_2_ITEMS,
       numbers_1_9: NUMBERS_1_9_ITEMS,
       numbers_tens: NUMBERS_TENS_ITEMS,
       numbers_1_100: NUMBERS_1_100_ITEMS,
@@ -1974,7 +1999,7 @@
     }
 
     function getTimeLimitMs() {
-      if (selectedMode === "gesture") return GESTURE_TIME_LIMIT_MS;
+      if (selectedMode === "gesture" || selectedMode === "gesture_2") return GESTURE_TIME_LIMIT_MS;
       if (selectedMode === "short_sentences") return SENTENCE_TIME_LIMIT_MS;
       if (
         selectedMode === "hebrew_bible" ||
@@ -2516,9 +2541,7 @@
         });
       }
 
-      const shouldShowMeaning = numMode
-        ? (Boolean(item.meaning) && (showAnswer || showMeaning))
-        : (showMeaning && Boolean(item.meaning));
+      const shouldShowMeaning = Boolean(item.meaning) && (showAnswer || showMeaning);
       if (!measureOnly && !isStandby && shouldShowMeaning) {
         const mEl = document.createElement("div");
         mEl.className = "meaning-line";
