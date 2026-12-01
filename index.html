@@ -354,35 +354,63 @@
       z-index: 2;
     }
 
-/* Panel pengaturan peran & jeda waktu untuk mode pasangan */
-    .pair-controls-bar {
-      position: absolute;
-      top: 44px;
-      left: 50%;
-      transform: translateX(-50%);
-      z-index: 12;
-      display: flex;
+/* 隱藏式角色設定彈出面板（平時收在右下角按鈕裡） */
+    .pair-drawer-wrap {
+      position: relative;
+      display: none;
       align-items: center;
-      justify-content: center;
-      flex-wrap: wrap;
-      gap: 8px 14px;
-      padding: 6px 14px;
-      background: rgba(15, 23, 42, 0.92);
-      border: 1px solid rgba(148, 163, 184, 0.35);
+    }
+
+    .pair-drawer-wrap.visible {
+      display: inline-flex;
+    }
+
+    .pair-drawer-btn {
+      background: rgba(148, 163, 184, 0.14);
+      border: 1px solid rgba(148, 163, 184, 0.4);
+      color: var(--muted);
+      border-radius: 6px;
+      padding: 4px 10px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .pair-drawer-btn:hover,
+    .pair-drawer-btn.open {
+      background: rgba(56, 189, 248, 0.16);
+      border-color: rgba(56, 189, 248, 0.6);
+      color: var(--accent);
+    }
+
+    .pair-controls-popover {
+      position: absolute;
+      right: 0;
+      bottom: calc(100% + 8px);
+      z-index: 110;
+      display: none;
+      flex-direction: column;
+      gap: 10px;
+      min-width: 240px;
+      padding: 12px 14px;
+      background: rgba(15, 23, 42, 0.97);
+      border: 1px solid rgba(148, 163, 184, 0.4);
       border-radius: 10px;
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.55);
-      max-width: calc(100% - 88px);
+      box-shadow: 0 -10px 28px rgba(0, 0, 0, 0.75);
       cursor: default;
     }
 
-    .card:not(.pair-mode-selected) .pair-controls-bar {
-      display: none;
+    .pair-controls-popover.open {
+      display: flex;
     }
 
     .pair-ctrl-item {
-      display: inline-flex;
+      display: flex;
       align-items: center;
-      gap: 6px;
+      justify-content: space-between;
+      gap: 8px;
       font-size: 0.85rem;
       font-weight: 700;
       color: var(--muted);
@@ -397,7 +425,7 @@
       padding: 4px 8px;
       font-size: 0.88rem;
       font-weight: 700;
-      width: clamp(105px, 15vw, 180px);
+      width: 145px;
       outline: none;
       user-select: text;
       -webkit-user-select: text;
@@ -411,12 +439,13 @@
     .pair-stagger-label {
       display: inline-flex;
       align-items: center;
+      justify-content: center;
       gap: 6px;
       background: rgba(56, 189, 248, 0.14);
       border: 1px solid rgba(56, 189, 248, 0.45);
       color: var(--accent);
       border-radius: 6px;
-      padding: 4px 10px;
+      padding: 5px 10px;
       font-size: 0.85rem;
       font-weight: 700;
       cursor: pointer;
@@ -1007,24 +1036,6 @@
         font-size: clamp(0.95rem, 4vw, 1.35rem);
       }
 
-      .pair-controls-bar {
-        top: 24px;
-        max-width: calc(100% - 48px);
-        padding: 4px 8px;
-        gap: 4px 8px;
-      }
-
-      .pair-ctrl-item,
-      .pair-stagger-label {
-        font-size: 0.72rem;
-      }
-
-      .pair-role-input {
-        width: 82px;
-        font-size: 0.75rem;
-        padding: 2px 5px;
-      }
-
       .pair-stage {
         padding-top: 66px;
         padding-bottom: 26px;
@@ -1146,20 +1157,6 @@
 <body>
   <main>
     <div id="card-1" class="card blank-standby">
-      <div id="pair-controls-bar" class="pair-controls-bar" onclick="event.stopPropagation()">
-        <label class="pair-ctrl-item">
-          <span>上角色：</span>
-          <input id="pair-role1-input" type="text" class="pair-role-input" value="Penyiar" placeholder="角色1" maxlength="24" />
-        </label>
-        <label class="pair-ctrl-item">
-          <span>下角色：</span>
-          <input id="pair-role2-input" type="text" class="pair-role-input" value="orang Indo" placeholder="角色2" maxlength="24" />
-        </label>
-        <label class="pair-stagger-label" title="開啟時：上方先停，下方延遲停止；關閉時：同時停止">
-          <input id="pair-stagger-checkbox" type="checkbox" checked />
-          <span>時間差</span>
-        </label>
-      </div>
       <div id="word-1" class="word-box"></div>
     </div>
   </main>
@@ -1225,6 +1222,23 @@
         <span>填空</span>
       </label>
       <button id="meaning-toggle-btn" type="button" class="meaning-toggle-btn">中文翻譯：關</button>
+      <div id="pair-drawer-wrap" class="pair-drawer-wrap">
+        <button id="pair-drawer-btn" type="button" class="pair-drawer-btn">角色設定</button>
+        <div id="pair-controls-popover" class="pair-controls-popover">
+          <label class="pair-ctrl-item">
+            <span>上角色：</span>
+            <input id="pair-role1-input" type="text" class="pair-role-input" value="Penyiar" placeholder="角色1" maxlength="24" />
+          </label>
+          <label class="pair-ctrl-item">
+            <span>下角色：</span>
+            <input id="pair-role2-input" type="text" class="pair-role-input" value="orang Indo" placeholder="角色2" maxlength="24" />
+          </label>
+          <label class="pair-stagger-label" title="開啟時：上方先停，下方延遲停止；關閉時：同時停止">
+            <input id="pair-stagger-checkbox" type="checkbox" checked />
+            <span>時間差</span>
+          </label>
+        </div>
+      </div>
     </div>
   </footer>
 
@@ -2094,7 +2108,9 @@
     const modeOptions = [...modeMenu.querySelectorAll(".mode-option")];
     const card1 = document.getElementById("card-1");
     const word1 = document.getElementById("word-1");
-    const pairControlsBar = document.getElementById("pair-controls-bar");
+    const pairDrawerWrap = document.getElementById("pair-drawer-wrap");
+    const pairDrawerBtn = document.getElementById("pair-drawer-btn");
+    const pairControlsPopover = document.getElementById("pair-controls-popover");
     const pairRole1Input = document.getElementById("pair-role1-input");
     const pairRole2Input = document.getElementById("pair-role2-input");
     const pairStaggerCheckbox = document.getElementById("pair-stagger-checkbox");
@@ -3195,6 +3211,7 @@
 
     function spinPairDraw() {
       if (isSpinning || !isPairDrawMode()) return;
+      closePairPopover();
       stopTimerLoop();
       stopPairDrawTimers();
       encouragingEnd = false;
@@ -3395,6 +3412,7 @@
     function applyModeChange(newMode) {
       selectedMode = newMode;
       syncBlankToggleUi();
+      syncPairDrawerUi();
       refillPool();
       if (isPairDrawMode()) resetPairDrawState();
       if (hasValidMode()) {
@@ -3507,16 +3525,50 @@
     document.getElementById("reset-foot-btn").addEventListener("click", (e) => { e.stopPropagation(); if (isModeMenuOpen()) closeModeMenu(); resetAll(); });
     fullscreenBtn.addEventListener("click", (e) => { e.stopPropagation(); if (isModeMenuOpen()) closeModeMenu(); toggleFullscreen(); });
 
+    function isPairPopoverOpen() {
+      return pairControlsPopover.classList.contains("open");
+    }
+
+    function openPairPopover() {
+      pairControlsPopover.classList.add("open");
+      pairDrawerBtn.classList.add("open");
+    }
+
+    function closePairPopover() {
+      pairControlsPopover.classList.remove("open");
+      pairDrawerBtn.classList.remove("open");
+    }
+
+    function syncPairDrawerUi() {
+      const show = isPairDrawMode();
+      pairDrawerWrap.classList.toggle("visible", show);
+      if (!show) closePairPopover();
+    }
+
+    pairDrawerBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      if (isModeMenuOpen()) closeModeMenu();
+      if (isPairPopoverOpen()) {
+        closePairPopover();
+      } else {
+        openPairPopover();
+      }
+    });
+
+    pairControlsPopover.addEventListener("click", (e) => e.stopPropagation());
+
     document.addEventListener("click", (e) => {
       if (isModeMenuOpen()) {
         if (!e.target.closest("#mode-dropdown")) closeModeMenu();
         return;
       }
+      if (isPairPopoverOpen()) {
+        if (!e.target.closest("#pair-drawer-wrap")) closePairPopover();
+        return;
+      }
       if (e.target.closest("footer") || e.target.closest(".word-box")) return;
       handleSpaceAction();
     });
-
-    pairControlsBar.addEventListener("click", (e) => e.stopPropagation());
 
     pairRole1Input.addEventListener("input", () => {
       pairRole1 = pairRole1Input.value;
@@ -3548,6 +3600,11 @@
           closeModeMenu();
           modeTrigger.blur();
         }
+        return;
+      }
+      if (isPairPopoverOpen() && e.key === "Escape") {
+        e.preventDefault();
+        closePairPopover();
         return;
       }
       if (e.code === "Space") {
