@@ -514,51 +514,59 @@
 
     .pair-slot {
       width: 100%;
-      max-width: 900px;
+      max-width: 980px;
       flex: 1;
       min-height: 0;
-      max-height: 240px;
+      max-height: 270px;
       background: linear-gradient(180deg, rgba(15, 23, 42, 0.95) 0%, rgba(7, 13, 25, 0.98) 100%);
       border: 3px solid rgba(148, 163, 184, 0.32);
       border-radius: 20px;
       display: flex;
       flex-direction: column;
       align-items: center;
-      justify-content: space-between;
-      padding: clamp(10px, 1.6vh, 18px) clamp(16px, 3vw, 32px);
+      justify-content: center;
+      padding: clamp(16px, 2.2vh, 26px) clamp(20px, 3.5vw, 38px);
       position: relative;
+      overflow: visible;
     }
 
     .pair-slot-label {
+      position: absolute;
+      top: 0;
+      left: 24px;
+      transform: translateY(-50%);
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      padding: clamp(4px, 0.5vh, 7px) clamp(16px, 2vw, 26px);
+      padding: clamp(4px, 0.5vh, 6px) clamp(14px, 1.8vw, 22px);
       border-radius: 999px;
-      font-size: clamp(1rem, 2vw, 1.65rem);
+      font-size: clamp(0.95rem, 1.75vw, 1.4rem);
       font-weight: 900;
       letter-spacing: 0.04em;
       line-height: 1.15;
       color: #e2e8f0;
-      background: rgba(148, 163, 184, 0.16);
-      border: 2px solid rgba(148, 163, 184, 0.35);
+      background: #0d1628;
+      border: 2px solid rgba(148, 163, 184, 0.45);
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.65);
       white-space: nowrap;
-      max-width: 100%;
+      max-width: calc(100% - 48px);
       overflow: hidden;
       text-overflow: ellipsis;
+      z-index: 4;
     }
 
     .pair-slot-name {
-      flex: 1;
+      width: 100%;
+      height: 100%;
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: clamp(2.2rem, 5.4vw, 4.9rem);
+      font-size: clamp(4.8rem, 12.5vw, 11rem);
       font-weight: 900;
       letter-spacing: 0.01em;
-      line-height: 1.08;
+      line-height: 1.04;
       text-align: center;
-      color: rgba(248, 250, 252, 0.72);
+      color: rgba(248, 250, 252, 0.78);
       white-space: nowrap;
       padding: 4px 12px;
       max-width: 100%;
@@ -1060,14 +1068,16 @@
       }
 
       .pair-slot-label {
-        font-size: clamp(1.05rem, 4.4vw, 1.4rem);
-        padding: 4px 14px;
-      }
+      left: 16px;
+      font-size: clamp(0.95rem, 3.8vw, 1.25rem);
+      padding: 3px 12px;
+      max-width: calc(100% - 32px);
+    }
 
-      .pair-slot-name {
-        font-size: clamp(2.1rem, 9vw, 3.2rem);
-        padding: 8px 12px;
-      }
+    .pair-slot-name {
+    font-size: clamp(4rem, 16vw, 6.5rem);
+    padding: 8px 12px;
+  }
 
       .pair-amp {
         font-size: 1.8rem;
@@ -1227,14 +1237,14 @@
         <div id="pair-controls-popover" class="pair-controls-popover">
           <label class="pair-ctrl-item">
             <span>上角色：</span>
-            <input id="pair-role1-input" type="text" class="pair-role-input" value="Penyiar" placeholder="角色1" maxlength="24" />
+            <input id="pair-role1-input" type="text" class="pair-role-input" value="Penyiar A" placeholder="角色1" maxlength="24" />
           </label>
           <label class="pair-ctrl-item">
             <span>下角色：</span>
-            <input id="pair-role2-input" type="text" class="pair-role-input" value="orang Indo" placeholder="角色2" maxlength="24" />
+            <input id="pair-role2-input" type="text" class="pair-role-input" value="Penyiar B" placeholder="角色2" maxlength="24" />
           </label>
           <label class="pair-stagger-label" title="開啟時：上方先停，下方延遲停止；關閉時：同時停止">
-            <input id="pair-stagger-checkbox" type="checkbox" checked />
+            <input id="pair-stagger-checkbox" type="checkbox">
             <span>時間差</span>
           </label>
         </div>
@@ -2088,9 +2098,9 @@
     let pairState = null;
     let pairDrawTimers = [];
     let pairStageRefs = null;
-    let pairRole1 = "Penyiar";
-    let pairRole2 = "orang Indo";
-    let pairStagger = true;
+    let pairRole1 = "Penyiar A";
+    let pairRole2 = "Penyiar B";
+    let pairStagger = false;
 
     const stopBtn = document.getElementById("stop-foot-btn");
     const stopLabel = document.getElementById("stop-label");
