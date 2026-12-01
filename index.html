@@ -1200,14 +1200,31 @@
     ];
 
     // 3. Angka 1–9 (5d)
-    const NUMBERS_1_9_ITEMS = Array.from({ length: 9 }, (_, i) => ({
-      word: String(i + 1)
-    }));
+    const NUMBERS_1_9_ITEMS = [
+      { word: "1", meaning: "satu" },
+      { word: "2", meaning: "dua" },
+      { word: "3", meaning: "tiga" },
+      { word: "4", meaning: "empat" },
+      { word: "5", meaning: "lima" },
+      { word: "6", meaning: "enam" },
+      { word: "7", meaning: "tujuh" },
+      { word: "8", meaning: "delapan" },
+      { word: "9", meaning: "sembilan" }
+    ];
 
     // 4. Angka 10–100 (10d)
-    const NUMBERS_TENS_ITEMS = Array.from({ length: 10 }, (_, i) => ({
-      word: String((i + 1) * 10)
-    }));
+    const NUMBERS_TENS_ITEMS = [
+      { word: "10",  meaning: "sepuluh" },
+      { word: "20",  meaning: "dua puluh" },
+      { word: "30",  meaning: "tiga puluh" },
+      { word: "40",  meaning: "empat puluh" },
+      { word: "50",  meaning: "lima puluh" },
+      { word: "60",  meaning: "enam puluh" },
+      { word: "70",  meaning: "tujuh puluh" },
+      { word: "80",  meaning: "delapan puluh" },
+      { word: "90",  meaning: "sembilan puluh" },
+      { word: "100", meaning: "seratus" }
+    ];
 
     // 5. Angka 1–100 Acak (10d)
     const NUMBERS_1_100_ITEMS = Array.from({ length: 100 }, (_, i) => ({
@@ -2021,7 +2038,7 @@
     }
 
     function syncBlankToggleUi() {
-      const disabled = isPairDrawMode();
+      const disabled = isPairDrawMode() || isNumberMode();
       blankToggleCheckbox.disabled = disabled;
       blankToggleCheckbox.checked = enableBlanks;
       blankToggleWrap.classList.toggle("disabled", disabled);
@@ -2499,7 +2516,10 @@
         });
       }
 
-      if (!measureOnly && !isStandby && !numMode && showMeaning && item.meaning) {
+      const shouldShowMeaning = numMode
+        ? (Boolean(item.meaning) && (showAnswer || showMeaning))
+        : (showMeaning && Boolean(item.meaning));
+      if (!measureOnly && !isStandby && shouldShowMeaning) {
         const mEl = document.createElement("div");
         mEl.className = "meaning-line";
         mEl.textContent = item.meaning;
@@ -3250,7 +3270,7 @@
 
     blankToggleCheckbox.addEventListener("change", (e) => {
       e.stopPropagation();
-      if (isPairDrawMode()) {
+      if (isPairDrawMode() || isNumberMode()) {
         blankToggleCheckbox.checked = enableBlanks;
         blankToggleCheckbox.blur();
         return;
