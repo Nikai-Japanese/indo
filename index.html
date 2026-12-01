@@ -354,7 +354,84 @@
       z-index: 2;
     }
 
-    /* Mode Pasangan (Undian 2 Orang) */
+/* Panel pengaturan peran & jeda waktu untuk mode pasangan */
+    .pair-controls-bar {
+      position: absolute;
+      top: 44px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 12;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 8px 14px;
+      padding: 6px 14px;
+      background: rgba(15, 23, 42, 0.92);
+      border: 1px solid rgba(148, 163, 184, 0.35);
+      border-radius: 10px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.55);
+      max-width: calc(100% - 88px);
+      cursor: default;
+    }
+
+    .card:not(.pair-mode-selected) .pair-controls-bar {
+      display: none;
+    }
+
+    .pair-ctrl-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--muted);
+      white-space: nowrap;
+    }
+
+    .pair-role-input {
+      background: #060b14;
+      color: var(--text);
+      border: 1px solid rgba(148, 163, 184, 0.42);
+      border-radius: 6px;
+      padding: 4px 8px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      width: clamp(105px, 15vw, 180px);
+      outline: none;
+      user-select: text;
+      -webkit-user-select: text;
+    }
+
+    .pair-role-input:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.22);
+    }
+
+    .pair-stagger-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(56, 189, 248, 0.14);
+      border: 1px solid rgba(56, 189, 248, 0.45);
+      color: var(--accent);
+      border-radius: 6px;
+      padding: 4px 10px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .pair-stagger-label input[type="checkbox"] {
+      accent-color: var(--accent);
+      width: 15px;
+      height: 15px;
+      margin: 0;
+      cursor: pointer;
+    }
+
+    /* Mode Pasangan (Undian 2 Orang - tata letak atas & bawah) */
     .pair-stage {
       width: 100%;
       height: 100%;
@@ -362,8 +439,8 @@
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      gap: clamp(14px, 2.8vh, 28px);
-      padding: clamp(12px, 3vw, 40px);
+      gap: clamp(8px, 1.5vh, 16px);
+      padding: clamp(54px, 7.5vh, 74px) clamp(14px, 3vw, 40px) clamp(32px, 4.8vh, 46px);
       position: relative;
       z-index: 2;
     }
@@ -372,15 +449,16 @@
       display: none;
       align-items: center;
       justify-content: center;
-      padding: 8px 24px;
+      padding: 6px 20px;
       border-radius: 999px;
       background: linear-gradient(135deg, #facc15 0%, #fb923c 100%);
       color: #1c1205;
       border: 2px solid #fef9c3;
-      font-size: clamp(1rem, 1.8vw, 1.45rem);
+      font-size: clamp(0.9rem, 1.6vw, 1.25rem);
       font-weight: 900;
       letter-spacing: 0.04em;
       box-shadow: 0 10px 28px rgba(250, 204, 21, 0.38);
+      flex-shrink: 0;
     }
 
     .pair-round-badge.visible {
@@ -395,26 +473,30 @@
 
     .pair-slots-row {
       width: 100%;
-      max-width: 1320px;
+      max-width: 960px;
+      flex: 1;
+      min-height: 0;
       display: flex;
-      align-items: stretch;
+      flex-direction: column;
+      align-items: center;
       justify-content: center;
-      gap: clamp(14px, 2.5vw, 36px);
+      gap: clamp(6px, 1.2vh, 14px);
     }
 
     .pair-slot {
+      width: 100%;
+      max-width: 900px;
       flex: 1;
-      min-width: 0;
-      max-width: 560px;
-      min-height: clamp(180px, 34vh, 320px);
+      min-height: 0;
+      max-height: 240px;
       background: linear-gradient(180deg, rgba(15, 23, 42, 0.95) 0%, rgba(7, 13, 25, 0.98) 100%);
       border: 3px solid rgba(148, 163, 184, 0.32);
-      border-radius: 22px;
+      border-radius: 20px;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: space-between;
-      padding: clamp(18px, 2.4vw, 28px) clamp(14px, 2vw, 26px) clamp(24px, 3vw, 36px);
+      padding: clamp(10px, 1.6vh, 18px) clamp(16px, 3vw, 32px);
       position: relative;
     }
 
@@ -422,9 +504,9 @@
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      padding: clamp(6px, 0.8vw, 10px) clamp(18px, 2.2vw, 30px);
+      padding: clamp(4px, 0.5vh, 7px) clamp(16px, 2vw, 26px);
       border-radius: 999px;
-      font-size: clamp(1.35rem, 2.8vw, 2.4rem);
+      font-size: clamp(1rem, 2vw, 1.65rem);
       font-weight: 900;
       letter-spacing: 0.04em;
       line-height: 1.15;
@@ -432,6 +514,9 @@
       background: rgba(148, 163, 184, 0.16);
       border: 2px solid rgba(148, 163, 184, 0.35);
       white-space: nowrap;
+      max-width: 100%;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
     .pair-slot-name {
@@ -439,14 +524,14 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: clamp(2.8rem, 6.4vw, 6.4rem);
+      font-size: clamp(2.2rem, 5.4vw, 4.9rem);
       font-weight: 900;
       letter-spacing: 0.01em;
-      line-height: 1.12;
+      line-height: 1.08;
       text-align: center;
       color: rgba(248, 250, 252, 0.72);
       white-space: nowrap;
-      padding: 14px 18px;
+      padding: 4px 12px;
       max-width: 100%;
     }
 
@@ -476,7 +561,7 @@
 
     @keyframes suspensePulse {
       from { transform: scale(1); }
-      to { transform: scale(1.022); }
+      to { transform: scale(1.015); }
     }
 
     .pair-slot.locked-indo {
@@ -525,7 +610,7 @@
 
     .pair-amp {
       align-self: center;
-      font-size: clamp(2.4rem, 5vw, 4.6rem);
+      font-size: clamp(1.5rem, 3vw, 2.5rem);
       font-weight: 900;
       color: var(--muted);
       line-height: 1;
@@ -543,9 +628,9 @@
       position: absolute;
       left: 24px;
       right: 24px;
-      bottom: 14px;
+      bottom: 10px;
       text-align: center;
-      font-size: clamp(0.9rem, 1.5vw, 1.15rem);
+      font-size: clamp(0.88rem, 1.4vw, 1.1rem);
       font-weight: 700;
       color: var(--muted);
       letter-spacing: 0.04em;
@@ -922,6 +1007,29 @@
         font-size: clamp(0.95rem, 4vw, 1.35rem);
       }
 
+      .pair-controls-bar {
+        top: 24px;
+        max-width: calc(100% - 48px);
+        padding: 4px 8px;
+        gap: 4px 8px;
+      }
+
+      .pair-ctrl-item,
+      .pair-stagger-label {
+        font-size: 0.72rem;
+      }
+
+      .pair-role-input {
+        width: 82px;
+        font-size: 0.75rem;
+        padding: 2px 5px;
+      }
+
+      .pair-stage {
+        padding-top: 66px;
+        padding-bottom: 26px;
+      }
+
       .pair-round-badge {
         font-size: 0.85rem;
         padding: 5px 14px;
@@ -1038,6 +1146,20 @@
 <body>
   <main>
     <div id="card-1" class="card blank-standby">
+      <div id="pair-controls-bar" class="pair-controls-bar" onclick="event.stopPropagation()">
+        <label class="pair-ctrl-item">
+          <span>上角色：</span>
+          <input id="pair-role1-input" type="text" class="pair-role-input" value="Penyiar" placeholder="角色1" maxlength="24" />
+        </label>
+        <label class="pair-ctrl-item">
+          <span>下角色：</span>
+          <input id="pair-role2-input" type="text" class="pair-role-input" value="orang Indo" placeholder="角色2" maxlength="24" />
+        </label>
+        <label class="pair-stagger-label" title="開啟時：上方先停，下方延遲停止；關閉時：同時停止">
+          <input id="pair-stagger-checkbox" type="checkbox" checked />
+          <span>時間差</span>
+        </label>
+      </div>
       <div id="word-1" class="word-box"></div>
     </div>
   </main>
@@ -1952,6 +2074,9 @@
     let pairState = null;
     let pairDrawTimers = [];
     let pairStageRefs = null;
+    let pairRole1 = "Penyiar";
+    let pairRole2 = "orang Indo";
+    let pairStagger = true;
 
     const stopBtn = document.getElementById("stop-foot-btn");
     const stopLabel = document.getElementById("stop-label");
@@ -1969,6 +2094,10 @@
     const modeOptions = [...modeMenu.querySelectorAll(".mode-option")];
     const card1 = document.getElementById("card-1");
     const word1 = document.getElementById("word-1");
+    const pairControlsBar = document.getElementById("pair-controls-bar");
+    const pairRole1Input = document.getElementById("pair-role1-input");
+    const pairRole2Input = document.getElementById("pair-role2-input");
+    const pairStaggerCheckbox = document.getElementById("pair-stagger-checkbox");
 
     function isMobileViewport() {
       return window.innerWidth <= 768;
@@ -2240,6 +2369,7 @@
         ? "抽籤配對"
         : (isTimerRunning ? "停止作答" : "下一題");
       card1.classList.toggle("paused", !pairActive && !isStandby && isPaused);
+      card1.classList.toggle("pair-mode-selected", isPairDrawMode());
       card1.classList.toggle("pair-draw-active", pairActive);
       card1.classList.toggle("blank-standby", isBlankStandby);
       card1.classList.toggle("mode-banner-standby", isModeBannerStandby);
@@ -2339,12 +2469,21 @@
       requestAnimationFrame(() => fitSingleLine(container, line));
     }
 
+    function getPairRoleLabels() {
+      return {
+        role1: pairRole1.trim() || "Peran 1",
+        role2: pairRole2.trim() || "Peran 2"
+      };
+    }
+
     function ensurePairStageDom(container) {
       if (pairStageRefs && container.contains(pairStageRefs.stage)) {
         return pairStageRefs;
       }
       container.classList.remove("revealed", "encouraging", "answered-celebrate", "paused", "number-mode", "pair-mode", "bible-mode");
       container.innerHTML = "";
+
+      const { role1, role2 } = getPairRoleLabels();
 
       const stage = document.createElement("div");
       stage.className = "pair-stage";
@@ -2356,12 +2495,12 @@
       const row = document.createElement("div");
       row.className = "pair-slots-row";
 
-      // Kiri: Penyiar
+      // Atas: Peran 1
       const slotLeft = document.createElement("div");
       slotLeft.className = "pair-slot";
       const labelLeft = document.createElement("div");
       labelLeft.className = "pair-slot-label";
-      labelLeft.textContent = "Penyiar";
+      labelLeft.textContent = role1;
       const nameLeft = document.createElement("div");
       nameLeft.className = "pair-slot-name";
       slotLeft.appendChild(labelLeft);
@@ -2371,12 +2510,12 @@
       amp.className = "pair-amp";
       amp.textContent = "&";
 
-      // Kanan: orang Indo
+      // Bawah: Peran 2
       const slotRight = document.createElement("div");
       slotRight.className = "pair-slot";
       const labelRight = document.createElement("div");
       labelRight.className = "pair-slot-label";
-      labelRight.textContent = "orang Indo";
+      labelRight.textContent = role2;
       const nameRight = document.createElement("div");
       nameRight.className = "pair-slot-name";
       slotRight.appendChild(labelRight);
@@ -2413,35 +2552,33 @@
         return;
       }
       const refs = ensurePairStageDom(container);
+      const { role1, role2 } = getPairRoleLabels();
 
+      // Atas (Peran 1)
       if (refs.nameLeft.textContent !== state.penyiar) {
         refs.nameLeft.textContent = state.penyiar;
       }
       if (state.phase === "spin_both") {
         refs.slotLeft.className = "pair-slot spinning";
-        refs.labelLeft.textContent = "Penyiar";
-      } else if (state.phase === "spin_penyiar") {
-        refs.slotLeft.className = "pair-slot suspense";
-        refs.labelLeft.textContent = "Penyiar";
+        refs.labelLeft.textContent = role1;
       } else {
-        refs.slotLeft.className = "pair-slot locked-penyiar";
-        refs.labelLeft.textContent = "Penyiar ✓";
+        refs.slotLeft.className = "pair-slot locked-indo";
+        refs.labelLeft.textContent = `${role1} ✓`;
       }
 
+      // Bawah (Peran 2)
+      if (refs.nameRight.textContent !== state.indo) {
+        refs.nameRight.textContent = state.indo;
+      }
       if (state.phase === "spin_both") {
-        if (refs.nameRight.textContent !== state.indo) {
-          refs.nameRight.textContent = state.indo;
-        }
-        if (refs.slotRight.className !== "pair-slot spinning") {
-          refs.slotRight.className = "pair-slot spinning";
-          refs.labelRight.textContent = "orang Indo";
-        }
+        refs.slotRight.className = "pair-slot spinning";
+        refs.labelRight.textContent = role2;
+      } else if (state.phase === "spin_second") {
+        refs.slotRight.className = "pair-slot suspense";
+        refs.labelRight.textContent = role2;
       } else {
-        if (!refs.slotRight.classList.contains("locked-indo")) {
-          refs.nameRight.textContent = state.indo;
-          refs.slotRight.className = "pair-slot locked-indo";
-          refs.labelRight.textContent = "orang Indo ✓";
-        }
+        refs.slotRight.className = "pair-slot locked-penyiar";
+        refs.labelRight.textContent = `${role2} ✓`;
       }
 
       const isDone = state.phase === "done";
@@ -3070,7 +3207,7 @@
       syncStopUi();
 
       const { penyiar: targetPenyiar, indo: targetIndo, isRoundDone } = drawPairTargets();
-      const otherNames = PAIR_STUDENTS.filter((n) => n !== targetIndo);
+      const otherNames = PAIR_STUDENTS.filter((n) => n !== targetPenyiar);
 
       card1.classList.remove("pop", "encouraging", "answered-celebrate", "blank-standby", "mode-banner-standby");
       card1.classList.add("spinning");
@@ -3080,9 +3217,46 @@
         return list[Math.floor(Math.random() * list.length)];
       };
 
+      let elapsedMs = 0;
+
+      // Jika "時間差" dimatikan: berhenti bersamaan
+      if (!pairStagger) {
+        const simultaneousDelays = [65, 65, 70, 70, 75, 85, 95, 110, 130, 160, 200];
+        for (let i = 0; i < simultaneousDelays.length; i++) {
+          const t = setTimeout(() => {
+            const r1 = pickRandomName();
+            const r2 = pickRandomName(r1);
+            pairState = { penyiar: r1, indo: r2, phase: "spin_both", isRoundDone: false };
+            renderPairStage(word1, pairState);
+            applyLaneProgress(0.1 + ((i + 1) / (simultaneousDelays.length + 1)) * 0.8, false, false, "#38bdf8");
+            playTick(500 + i * 32, 0.035, 0.07);
+          }, elapsedMs);
+          pairDrawTimers.push(t);
+          elapsedMs += simultaneousDelays[i];
+        }
+
+        const lockBothTimer = setTimeout(() => {
+          pairState = { penyiar: targetPenyiar, indo: targetIndo, phase: "done", isRoundDone };
+          renderPairStage(word1, pairState);
+          card1.classList.remove("spinning");
+          card1.classList.add("pop");
+          if (isRoundDone) {
+            applyLaneProgress(1, false, false, "#facc15");
+            playRoundCompleteFanfare();
+          } else {
+            applyLaneProgress(1, false, false, "#34d399");
+            playPairCompleteChime();
+          }
+          isSpinning = false;
+          syncStopUi();
+        }, elapsedMs);
+        pairDrawTimers.push(lockBothTimer);
+        return;
+      }
+
+      // Jika "時間差" dinyalakan: atas berhenti dulu, lalu bawah berhenti dengan jeda
       const phase1Steps = 11;
       const phase1Delay = 70;
-      let elapsedMs = 0;
 
       for (let i = 0; i < phase1Steps; i++) {
         const t = setTimeout(() => {
@@ -3097,24 +3271,24 @@
         elapsedMs += phase1Delay;
       }
 
-      const lockIndoTimer = setTimeout(() => {
-        const rPenyiar = otherNames[Math.floor(Math.random() * otherNames.length)];
-        pairState = { penyiar: rPenyiar, indo: targetIndo, phase: "spin_penyiar", isRoundDone: false };
+      const lockFirstTimer = setTimeout(() => {
+        const rIndo = otherNames[Math.floor(Math.random() * otherNames.length)];
+        pairState = { penyiar: targetPenyiar, indo: rIndo, phase: "spin_second", isRoundDone: false };
         renderPairStage(word1, pairState);
         applyLaneProgress(0.55, false, false, "#fbbf24");
         playFirstLockChime();
       }, elapsedMs);
-      pairDrawTimers.push(lockIndoTimer);
+      pairDrawTimers.push(lockFirstTimer);
 
       const phase2Delays = [110, 85, 95, 105, 120, 140, 165, 200, 240];
-      let prevRPenyiar = "";
+      let prevRIndo = "";
       for (let j = 0; j < phase2Delays.length; j++) {
         elapsedMs += phase2Delays[j];
         const t = setTimeout(() => {
-          const candidates = otherNames.filter((n) => n !== prevRPenyiar);
-          const rPenyiar = candidates[Math.floor(Math.random() * candidates.length)] || otherNames[0];
-          prevRPenyiar = rPenyiar;
-          pairState = { penyiar: rPenyiar, indo: targetIndo, phase: "spin_penyiar", isRoundDone: false };
+          const candidates = otherNames.filter((n) => n !== prevRIndo);
+          const rIndo = candidates[Math.floor(Math.random() * candidates.length)] || otherNames[0];
+          prevRIndo = rIndo;
+          pairState = { penyiar: targetPenyiar, indo: rIndo, phase: "spin_second", isRoundDone: false };
           renderPairStage(word1, pairState);
           applyLaneProgress(0.55 + ((j + 1) / (phase2Delays.length + 1)) * 0.35, false, false, "#fbbf24");
           playTick(560 + j * 42, 0.038, 0.075);
@@ -3123,7 +3297,7 @@
       }
 
       elapsedMs += 270;
-      const lockPenyiarTimer = setTimeout(() => {
+      const lockSecondTimer = setTimeout(() => {
         pairState = { penyiar: targetPenyiar, indo: targetIndo, phase: "done", isRoundDone };
         renderPairStage(word1, pairState);
         card1.classList.remove("spinning");
@@ -3138,7 +3312,7 @@
         isSpinning = false;
         syncStopUi();
       }, elapsedMs);
-      pairDrawTimers.push(lockPenyiarTimer);
+      pairDrawTimers.push(lockSecondTimer);
     }
 
     function spinNext() {
@@ -3342,7 +3516,32 @@
       handleSpaceAction();
     });
 
+    pairControlsBar.addEventListener("click", (e) => e.stopPropagation());
+
+    pairRole1Input.addEventListener("input", () => {
+      pairRole1 = pairRole1Input.value;
+      if (isPairDrawMode() && pairState) renderPairStage(word1, pairState);
+    });
+
+    pairRole2Input.addEventListener("input", () => {
+      pairRole2 = pairRole2Input.value;
+      if (isPairDrawMode() && pairState) renderPairStage(word1, pairState);
+    });
+
+    pairStaggerCheckbox.addEventListener("change", () => {
+      pairStagger = pairStaggerCheckbox.checked;
+      playTick(pairStagger ? 720 : 480, 0.05, 0.07);
+      pairStaggerCheckbox.blur();
+    });
+
     document.addEventListener("keydown", (e) => {
+      if (e.target && (e.target.tagName === "INPUT" || e.target.tagName === "TEXTAREA")) {
+        if (e.key === "Escape" || e.key === "Enter") {
+          e.target.blur();
+        }
+        return;
+      }
+
       if (isModeMenuOpen()) {
         if (e.key === "Escape") {
           e.preventDefault();
