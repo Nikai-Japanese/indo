@@ -533,7 +533,7 @@
     .pair-slot-label {
       position: absolute;
       top: 0;
-      left: 24px;
+      left: 32px;
       transform: translateY(-50%);
       display: inline-flex;
       align-items: center;
@@ -545,14 +545,16 @@
       letter-spacing: 0.04em;
       line-height: 1.15;
       color: #e2e8f0;
-      background: #0d1628;
+      background-color: #0d1628;
+      background-image: linear-gradient(#0d1628, #0d1628);
       border: 2px solid rgba(148, 163, 184, 0.45);
-      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.65);
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.85);
       white-space: nowrap;
       max-width: calc(100% - 48px);
       overflow: hidden;
       text-overflow: ellipsis;
       z-index: 4;
+      isolation: isolate;
     }
 
     .pair-slot-name {
@@ -587,8 +589,8 @@
 
     .pair-slot.suspense .pair-slot-label {
       color: #fef08a;
-      background: rgba(251, 191, 36, 0.18);
-      border-color: rgba(251, 191, 36, 0.7);
+      background: #261c05;
+      border-color: rgba(251, 191, 36, 0.85);
     }
 
     .pair-slot.suspense .pair-slot-name {
@@ -613,7 +615,8 @@
 
     .pair-slot.locked-indo .pair-slot-label {
       color: #061325;
-      background: var(--accent);
+      background-color: var(--accent);
+      background-image: linear-gradient(var(--accent), var(--accent));
       border-color: #bae6fd;
       box-shadow: 0 0 18px rgba(56, 189, 248, 0.45);
     }
@@ -1190,9 +1193,8 @@
         </button>
         <div id="mode-menu" class="mode-menu" role="listbox" aria-label="步驟">
           <button type="button" class="mode-option selected" data-value="" role="option" aria-selected="true">請選擇步驟...</button>
-          <button type="button" class="mode-option" data-value="pair_draw" role="option">1. 雙人配對抽籤</button>
-          <button type="button" class="mode-option" data-value="gesture" role="option">2-1. 比手畫腳 ① (20秒)</button>
-          <button type="button" class="mode-option" data-value="gesture_2" role="option">2-2. 比手畫腳 ② (20秒)</button>
+          <button type="button" class="mode-option" data-value="gesture" role="option">1. 比手畫腳 ① (20秒)</button>
+          <button type="button" class="mode-option" data-value="gesture_2" role="option">2. 比手畫腳 ② (20秒)</button>
 
           <div class="mode-group-label" aria-hidden="true">── 數字 ──</div>
           <button type="button" class="mode-option" data-value="numbers_1_9" role="option">3. 數字 1–9 (5秒)</button>
@@ -1225,6 +1227,8 @@
           <button type="button" class="mode-option" data-value="jw_meeting" role="option">22. JW：聚會 (10秒)</button>
           <button type="button" class="mode-option" data-value="jw_ministry" role="option">23. JW：傳道 (10秒)</button>
           <button type="button" class="mode-option" data-value="jw_other" role="option">24. JW：其他 (10秒)</button>
+          <div class="mode-group-label" aria-hidden="true"></div>
+          <button type="button" class="mode-option" data-value="pair_draw" role="option">雙人配對抽籤</button>
         </div>
       </div>
         </div>
@@ -1243,10 +1247,10 @@
           </label>
           <label class="pair-ctrl-item">
             <span>下角色：</span>
-            <input id="pair-role2-input" type="text" class="pair-role-input" value="Penyiar B" placeholder="角色2" maxlength="24" />
+            <input id="pair-role2-input" type="text" class="pair-role-input" value="Orang Indonesia" placeholder="角色2" maxlength="24" />
           </label>
           <label class="pair-stagger-label" title="開啟時：上方先停，下方延遲停止；關閉時：同時停止">
-            <input id="pair-stagger-checkbox" type="checkbox">
+            <input id="pair-stagger-checkbox" type="checkbox" checked><input id="pair-stagger-checkbox" type="checkbox">
             <span>時間差</span>
           </label>
         </div>
@@ -2101,8 +2105,8 @@
     let pairDrawTimers = [];
     let pairStageRefs = null;
     let pairRole1 = "Penyiar A";
-    let pairRole2 = "Penyiar B";
-    let pairStagger = false;
+    let pairRole2 = "Orang Indonesia";
+    let pairStagger = true;
 
     const stopBtn = document.getElementById("stop-foot-btn");
     const stopLabel = document.getElementById("stop-label");
@@ -2589,6 +2593,9 @@
       if (state.phase === "spin_both") {
         refs.slotLeft.className = "pair-slot spinning";
         refs.labelLeft.textContent = role1;
+      } else if (state.phase === "spin_top") {
+        refs.slotLeft.className = "pair-slot suspense";
+        refs.labelLeft.textContent = role1;
       } else {
         refs.slotLeft.className = "pair-slot locked-indo";
         refs.labelLeft.textContent = `${role1} ✓`;
@@ -2600,9 +2607,6 @@
       }
       if (state.phase === "spin_both") {
         refs.slotRight.className = "pair-slot spinning";
-        refs.labelRight.textContent = role2;
-      } else if (state.phase === "spin_second") {
-        refs.slotRight.className = "pair-slot suspense";
         refs.labelRight.textContent = role2;
       } else {
         refs.slotRight.className = "pair-slot locked-penyiar";
@@ -2736,7 +2740,7 @@
       if (isPairDrawMode() && !isBlankStandby && !isModeBannerStandby && pairState) {
         if (pairState.phase === "spin_both") {
           applyLaneProgress(0.18, false, false, "#38bdf8");
-        } else if (pairState.phase === "spin_penyiar") {
+        } else if (pairState.phase === "spin_top") {
           applyLaneProgress(0.55, false, false, "#fbbf24");
         } else if (pairState.isRoundDone) {
           applyLaneProgress(1, false, false, "#facc15");
@@ -3236,7 +3240,7 @@
       syncStopUi();
 
       const { penyiar: targetPenyiar, indo: targetIndo, isRoundDone } = drawPairTargets();
-      const otherNames = PAIR_STUDENTS.filter((n) => n !== targetPenyiar);
+      const otherNames = PAIR_STUDENTS.filter((n) => n !== targetIndo);
 
       card1.classList.remove("pop", "encouraging", "answered-celebrate", "blank-standby", "mode-banner-standby");
       card1.classList.add("spinning");
@@ -3283,7 +3287,7 @@
         return;
       }
 
-      // Jika "時間差" dinyalakan: atas berhenti dulu, lalu bawah berhenti dengan jeda
+      // 「時間差」オン：下が先に止まり、上があとで止まる
       const phase1Steps = 11;
       const phase1Delay = 70;
 
@@ -3301,8 +3305,8 @@
       }
 
       const lockFirstTimer = setTimeout(() => {
-        const rIndo = otherNames[Math.floor(Math.random() * otherNames.length)];
-        pairState = { penyiar: targetPenyiar, indo: rIndo, phase: "spin_second", isRoundDone: false };
+        const rPenyiar = otherNames[Math.floor(Math.random() * otherNames.length)];
+        pairState = { penyiar: rPenyiar, indo: targetIndo, phase: "spin_top", isRoundDone: false };
         renderPairStage(word1, pairState);
         applyLaneProgress(0.55, false, false, "#fbbf24");
         playFirstLockChime();
@@ -3310,14 +3314,14 @@
       pairDrawTimers.push(lockFirstTimer);
 
       const phase2Delays = [110, 85, 95, 105, 120, 140, 165, 200, 240];
-      let prevRIndo = "";
+      let prevRPenyiar = "";
       for (let j = 0; j < phase2Delays.length; j++) {
         elapsedMs += phase2Delays[j];
         const t = setTimeout(() => {
-          const candidates = otherNames.filter((n) => n !== prevRIndo);
-          const rIndo = candidates[Math.floor(Math.random() * candidates.length)] || otherNames[0];
-          prevRIndo = rIndo;
-          pairState = { penyiar: targetPenyiar, indo: rIndo, phase: "spin_second", isRoundDone: false };
+          const candidates = otherNames.filter((n) => n !== prevRPenyiar);
+          const rPenyiar = candidates[Math.floor(Math.random() * candidates.length)] || otherNames[0];
+          prevRPenyiar = rPenyiar;
+          pairState = { penyiar: rPenyiar, indo: targetIndo, phase: "spin_top", isRoundDone: false };
           renderPairStage(word1, pairState);
           applyLaneProgress(0.55 + ((j + 1) / (phase2Delays.length + 1)) * 0.35, false, false, "#fbbf24");
           playTick(560 + j * 42, 0.038, 0.075);
