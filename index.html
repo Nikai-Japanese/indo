@@ -354,7 +354,7 @@
       z-index: 2;
     }
 
-/* 隱藏式角色設定彈出面板（平時收在右下角按鈕裡） */
+    /* 隱藏式角色設定彈出面板（平時收在右下角按鈕裡） */
     .pair-drawer-wrap {
       position: relative;
       display: none;
@@ -500,6 +500,9 @@
       100% { opacity: 1; transform: translateY(0) scale(1); }
     }
 
+    /* =========================================================
+       PC / 通常表示：2人抽籤（pair-draw）の枠と文字サイズ
+       ========================================================= */
     .pair-slots-row {
       width: 100%;
       max-width: 960px;
@@ -517,7 +520,7 @@
       max-width: 980px;
       flex: 1;
       min-height: 0;
-      max-height: 270px;
+      max-height: 290px;
       background: linear-gradient(180deg, rgba(15, 23, 42, 0.95) 0%, rgba(7, 13, 25, 0.98) 100%);
       border: 3px solid rgba(148, 163, 184, 0.32);
       border-radius: 20px;
@@ -525,9 +528,25 @@
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      padding: clamp(16px, 2.2vh, 26px) clamp(20px, 3.5vw, 38px);
+      padding: clamp(14px, 2vh, 24px) clamp(20px, 3.5vw, 38px) clamp(20px, 2.8vh, 32px);
       position: relative;
       overflow: visible;
+    }
+
+    /* =========================================================
+       PC / 通常表示：1人抽籤（solo-draw-mode）の枠と文字サイズ
+       ========================================================= */
+    .card.solo-draw-mode .pair-slots-row {
+      max-width: 1080px;
+    }
+
+    .card.solo-draw-mode .pair-slot {
+      max-width: 1080px;
+      max-height: 440px;
+    }
+
+    .card.solo-draw-mode .pair-slot-name {
+      font-size: clamp(5.5rem, 13vw, 13rem);
     }
 
     .pair-slot-label {
@@ -563,14 +582,14 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: clamp(4.8rem, 12.5vw, 11rem);
+      font-size: clamp(5rem, 12vw, 11.5rem);
       font-weight: 900;
       letter-spacing: 0.01em;
-      line-height: 1.04;
+      line-height: 1.12;
       text-align: center;
       color: rgba(248, 250, 252, 0.78);
       white-space: nowrap;
-      padding: 4px 12px;
+      padding: 6px 12px 10px;
       max-width: 100%;
     }
 
@@ -1027,6 +1046,9 @@
       font-family: monospace;
     }
 
+    /* =========================================================
+       スマホ表示（768px以下）：@media ブロック内
+       ========================================================= */
     @media (max-width: 768px) {
       main {
         padding: 2px;
@@ -1071,16 +1093,16 @@
       }
 
       .pair-slot-label {
-      left: 16px;
-      font-size: clamp(0.95rem, 3.8vw, 1.25rem);
-      padding: 3px 12px;
-      max-width: calc(100% - 32px);
-    }
+        left: 16px;
+        font-size: clamp(0.95rem, 3.8vw, 1.25rem);
+        padding: 3px 12px;
+        max-width: calc(100% - 32px);
+      }
 
-    .pair-slot-name {
-    font-size: clamp(4rem, 16vw, 6.5rem);
-    padding: 8px 12px;
-  }
+      .pair-slot-name {
+        font-size: clamp(4rem, 16vw, 6.5rem);
+        padding: 8px 12px;
+      }
 
       .pair-amp {
         font-size: 1.8rem;
@@ -1228,9 +1250,8 @@
           <button type="button" class="mode-option" data-value="jw_ministry" role="option">23. JW：傳道 (10秒)</button>
           <button type="button" class="mode-option" data-value="jw_other" role="option">24. JW：其他 (10秒)</button>
           <div class="mode-group-label" aria-hidden="true"></div>
+          <button type="button" class="mode-option" data-value="solo_draw" role="option">1人抽籤</button>
           <button type="button" class="mode-option" data-value="pair_draw" role="option">雙人配對抽籤</button>
-        </div>
-      </div>
         </div>
       </div>
       <label id="blank-toggle-wrap" class="blank-toggle-wrap" title="切換是否顯示字母填空">
@@ -1250,7 +1271,7 @@
             <input id="pair-role2-input" type="text" class="pair-role-input" value="Orang Indonesia" placeholder="角色2" maxlength="24" />
           </label>
           <label class="pair-stagger-label" title="開啟時：上方先停，下方延遲停止；關閉時：同時停止">
-            <input id="pair-stagger-checkbox" type="checkbox" checked><input id="pair-stagger-checkbox" type="checkbox">
+            <input id="pair-stagger-checkbox" type="checkbox" checked />
             <span>時間差</span>
           </label>
         </div>
@@ -1269,6 +1290,7 @@
     // Judul tahap dalam bahasa Indonesia
     const MODE_LABELS_ID = {
       pair_draw: "Pilih Pasangan",
+      solo_draw: "Pilih Satu Orang",
       gesture: "Tebak Gaya 1",
       gesture_2: "Tebak Gaya 2",
       numbers_1_9: "Angka",
@@ -1959,7 +1981,7 @@
       { word: "Mari kita baca ayat ini bersama.",       meaning: "我們一起來讀這節經文吧。" }
     ];
 
-// 22. JW: Perhimpunan (10d)
+    // 22. JW: Perhimpunan (10d)
     const JW_MEETING_ITEMS = [
       { word: "perhimpunan",                    meaning: "聚會" },
       { word: "Balai Kerajaan",                 meaning: "王國聚會所" },
@@ -2094,7 +2116,10 @@
     let currentBlanks = [];
     let audioCtx = null;
 
-    // State khusus Mode Undian Pasangan (Langkah 1)
+    // 抽選モード用：毎回HSLでランダム生成した色相を記録
+    let lastDrawHue = null;
+
+    // State khusus Mode Undian Pasangan
     let roundPairs = [];
     let lastRoundPairKeys = new Set();
     let lastRoles = new Map();
@@ -2107,6 +2132,12 @@
     let pairRole1 = "Penyiar A";
     let pairRole2 = "Orang Indonesia";
     let pairStagger = true;
+
+    // State khusus Mode Undian 1 Orang
+    let soloPool = [];
+    let soloRound = 0;
+    let soloCountInRound = 0;
+    let soloState = null;
 
     const stopBtn = document.getElementById("stop-foot-btn");
     const stopLabel = document.getElementById("stop-label");
@@ -2139,6 +2170,10 @@
       return selectedMode === "pair_draw";
     }
 
+    function isSoloDrawMode() {
+      return selectedMode === "solo_draw";
+    }
+
     function isNumberMode() {
       return selectedMode === "numbers_1_9" || selectedMode === "numbers_tens" || selectedMode === "numbers_1_100";
     }
@@ -2156,7 +2191,23 @@
     }
 
     function hasValidMode() {
-      return Boolean(selectedMode && (MODE_ITEMS[selectedMode] || isPairDrawMode()));
+      return Boolean(selectedMode && (MODE_ITEMS[selectedMode] || isPairDrawMode() || isSoloDrawMode()));
+    }
+
+    // 抽選時に毎回ランダムなHSLネオンカラーを生成（直前の色相と45°以上離す）
+    function pickRandomNeonHsl() {
+      let hue = Math.floor(Math.random() * 360);
+      if (lastDrawHue !== null) {
+        const diff = Math.abs(hue - lastDrawHue);
+        const circularDiff = Math.min(diff, 360 - diff);
+        if (circularDiff < 45) {
+          hue = (hue + 55 + Math.floor(Math.random() * 110)) % 360;
+        }
+      }
+      lastDrawHue = hue;
+      const sat = 88 + Math.floor(Math.random() * 13); // 88% - 100%
+      const light = 56 + Math.floor(Math.random() * 13); // 56% - 68%
+      return `hsl(${hue}deg ${sat}% ${light}%)`;
     }
 
     function getTimeLimitMs() {
@@ -2195,8 +2246,6 @@
       return hasValidMode() ? (MODE_SUBTITLES[selectedMode] || "") : "";
     }
 
-    // Pilih acak huruf untuk dikosongkan.
-    // Khusus kalimat pendek (short_sentences): 2–4 huruf; mode lain: 1–2 huruf.
     function pickRandomBlanks(word) {
       const chars = [...(word || "")];
       const letterIndices = [];
@@ -2224,7 +2273,7 @@
     }
 
     function syncBlankToggleUi() {
-      const disabled = isPairDrawMode() || isNumberMode();
+      const disabled = isPairDrawMode() || isSoloDrawMode() || isNumberMode();
       blankToggleCheckbox.disabled = disabled;
       blankToggleCheckbox.checked = enableBlanks;
       blankToggleWrap.classList.toggle("disabled", disabled);
@@ -2376,7 +2425,7 @@
         : Math.min(SEGMENT_COUNT, Math.floor(ratio * SEGMENT_COUNT));
       const { color, glowStrength } = getPhaseColorAndGlow(ratio, isEncouraging, isCelebrate);
 
-      lane.cardEl.style.setProperty("--glow-strength", (customColor ? 1.15 : glowStrength).toFixed(2));
+      lane.cardEl.style.setProperty("--glow-strength", (customColor ? 1.3 : glowStrength).toFixed(2));
       lane.cardEl.style.setProperty("--seg-color", customColor || color);
 
       for (let i = 0; i < lane.segs.length; i++) {
@@ -2393,16 +2442,17 @@
 
     function syncStopUi() {
       const isStandby = isBlankStandby || isModeBannerStandby;
-      const pairActive = isPairDrawMode() && !isStandby;
+      const pairActive = (isPairDrawMode() || isSoloDrawMode()) && !isStandby;
       const isTimerRunning = !pairActive && !isStandby && !isPaused && !encouragingEnd && !answeredCelebrate;
       stopLabel.textContent = isPaused ? "繼續" : "暫停";
       stopBtn.classList.toggle("active", !pairActive && !isStandby && isPaused && !answeredCelebrate);
       spaceActionLabel.textContent = isPairDrawMode()
         ? "抽籤配對"
-        : (isTimerRunning ? "停止作答" : "下一題");
+        : (isSoloDrawMode() ? "1人抽籤" : (isTimerRunning ? "停止作答" : "下一題"));
       card1.classList.toggle("paused", !pairActive && !isStandby && isPaused);
-      card1.classList.toggle("pair-mode-selected", isPairDrawMode());
+      card1.classList.toggle("pair-mode-selected", isPairDrawMode() || isSoloDrawMode());
       card1.classList.toggle("pair-draw-active", pairActive);
+      card1.classList.toggle("solo-draw-mode", isSoloDrawMode());
       card1.classList.toggle("blank-standby", isBlankStandby);
       card1.classList.toggle("mode-banner-standby", isModeBannerStandby);
       card1.classList.toggle("answered-celebrate", answeredCelebrate);
@@ -2585,6 +2635,8 @@
       }
       const refs = ensurePairStageDom(container);
       const { role1, role2 } = getPairRoleLabels();
+      refs.slotRight.style.display = "";
+      refs.amp.style.display = "";
 
       // Atas (Peran 1)
       if (refs.nameLeft.textContent !== state.penyiar) {
@@ -2733,16 +2785,26 @@
         renderModeBanner(word1, getActiveModeLabelId(), getActiveModeSubtitle());
       } else if (isPairDrawMode()) {
         renderPairStage(word1, pairState);
+      } else if (isSoloDrawMode()) {
+        renderSoloStage(word1, soloState);
       } else {
         renderWord(word1, current1, revealed);
       }
       rebuildLaneSegments();
       if (isPairDrawMode() && !isBlankStandby && !isModeBannerStandby && pairState) {
         if (pairState.phase === "spin_both") {
-          applyLaneProgress(0.18, false, false, "#38bdf8");
+          applyLaneProgress(0.25, false, false, pickRandomNeonHsl());
         } else if (pairState.phase === "spin_top") {
-          applyLaneProgress(0.55, false, false, "#fbbf24");
+          applyLaneProgress(0.6, false, false, pickRandomNeonHsl());
         } else if (pairState.isRoundDone) {
+          applyLaneProgress(1, false, false, "#facc15");
+        } else {
+          applyLaneProgress(1, false, false, "#34d399");
+        }
+      } else if (isSoloDrawMode() && !isBlankStandby && !isModeBannerStandby && soloState) {
+        if (soloState.phase === "spin") {
+          applyLaneProgress(0.5, false, false, pickRandomNeonHsl());
+        } else if (soloState.isRoundDone) {
           applyLaneProgress(1, false, false, "#facc15");
         } else {
           applyLaneProgress(1, false, false, "#34d399");
@@ -2785,7 +2847,7 @@
     }
 
     function updateFrame(now) {
-      if (isSpinning || encouragingEnd || answeredCelebrate || isPaused || isBlankStandby || isModeBannerStandby || isPairDrawMode()) return;
+      if (isSpinning || encouragingEnd || answeredCelebrate || isPaused || isBlankStandby || isModeBannerStandby || isPairDrawMode() || isSoloDrawMode()) return;
       const limitMs = getTimeLimitMs();
       const elapsed = elapsedBeforePause + (now - timerStart);
       const ratio = Math.min(1, elapsed / limitMs);
@@ -2839,6 +2901,7 @@
       current1 = null;
       currentBlanks = [];
       pairState = null;
+      soloState = null;
       clearPairStageDom();
       card1.classList.remove("pop", "spinning", "encouraging", "answered-celebrate", "mode-banner-standby", "pair-draw-active");
       syncStopUi();
@@ -2864,6 +2927,7 @@
       current1 = null;
       currentBlanks = [];
       pairState = null;
+      soloState = null;
       clearPairStageDom();
       card1.classList.remove("pop", "spinning", "encouraging", "answered-celebrate", "blank-standby", "pair-draw-active");
       syncStopUi();
@@ -2871,7 +2935,7 @@
     }
 
     function stopAndCelebrateAnswer() {
-      if (isSpinning || isBlankStandby || isModeBannerStandby || isPairDrawMode() || !current1) return;
+      if (isSpinning || isBlankStandby || isModeBannerStandby || isPairDrawMode() || isSoloDrawMode() || !current1) return;
       const limitMs = getTimeLimitMs();
       elapsedBeforePause = Math.min(limitMs, elapsedBeforePause + (performance.now() - timerStart));
       stopTimerLoop();
@@ -2890,7 +2954,7 @@
     }
 
     function toggleStop() {
-      if (isSpinning || encouragingEnd || isBlankStandby || isModeBannerStandby || isPairDrawMode()) return;
+      if (isSpinning || encouragingEnd || isBlankStandby || isModeBannerStandby || isPairDrawMode() || isSoloDrawMode()) return;
       const limitMs = getTimeLimitMs();
       if (!isPaused) {
         isPaused = true;
@@ -2910,7 +2974,7 @@
     }
 
     function toggleReveal() {
-      if (isSpinning || isBlankStandby || isModeBannerStandby || isPairDrawMode() || !current1) return;
+      if (isSpinning || isBlankStandby || isModeBannerStandby || isPairDrawMode() || isSoloDrawMode() || !current1) return;
       revealed = !revealed;
       renderCard();
       playTick(revealed ? 780 : 520, 0.06, 0.09);
@@ -3051,6 +3115,120 @@
       totalPairsInRound = 0;
       pairState = null;
       clearPairStageDom();
+    }
+
+    function resetSoloDrawState() {
+      soloPool = [];
+      soloRound = 0;
+      soloCountInRound = 0;
+      soloState = null;
+      clearPairStageDom();
+    }
+
+    function drawSoloTarget() {
+      if (soloPool.length === 0) {
+        soloRound++;
+        soloCountInRound = 0;
+        const prev = soloState ? soloState.picked : null;
+        soloPool = shuffleArray(PAIR_STUDENTS);
+        if (prev && soloPool.length > 1 && soloPool[0] === prev) {
+          const swapIdx = 1 + Math.floor(Math.random() * (soloPool.length - 1));
+          [soloPool[0], soloPool[swapIdx]] = [soloPool[swapIdx], soloPool[0]];
+        }
+      }
+      const picked = soloPool.shift();
+      soloCountInRound++;
+      const isRoundDone = soloPool.length === 0;
+      return { picked, isRoundDone };
+    }
+
+    function renderSoloStage(container, state) {
+      if (!state) {
+        renderBlankScreen(container);
+        return;
+      }
+      const refs = ensurePairStageDom(container);
+      refs.slotRight.style.display = "none";
+      refs.amp.style.display = "none";
+      refs.nameLeft.textContent = state.picked;
+
+      if (state.phase === "spin") {
+        refs.slotLeft.className = "pair-slot suspense";
+        refs.labelLeft.textContent = "Undian 1 Orang";
+      } else {
+        refs.slotLeft.className = "pair-slot locked-penyiar";
+        refs.labelLeft.textContent = "Terpilih ✓";
+      }
+
+      if (state.phase === "done" && state.isRoundDone) {
+        refs.badge.textContent = `🎉 1 Putaran Selesai! (${PAIR_STUDENTS.length}人已全部抽完)`;
+        refs.badge.classList.add("visible");
+      } else {
+        refs.badge.classList.remove("visible");
+      }
+
+      refs.statusLine.classList.toggle("round-complete", state.phase === "done" && state.isRoundDone);
+      if (state.phase === "done") {
+        refs.statusLine.textContent = state.isRoundDone
+          ? `Putaran ${soloRound} Selesai (${soloCountInRound}/${PAIR_STUDENTS.length})  •  Tekan Space / Klik untuk Putaran ${soloRound + 1}`
+          : `Putaran ${soloRound} • Ke-${soloCountInRound} / ${PAIR_STUDENTS.length}  •  Sisa: ${soloPool.length} orang`;
+      } else {
+        refs.statusLine.textContent = `Putaran ${soloRound} • Mengundi orang ke-${soloCountInRound} / ${PAIR_STUDENTS.length}...`;
+      }
+    }
+
+    function spinSoloDraw() {
+      if (isSpinning || !isSoloDrawMode()) return;
+      closePairPopover();
+      stopTimerLoop();
+      stopPairDrawTimers();
+      encouragingEnd = false;
+      answeredCelebrate = false;
+      isBlankStandby = false;
+      isModeBannerStandby = false;
+      isPaused = true;
+      isSpinning = true;
+      clearPairStageDom();
+      syncStopUi();
+
+      const { picked: targetName, isRoundDone } = drawSoloTarget();
+      card1.classList.remove("pop", "encouraging", "answered-celebrate", "blank-standby", "mode-banner-standby");
+      card1.classList.add("spinning");
+
+      const delays = [65, 65, 70, 70, 75, 80, 90, 105, 125, 155, 195, 245];
+      let elapsedMs = 0;
+      let prevRnd = "";
+
+      delays.forEach((d, idx) => {
+        const t = setTimeout(() => {
+          const candidates = PAIR_STUDENTS.filter((n) => n !== prevRnd);
+          const rnd = candidates[Math.floor(Math.random() * candidates.length)];
+          prevRnd = rnd;
+          soloState = { picked: rnd, phase: "spin", isRoundDone: false };
+          renderSoloStage(word1, soloState);
+          // 毎回HSLでランダム生成した色に変更（周りのピコピコ音は鳴らさない）
+          applyLaneProgress(0.12 + ((idx + 1) / (delays.length + 1)) * 0.84, false, false, pickRandomNeonHsl());
+        }, elapsedMs);
+        pairDrawTimers.push(t);
+        elapsedMs += d;
+      });
+
+      const lockTimer = setTimeout(() => {
+        soloState = { picked: targetName, phase: "done", isRoundDone };
+        renderSoloStage(word1, soloState);
+        card1.classList.remove("spinning");
+        card1.classList.add("pop");
+        if (isRoundDone) {
+          applyLaneProgress(1, false, false, "#facc15");
+          playRoundCompleteFanfare();
+        } else {
+          applyLaneProgress(1, false, false, "#34d399");
+          playPairCompleteChime();
+        }
+        isSpinning = false;
+        syncStopUi();
+      }, elapsedMs);
+      pairDrawTimers.push(lockTimer);
     }
 
     function drawPairTargets() {
@@ -3261,8 +3439,8 @@
             const r2 = pickRandomName(r1);
             pairState = { penyiar: r1, indo: r2, phase: "spin_both", isRoundDone: false };
             renderPairStage(word1, pairState);
-            applyLaneProgress(0.1 + ((i + 1) / (simultaneousDelays.length + 1)) * 0.8, false, false, "#38bdf8");
-            playTick(500 + i * 32, 0.035, 0.07);
+            // 毎回HSLでランダム生成した色に変更（周りのピコピコ音は鳴らさない）
+            applyLaneProgress(0.1 + ((i + 1) / (simultaneousDelays.length + 1)) * 0.8, false, false, pickRandomNeonHsl());
           }, elapsedMs);
           pairDrawTimers.push(t);
           elapsedMs += simultaneousDelays[i];
@@ -3297,8 +3475,8 @@
           const rIndo = pickRandomName(rPenyiar);
           pairState = { penyiar: rPenyiar, indo: rIndo, phase: "spin_both", isRoundDone: false };
           renderPairStage(word1, pairState);
-          applyLaneProgress(0.08 + (i / phase1Steps) * 0.35, false, false, "#38bdf8");
-          playTick(480 + (i % 4) * 45, 0.032, 0.065);
+          // 毎回HSLでランダム生成した色に変更（周りのピコピコ音は鳴らさない）
+          applyLaneProgress(0.08 + (i / phase1Steps) * 0.35, false, false, pickRandomNeonHsl());
         }, elapsedMs);
         pairDrawTimers.push(t);
         elapsedMs += phase1Delay;
@@ -3308,7 +3486,7 @@
         const rPenyiar = otherNames[Math.floor(Math.random() * otherNames.length)];
         pairState = { penyiar: rPenyiar, indo: targetIndo, phase: "spin_top", isRoundDone: false };
         renderPairStage(word1, pairState);
-        applyLaneProgress(0.55, false, false, "#fbbf24");
+        applyLaneProgress(0.55, false, false, pickRandomNeonHsl());
         playFirstLockChime();
       }, elapsedMs);
       pairDrawTimers.push(lockFirstTimer);
@@ -3323,8 +3501,8 @@
           prevRPenyiar = rPenyiar;
           pairState = { penyiar: rPenyiar, indo: targetIndo, phase: "spin_top", isRoundDone: false };
           renderPairStage(word1, pairState);
-          applyLaneProgress(0.55 + ((j + 1) / (phase2Delays.length + 1)) * 0.35, false, false, "#fbbf24");
-          playTick(560 + j * 42, 0.038, 0.075);
+          // 毎回HSLでランダム生成した色に変更（周りのピコピコ音は鳴らさない）
+          applyLaneProgress(0.55 + ((j + 1) / (phase2Delays.length + 1)) * 0.35, false, false, pickRandomNeonHsl());
         }, elapsedMs);
         pairDrawTimers.push(t);
       }
@@ -3351,6 +3529,10 @@
     function spinNext() {
       if (isPairDrawMode()) {
         spinPairDraw();
+        return;
+      }
+      if (isSoloDrawMode()) {
+        spinSoloDraw();
         return;
       }
       if (isSpinning || !hasValidMode()) return;
@@ -3410,6 +3592,10 @@
         spinPairDraw();
         return;
       }
+      if (isSoloDrawMode()) {
+        spinSoloDraw();
+        return;
+      }
       const isStandby = isBlankStandby || isModeBannerStandby;
       const isTimerRunning = !isStandby && !isPaused && !encouragingEnd && !answeredCelebrate;
       if (isTimerRunning) {
@@ -3431,6 +3617,7 @@
       syncPairDrawerUi();
       refillPool();
       if (isPairDrawMode()) resetPairDrawState();
+      if (isSoloDrawMode()) resetSoloDrawState();
       if (hasValidMode()) {
         enterModeBannerStandby();
         playTick(620, 0.05, 0.07);
@@ -3442,6 +3629,7 @@
     function resetAll() {
       refillPool();
       if (isPairDrawMode()) resetPairDrawState();
+      if (isSoloDrawMode()) resetSoloDrawState();
       if (hasValidMode()) {
         enterModeBannerStandby();
         playTick(580, 0.06, 0.08);
@@ -3501,7 +3689,7 @@
 
     blankToggleCheckbox.addEventListener("change", (e) => {
       e.stopPropagation();
-      if (isPairDrawMode() || isNumberMode()) {
+      if (isPairDrawMode() || isSoloDrawMode() || isNumberMode()) {
         blankToggleCheckbox.checked = enableBlanks;
         blankToggleCheckbox.blur();
         return;
@@ -3644,6 +3832,7 @@
     syncFullscreenUi();
     refillPool();
     resetPairDrawState();
+    resetSoloDrawState();
     enterBlankStandby();
   </script>
 </body>
