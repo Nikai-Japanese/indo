@@ -2115,6 +2115,7 @@
     let current1 = null;
     let currentBlanks = [];
     let audioCtx = null;
+    let noiseBuffer = null;
 
     // 抽選モード用：毎回HSLでランダム生成した色相を記録
     let lastDrawHue = null;
@@ -3195,7 +3196,7 @@
       card1.classList.remove("pop", "encouraging", "answered-celebrate", "blank-standby", "mode-banner-standby");
       card1.classList.add("spinning");
 
-      const delays = [65, 65, 70, 70, 75, 80, 90, 105, 125, 155, 195, 245];
+      const delays = [60, 62, 65, 68, 74, 82, 92, 108, 128, 155, 190, 235];
       let elapsedMs = 0;
       let prevRnd = "";
 
@@ -3206,12 +3207,15 @@
           prevRnd = rnd;
           soloState = { picked: rnd, phase: "spin", isRoundDone: false };
           renderSoloStage(word1, soloState);
-          // 毎回HSLでランダム生成した色に変更（周りのピコピコ音は鳴らさない）
           applyLaneProgress(0.12 + ((idx + 1) / (delays.length + 1)) * 0.84, false, false, pickRandomNeonHsl());
+          playDramaticRollStep(idx, delays.length, 130, 390);
         }, elapsedMs);
         pairDrawTimers.push(t);
         elapsedMs += d;
       });
+
+      // 決定直前に一瞬の「静寂の溜め（240ms）」を入れてからドンッ！と決める
+      elapsedMs += 240;
 
       const lockTimer = setTimeout(() => {
         soloState = { picked: targetName, phase: "done", isRoundDone };
@@ -3220,10 +3224,10 @@
         card1.classList.add("pop");
         if (isRoundDone) {
           applyLaneProgress(1, false, false, "#facc15");
-          playRoundCompleteFanfare();
+          playDramaticGrandReveal(true);
         } else {
           applyLaneProgress(1, false, false, "#34d399");
-          playPairCompleteChime();
+          playDramaticGrandReveal(false);
         }
         isSpinning = false;
         syncStopUi();
@@ -3262,6 +3266,20 @@
       if (audioCtx && audioCtx.state === "suspended") audioCtx.resume();
     }
 
+    // パーカッション・ドラムロール用のホワイトノイズバッファ生成
+    function getNoiseBuffer() {
+      if (!audioCtx) return null;
+      if (!noiseBuffer) {
+        const length = audioCtx.sampleRate * 1.5;
+        noiseBuffer = audioCtx.createBuffer(1, length, audioCtx.sampleRate);
+        const data = noiseBuffer.getChannelData(0);
+        for (let i = 0; i < length; i++) {
+          data[i] = Math.random() * 2 - 1;
+        }
+      }
+      return noiseBuffer;
+    }
+
     function playTick(freq = 520, duration = 0.04, vol = 0.07) {
       if (!soundOn) return;
       ensureAudio();
@@ -3278,59 +3296,195 @@
       osc.stop(audioCtx.currentTime + duration);
     }
 
-    function playFirstLockChime() {
+    // 3番：ドラマチック・期待感を煽る回転サウンド（鼓動ベース＋スネアロール＋上昇シンセ）
+    function playDramaticRollStep(stepIndex, totalSteps, bassStart = 110, synthStart = 330) {
       if (!soundOn) return;
       ensureAudio();
       if (!audioCtx) return;
-      const osc = audioCtx.createOscillator();
-      const gain = audioCtx.createGain();
-      osc.type = "sine";
+
       const t = audioCtx.currentTime;
-      osc.frequency.setValueAtTime(783.99, t);
-      osc.frequency.exponentialRampToValueAtTime(1046.5, t + 0.06);
-      gain.gain.setValueAtTime(0.13, t);
-      gain.gain.exponentialRampToValueAtTime(0.001, t + 0.24);
-      osc.connect(gain);
-      gain.connect(audioCtx.destination);
-      osc.start(t);
-      osc.stop(t + 0.26);
+      const p = totalSteps > 1 ? stepIndex / (totalSteps - 1) : 1; // 0.0 -> 1.0
+
+      // 1. 鼓動のような低音パルス（だんだん太く・音程が上がる）
+      const bassOsc = audioCtx.createOscillator();
+      const bassGain = audioCtx.createGain();
+      bassOsc.type = "sine";
+      const bFreq = bassStart + p * 65;
+      bassOsc.frequency.setValueAtTime(bFreq * 1.25, t);
+      bassOsc.frequency.exponentialRampToValueAtTime(bFreq * 0.72, t + 0.065);
+      bassGain.gain.setValueAtTime(0.13 + p * 0.08, t);
+      bassGain.gain.exponentialRampToValueAtTime(0.001, t + 0.075);
+      bassOsc.connect(bassGain);
+      bassGain.connect(audioCtx.destination);
+      bassOsc.start(t);
+      bassOsc.stop(t + 0.08);
+
+      // 2. スネアドラム風のロール音（後半に向けてクレッシェンド）
+      const buf = getNoiseBuffer();
+      if (buf) {
+        const noise = audioCtx.createBufferSource();
+        noise.buffer = buf;
+
+        const filter = audioCtx.createBiquadFilter();
+        filter.type = "bandpass";
+        filter.frequency.setValueAtTime(1100 + p * 1400, t);
+        filter.Q.setValueAtTime(1.8, t);
+
+        const nGain = audioCtx.createGain();
+        const vol = 0.03 + Math.pow(p, 1.4) * 0.11;
+        nGain.gain.setValueAtTime(vol, t);
+        nGain.gain.exponentialRampToValueAtTime(0.001, t + 0.055);
+
+        noise.connect(filter);
+        filter.connect(nGain);
+        nGain.connect(audioCtx.destination);
+        noise.start(t);
+        noise.stop(t + 0.06);
+      }
+
+      // 3. テンションを上げるシンセ音（半音・全音階的にじわじわ上昇）
+      const synthOsc = audioCtx.createOscillator();
+      const synthGain = audioCtx.createGain();
+      synthOsc.type = "triangle";
+      const sFreq = synthStart * Math.pow(1.059463, Math.round(p * 12)); // 1オクターブ上昇
+      synthOsc.frequency.setValueAtTime(sFreq, t);
+      synthGain.gain.setValueAtTime(0.045 + p * 0.055, t);
+      synthGain.gain.exponentialRampToValueAtTime(0.001, t + 0.06);
+      synthOsc.connect(synthGain);
+      synthGain.connect(audioCtx.destination);
+      synthOsc.start(t);
+      synthOsc.stop(t + 0.065);
     }
 
-    function playPairCompleteChime() {
+    // 3番：2人抽籤の1人目が確定した瞬間のドラマチックなロック音（「ガシャンッ！」＋緊張持続音）
+    function playDramaticFirstLock() {
       if (!soundOn) return;
       ensureAudio();
       if (!audioCtx) return;
-      [659.25, 880, 1174.66, 1318.51].forEach((freq, i) => {
+
+      const t = audioCtx.currentTime;
+
+      // 重みのあるサブインパクト
+      const sub = audioCtx.createOscillator();
+      const subGain = audioCtx.createGain();
+      sub.type = "sine";
+      sub.frequency.setValueAtTime(150, t);
+      sub.frequency.exponentialRampToValueAtTime(48, t + 0.25);
+      subGain.gain.setValueAtTime(0.24, t);
+      subGain.gain.exponentialRampToValueAtTime(0.001, t + 0.27);
+      sub.connect(subGain);
+      subGain.connect(audioCtx.destination);
+      sub.start(t);
+      sub.stop(t + 0.28);
+
+      // パワークードのヒット（D5 + A5）
+      [587.33, 880.0].forEach((freq) => {
         const osc = audioCtx.createOscillator();
         const gain = audioCtx.createGain();
-        osc.type = "triangle";
-        const start = audioCtx.currentTime + i * 0.065;
-        osc.frequency.setValueAtTime(freq, start);
-        gain.gain.setValueAtTime(0.13, start);
-        gain.gain.exponentialRampToValueAtTime(0.001, start + 0.34);
-        osc.connect(gain);
+        osc.type = "sawtooth";
+
+        const filter = audioCtx.createBiquadFilter();
+        filter.type = "lowpass";
+        filter.frequency.setValueAtTime(2600, t);
+        filter.frequency.exponentialRampToValueAtTime(700, t + 0.32);
+
+        osc.frequency.setValueAtTime(freq, t);
+        gain.gain.setValueAtTime(0.09, t);
+        gain.gain.exponentialRampToValueAtTime(0.001, t + 0.34);
+
+        osc.connect(filter);
+        filter.connect(gain);
         gain.connect(audioCtx.destination);
-        osc.start(start);
-        osc.stop(start + 0.36);
+        osc.start(t);
+        osc.stop(t + 0.36);
       });
     }
 
-    function playRoundCompleteFanfare() {
+    // 3番：最終決定時の「ドンッ！＋壮大なコード＋キラキラ余韻」
+    function playDramaticGrandReveal(isRoundComplete = false) {
       if (!soundOn) return;
       ensureAudio();
       if (!audioCtx) return;
-      [523.25, 659.25, 783.99, 1046.5, 1318.51].forEach((freq, i) => {
+
+      const t = audioCtx.currentTime;
+
+      // 1. 重厚なバスドラム＆シンバル風の衝撃音（ドンッ！シャーン！）
+      const kick = audioCtx.createOscillator();
+      const kickGain = audioCtx.createGain();
+      kick.type = "sine";
+      kick.frequency.setValueAtTime(175, t);
+      kick.frequency.exponentialRampToValueAtTime(40, t + 0.38);
+      kickGain.gain.setValueAtTime(0.32, t);
+      kickGain.gain.exponentialRampToValueAtTime(0.001, t + 0.42);
+      kick.connect(kickGain);
+      kickGain.connect(audioCtx.destination);
+      kick.start(t);
+      kick.stop(t + 0.45);
+
+      const buf = getNoiseBuffer();
+      if (buf) {
+        const crash = audioCtx.createBufferSource();
+        crash.buffer = buf;
+        const hp = audioCtx.createBiquadFilter();
+        hp.type = "highpass";
+        hp.frequency.setValueAtTime(3200, t);
+
+        const cGain = audioCtx.createGain();
+        cGain.gain.setValueAtTime(0.14, t);
+        cGain.gain.exponentialRampToValueAtTime(0.001, t + 0.55);
+
+        crash.connect(hp);
+        hp.connect(cGain);
+        cGain.connect(audioCtx.destination);
+        crash.start(t);
+        crash.stop(t + 0.58);
+      }
+
+      // 2. 広がるメジャーコード（Dメジャー：D4, F#4, A4, D5, F#5）
+      const chordFreqs = isRoundComplete
+        ? [293.66, 369.99, 440.00, 587.33, 739.99, 880.00]
+        : [293.66, 369.99, 440.00, 587.33, 739.99];
+
+      chordFreqs.forEach((freq, idx) => {
         const osc = audioCtx.createOscillator();
         const gain = audioCtx.createGain();
-        osc.type = "triangle";
-        const start = audioCtx.currentTime + i * 0.07;
+        osc.type = idx < 2 ? "triangle" : "sine";
+
+        const filter = audioCtx.createBiquadFilter();
+        filter.type = "lowpass";
+        filter.frequency.setValueAtTime(3600, t);
+
+        const delay = idx * 0.022;
+        const dur = isRoundComplete ? 0.95 : 0.72;
+        osc.frequency.setValueAtTime(freq, t + delay);
+        gain.gain.setValueAtTime(0.001, t + delay);
+        gain.gain.linearRampToValueAtTime(0.11, t + delay + 0.025);
+        gain.gain.exponentialRampToValueAtTime(0.001, t + delay + dur);
+
+        osc.connect(filter);
+        filter.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(t + delay);
+        osc.stop(t + delay + dur + 0.04);
+      });
+
+      // 3. 決定後のキラキラした高音アルペジオ（1周完了時はさらに豪華に）
+      const sparkles = isRoundComplete
+        ? [880.00, 1174.66, 1479.98, 1760.00, 2349.32]
+        : [1174.66, 1479.98, 1760.00];
+
+      sparkles.forEach((freq, i) => {
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = "sine";
+        const start = t + 0.09 + i * 0.065;
         osc.frequency.setValueAtTime(freq, start);
-        gain.gain.setValueAtTime(0.14, start);
-        gain.gain.exponentialRampToValueAtTime(0.001, start + 0.42);
+        gain.gain.setValueAtTime(0.08, start);
+        gain.gain.exponentialRampToValueAtTime(0.001, start + 0.35);
         osc.connect(gain);
         gain.connect(audioCtx.destination);
         osc.start(start);
-        osc.stop(start + 0.45);
+        osc.stop(start + 0.38);
       });
     }
 
@@ -3432,19 +3586,22 @@
 
       // Jika "時間差" dimatikan: berhenti bersamaan
       if (!pairStagger) {
-        const simultaneousDelays = [65, 65, 70, 70, 75, 85, 95, 110, 130, 160, 200];
+        const simultaneousDelays = [60, 62, 65, 68, 74, 82, 92, 108, 128, 155, 195];
         for (let i = 0; i < simultaneousDelays.length; i++) {
           const t = setTimeout(() => {
             const r1 = pickRandomName();
             const r2 = pickRandomName(r1);
             pairState = { penyiar: r1, indo: r2, phase: "spin_both", isRoundDone: false };
             renderPairStage(word1, pairState);
-            // 毎回HSLでランダム生成した色に変更（周りのピコピコ音は鳴らさない）
             applyLaneProgress(0.1 + ((i + 1) / (simultaneousDelays.length + 1)) * 0.8, false, false, pickRandomNeonHsl());
+            playDramaticRollStep(i, simultaneousDelays.length, 110, 330);
           }, elapsedMs);
           pairDrawTimers.push(t);
           elapsedMs += simultaneousDelays[i];
         }
+
+        // 決定直前の一瞬の静寂（ブレイク）
+        elapsedMs += 250;
 
         const lockBothTimer = setTimeout(() => {
           pairState = { penyiar: targetPenyiar, indo: targetIndo, phase: "done", isRoundDone };
@@ -3453,11 +3610,10 @@
           card1.classList.add("pop");
           if (isRoundDone) {
             applyLaneProgress(1, false, false, "#facc15");
-            playRoundCompleteFanfare();
           } else {
             applyLaneProgress(1, false, false, "#34d399");
-            playPairCompleteChime();
           }
+          playDramaticGrandReveal(isRoundDone);
           isSpinning = false;
           syncStopUi();
         }, elapsedMs);
@@ -3467,7 +3623,7 @@
 
       // 「時間差」オン：下が先に止まり、上があとで止まる
       const phase1Steps = 11;
-      const phase1Delay = 70;
+      const phase1Delay = 66;
 
       for (let i = 0; i < phase1Steps; i++) {
         const t = setTimeout(() => {
@@ -3475,23 +3631,29 @@
           const rIndo = pickRandomName(rPenyiar);
           pairState = { penyiar: rPenyiar, indo: rIndo, phase: "spin_both", isRoundDone: false };
           renderPairStage(word1, pairState);
-          // 毎回HSLでランダム生成した色に変更（周りのピコピコ音は鳴らさない）
           applyLaneProgress(0.08 + (i / phase1Steps) * 0.35, false, false, pickRandomNeonHsl());
+          playDramaticRollStep(i, phase1Steps, 105, 293.66);
         }, elapsedMs);
         pairDrawTimers.push(t);
         elapsedMs += phase1Delay;
       }
+
+      // 1人目確定前のわずかな間
+      elapsedMs += 90;
 
       const lockFirstTimer = setTimeout(() => {
         const rPenyiar = otherNames[Math.floor(Math.random() * otherNames.length)];
         pairState = { penyiar: rPenyiar, indo: targetIndo, phase: "spin_top", isRoundDone: false };
         renderPairStage(word1, pairState);
         applyLaneProgress(0.55, false, false, pickRandomNeonHsl());
-        playFirstLockChime();
+        playDramaticFirstLock();
       }, elapsedMs);
       pairDrawTimers.push(lockFirstTimer);
 
-      const phase2Delays = [110, 85, 95, 105, 120, 140, 165, 200, 240];
+      // 1人目確定後、一拍置いて2人目のクライマックスロールへ
+      elapsedMs += 140;
+
+      const phase2Delays = [95, 80, 88, 98, 112, 130, 155, 185, 225];
       let prevRPenyiar = "";
       for (let j = 0; j < phase2Delays.length; j++) {
         elapsedMs += phase2Delays[j];
@@ -3501,13 +3663,15 @@
           prevRPenyiar = rPenyiar;
           pairState = { penyiar: rPenyiar, indo: targetIndo, phase: "spin_top", isRoundDone: false };
           renderPairStage(word1, pairState);
-          // 毎回HSLでランダム生成した色に変更（周りのピコピコ音は鳴らさない）
           applyLaneProgress(0.55 + ((j + 1) / (phase2Delays.length + 1)) * 0.35, false, false, pickRandomNeonHsl());
+          playDramaticRollStep(j, phase2Delays.length, 146.83, 440.0);
         }, elapsedMs);
         pairDrawTimers.push(t);
       }
 
+      // 最終決定直前の「スンッ…」とした静寂の溜め（270ms）
       elapsedMs += 270;
+
       const lockSecondTimer = setTimeout(() => {
         pairState = { penyiar: targetPenyiar, indo: targetIndo, phase: "done", isRoundDone };
         renderPairStage(word1, pairState);
@@ -3515,11 +3679,10 @@
         card1.classList.add("pop");
         if (isRoundDone) {
           applyLaneProgress(1, false, false, "#facc15");
-          playRoundCompleteFanfare();
         } else {
           applyLaneProgress(1, false, false, "#34d399");
-          playPairCompleteChime();
         }
+        playDramaticGrandReveal(isRoundDone);
         isSpinning = false;
         syncStopUi();
       }, elapsedMs);
