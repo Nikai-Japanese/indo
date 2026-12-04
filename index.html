@@ -667,6 +667,7 @@
       text-shadow: 0 0 26px rgba(52, 211, 153, 0.42);
     }
 
+    /* 決定時に膨らんで枠・文字と重ならないよう transform 拡大を廃止 */
     .pair-amp {
       align-self: center;
       font-size: clamp(1.5rem, 3vw, 2.5rem);
@@ -674,12 +675,12 @@
       color: var(--muted);
       line-height: 1;
       flex-shrink: 0;
-      transition: color 0.15s ease, transform 0.15s ease, text-shadow 0.15s ease;
+      transition: color 0.15s ease, text-shadow 0.15s ease;
     }
 
     .pair-amp.done {
       color: var(--warn);
-      transform: scale(1.12);
+      transform: none;
       text-shadow: 0 0 24px rgba(251, 191, 36, 0.45);
     }
 
@@ -1055,74 +1056,106 @@
       }
 
       .card {
-        padding: 20px;
+        padding: 12px;
+      }
+
+      .card.pop {
+        transform: none;
       }
 
       .word-box {
-        padding: 8px;
+        padding: 4px;
       }
 
       .meaning-line {
-        bottom: 10px;
-        left: 12px;
-        right: 12px;
-        font-size: clamp(0.95rem, 4vw, 1.35rem);
+        bottom: 8px;
+        left: 10px;
+        right: 10px;
+        font-size: clamp(0.9rem, 3.8vw, 1.25rem);
       }
 
       .pair-stage {
-        padding-top: 66px;
-        padding-bottom: 26px;
+        padding: 12px 10px 30px;
+        gap: 2px;
+        justify-content: flex-start;
       }
 
       .pair-round-badge {
-        font-size: 0.85rem;
-        padding: 5px 14px;
+        font-size: 0.74rem;
+        padding: 3px 10px;
+        margin-bottom: 4px;
       }
 
       .pair-slots-row {
         flex-direction: column;
-        gap: 10px;
+        justify-content: flex-start;
+        flex: 0 1 auto;
+        width: 100%;
+        gap: 0;
+        margin-top: 8px;
       }
 
       .pair-slot {
         width: 100%;
-        max-width: none;
-        min-height: 126px;
-        border-radius: 14px;
-        padding: 12px 14px 14px;
+        flex: 0 1 auto;
+        min-height: 68px;
+        max-height: 112px;
+        border-width: 2px;
+        border-radius: 12px;
+        padding: 8px 10px 6px;
+      }
+
+      .card.solo-draw-mode .pair-slot {
+        min-height: 130px;
+        max-height: 200px;
       }
 
       .pair-slot-label {
-        left: 16px;
-        font-size: clamp(0.95rem, 3.8vw, 1.25rem);
-        padding: 3px 12px;
-        max-width: calc(100% - 32px);
+        left: 12px;
+        font-size: clamp(0.75rem, 3vw, 0.95rem);
+        padding: 2px 9px;
+        max-width: calc(100% - 24px);
       }
 
       .pair-slot-name {
-        font-size: clamp(4rem, 16vw, 6.5rem);
-        padding: 8px 12px;
+        font-size: clamp(2.1rem, 9.5vw, 3.5rem);
+        line-height: 1.05;
+        padding: 2px 6px;
+      }
+
+      .card.solo-draw-mode .pair-slot-name {
+        font-size: clamp(3.2rem, 14vw, 5rem);
       }
 
       .pair-amp {
-        font-size: 1.8rem;
+        font-size: 1.15rem;
+        line-height: 1;
+        margin: 10px 0;
+        transform: none !important;
+        flex-shrink: 0;
       }
 
       .pair-status-line {
-        bottom: 8px;
-        font-size: 0.78rem;
+        bottom: 6px;
+        left: 8px;
+        right: 8px;
+        font-size: 0.7rem;
+        line-height: 1.2;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
       }
 
       .paused-badge {
-        top: 32px;
-        right: 32px;
+        top: 24px;
+        right: 24px;
         font-size: 0.72rem;
         padding: 3px 10px;
       }
 
       .celebrate-banner {
-        top: 44px;
-        left: 36px;
+        top: 34px;
+        left: 26px;
         font-size: clamp(1rem, 4.2vw, 1.45rem);
         padding: 5px 14px;
         border-radius: 10px;
@@ -1130,8 +1163,8 @@
       }
 
       .encouraging-banner {
-        top: 44px;
-        right: 36px;
+        top: 34px;
+        right: 26px;
         font-size: clamp(1rem, 4.2vw, 1.45rem);
         padding: 5px 14px;
         border-radius: 10px;
@@ -1139,13 +1172,13 @@
       }
 
       footer {
-        padding: 6px 8px;
-        gap: 8px;
-        font-size: 0.78rem;
+        padding: 5px 8px;
+        gap: 6px;
+        font-size: 0.75rem;
       }
 
       .footer-controls {
-        gap: 8px 10px;
+        gap: 6px 8px;
         justify-content: flex-start;
       }
 
@@ -1165,8 +1198,8 @@
       .mode-trigger {
         width: 100%;
         min-width: 0;
-        font-size: 0.85rem;
-        padding: 6px 8px;
+        font-size: 0.82rem;
+        padding: 5px 8px;
       }
 
       .mode-menu {
@@ -1178,13 +1211,13 @@
       }
 
       .mode-option {
-        font-size: 0.88rem;
+        font-size: 0.85rem;
         padding: 7px 10px;
       }
 
       kbd {
         padding: 1px 5px;
-        font-size: 0.72rem;
+        font-size: 0.7rem;
       }
     }
   </style>
@@ -2329,7 +2362,7 @@
       const ch = lane.cardEl.clientHeight;
       const mobile = isMobileViewport();
       const pad = mobile ? 4 : 7;
-      const thick = mobile ? 12 : 20;
+      const thick = mobile ? 10 : 20;
       const halfT = thick * 0.5;
       const x0 = pad;
       const y0 = pad;
@@ -2677,15 +2710,22 @@
       }
 
       const remainingPeople = roundPairs.length * 2;
+      const mobile = isMobileViewport();
       refs.statusLine.classList.toggle("round-complete", isDone && state.isRoundDone);
       if (isDone) {
         if (state.isRoundDone) {
-          refs.statusLine.textContent = `Putaran ${pairRound} Selesai (${pairInRound}/${totalPairsInRound})  •  Tekan Space / Klik untuk mulai Putaran ${pairRound + 1}`;
+          refs.statusLine.textContent = mobile
+            ? `Putaran ${pairRound} Selesai • Klik untuk Putaran ${pairRound + 1}`
+            : `Putaran ${pairRound} Selesai (${pairInRound}/${totalPairsInRound})  •  Tekan Space / Klik untuk mulai Putaran ${pairRound + 1}`;
         } else {
-          refs.statusLine.textContent = `Putaran ${pairRound} • Pasangan #${pairInRound} / ${totalPairsInRound}  •  Belum tampil: ${remainingPeople} orang`;
+          refs.statusLine.textContent = mobile
+            ? `P.${pairRound} • #${pairInRound}/${totalPairsInRound} • Sisa: ${remainingPeople} orang`
+            : `Putaran ${pairRound} • Pasangan #${pairInRound} / ${totalPairsInRound}  •  Belum tampil: ${remainingPeople} orang`;
         }
       } else {
-        refs.statusLine.textContent = `Putaran ${pairRound} • Mengundi Pasangan #${pairInRound} / ${totalPairsInRound}...`;
+        refs.statusLine.textContent = mobile
+          ? `P.${pairRound} • Mengundi #${pairInRound}/${totalPairsInRound}...`
+          : `Putaran ${pairRound} • Mengundi Pasangan #${pairInRound} / ${totalPairsInRound}...`;
       }
     }
 
@@ -3168,13 +3208,20 @@
         refs.badge.classList.remove("visible");
       }
 
+      const mobile = isMobileViewport();
       refs.statusLine.classList.toggle("round-complete", state.phase === "done" && state.isRoundDone);
       if (state.phase === "done") {
         refs.statusLine.textContent = state.isRoundDone
-          ? `Putaran ${soloRound} Selesai (${soloCountInRound}/${PAIR_STUDENTS.length})  •  Tekan Space / Klik untuk Putaran ${soloRound + 1}`
-          : `Putaran ${soloRound} • Ke-${soloCountInRound} / ${PAIR_STUDENTS.length}  •  Sisa: ${soloPool.length} orang`;
+          ? (mobile
+            ? `Putaran ${soloRound} Selesai • Klik untuk Putaran ${soloRound + 1}`
+            : `Putaran ${soloRound} Selesai (${soloCountInRound}/${PAIR_STUDENTS.length})  •  Tekan Space / Klik untuk Putaran ${soloRound + 1}`)
+          : (mobile
+            ? `P.${soloRound} • #${soloCountInRound}/${PAIR_STUDENTS.length} • Sisa: ${soloPool.length} orang`
+            : `Putaran ${soloRound} • Ke-${soloCountInRound} / ${PAIR_STUDENTS.length}  •  Sisa: ${soloPool.length} orang`);
       } else {
-        refs.statusLine.textContent = `Putaran ${soloRound} • Mengundi orang ke-${soloCountInRound} / ${PAIR_STUDENTS.length}...`;
+        refs.statusLine.textContent = mobile
+          ? `P.${soloRound} • Mengundi #${soloCountInRound}/${PAIR_STUDENTS.length}...`
+          : `Putaran ${soloRound} • Mengundi orang ke-${soloCountInRound} / ${PAIR_STUDENTS.length}...`;
       }
     }
 
@@ -3214,7 +3261,6 @@
         elapsedMs += d;
       });
 
-      // 決定直前に一瞬の「静寂の溜め（240ms）」を入れてからドンッ！と決める
       elapsedMs += 240;
 
       const lockTimer = setTimeout(() => {
@@ -3266,7 +3312,6 @@
       if (audioCtx && audioCtx.state === "suspended") audioCtx.resume();
     }
 
-    // パーカッション・ドラムロール用のホワイトノイズバッファ生成
     function getNoiseBuffer() {
       if (!audioCtx) return null;
       if (!noiseBuffer) {
@@ -3296,16 +3341,14 @@
       osc.stop(audioCtx.currentTime + duration);
     }
 
-    // 3番：ドラマチック・期待感を煽る回転サウンド（鼓動ベース＋スネアロール＋上昇シンセ）
     function playDramaticRollStep(stepIndex, totalSteps, bassStart = 110, synthStart = 330) {
       if (!soundOn) return;
       ensureAudio();
       if (!audioCtx) return;
 
       const t = audioCtx.currentTime;
-      const p = totalSteps > 1 ? stepIndex / (totalSteps - 1) : 1; // 0.0 -> 1.0
+      const p = totalSteps > 1 ? stepIndex / (totalSteps - 1) : 1;
 
-      // 1. 鼓動のような低音パルス（だんだん太く・音程が上がる）
       const bassOsc = audioCtx.createOscillator();
       const bassGain = audioCtx.createGain();
       bassOsc.type = "sine";
@@ -3319,7 +3362,6 @@
       bassOsc.start(t);
       bassOsc.stop(t + 0.08);
 
-      // 2. スネアドラム風のロール音（後半に向けてクレッシェンド）
       const buf = getNoiseBuffer();
       if (buf) {
         const noise = audioCtx.createBufferSource();
@@ -3342,11 +3384,10 @@
         noise.stop(t + 0.06);
       }
 
-      // 3. テンションを上げるシンセ音（半音・全音階的にじわじわ上昇）
       const synthOsc = audioCtx.createOscillator();
       const synthGain = audioCtx.createGain();
       synthOsc.type = "triangle";
-      const sFreq = synthStart * Math.pow(1.059463, Math.round(p * 12)); // 1オクターブ上昇
+      const sFreq = synthStart * Math.pow(1.059463, Math.round(p * 12));
       synthOsc.frequency.setValueAtTime(sFreq, t);
       synthGain.gain.setValueAtTime(0.045 + p * 0.055, t);
       synthGain.gain.exponentialRampToValueAtTime(0.001, t + 0.06);
@@ -3356,7 +3397,6 @@
       synthOsc.stop(t + 0.065);
     }
 
-    // 3番：2人抽籤の1人目が確定した瞬間のドラマチックなロック音（「ガシャンッ！」＋緊張持続音）
     function playDramaticFirstLock() {
       if (!soundOn) return;
       ensureAudio();
@@ -3364,7 +3404,6 @@
 
       const t = audioCtx.currentTime;
 
-      // 重みのあるサブインパクト
       const sub = audioCtx.createOscillator();
       const subGain = audioCtx.createGain();
       sub.type = "sine";
@@ -3377,7 +3416,6 @@
       sub.start(t);
       sub.stop(t + 0.28);
 
-      // パワークードのヒット（D5 + A5）
       [587.33, 880.0].forEach((freq) => {
         const osc = audioCtx.createOscillator();
         const gain = audioCtx.createGain();
@@ -3400,7 +3438,6 @@
       });
     }
 
-    // 3番：最終決定時の「ドンッ！＋壮大なコード＋キラキラ余韻」
     function playDramaticGrandReveal(isRoundComplete = false) {
       if (!soundOn) return;
       ensureAudio();
@@ -3408,7 +3445,6 @@
 
       const t = audioCtx.currentTime;
 
-      // 1. 重厚なバスドラム＆シンバル風の衝撃音（ドンッ！シャーン！）
       const kick = audioCtx.createOscillator();
       const kickGain = audioCtx.createGain();
       kick.type = "sine";
@@ -3440,7 +3476,6 @@
         crash.stop(t + 0.58);
       }
 
-      // 2. 広がるメジャーコード（Dメジャー：D4, F#4, A4, D5, F#5）
       const chordFreqs = isRoundComplete
         ? [293.66, 369.99, 440.00, 587.33, 739.99, 880.00]
         : [293.66, 369.99, 440.00, 587.33, 739.99];
@@ -3468,7 +3503,6 @@
         osc.stop(t + delay + dur + 0.04);
       });
 
-      // 3. 決定後のキラキラした高音アルペジオ（1周完了時はさらに豪華に）
       const sparkles = isRoundComplete
         ? [880.00, 1174.66, 1479.98, 1760.00, 2349.32]
         : [1174.66, 1479.98, 1760.00];
@@ -3584,7 +3618,6 @@
 
       let elapsedMs = 0;
 
-      // Jika "時間差" dimatikan: berhenti bersamaan
       if (!pairStagger) {
         const simultaneousDelays = [60, 62, 65, 68, 74, 82, 92, 108, 128, 155, 195];
         for (let i = 0; i < simultaneousDelays.length; i++) {
@@ -3600,7 +3633,6 @@
           elapsedMs += simultaneousDelays[i];
         }
 
-        // 決定直前の一瞬の静寂（ブレイク）
         elapsedMs += 250;
 
         const lockBothTimer = setTimeout(() => {
@@ -3621,7 +3653,6 @@
         return;
       }
 
-      // 「時間差」オン：下が先に止まり、上があとで止まる
       const phase1Steps = 11;
       const phase1Delay = 66;
 
@@ -3638,7 +3669,6 @@
         elapsedMs += phase1Delay;
       }
 
-      // 1人目確定前のわずかな間
       elapsedMs += 90;
 
       const lockFirstTimer = setTimeout(() => {
@@ -3650,7 +3680,6 @@
       }, elapsedMs);
       pairDrawTimers.push(lockFirstTimer);
 
-      // 1人目確定後、一拍置いて2人目のクライマックスロールへ
       elapsedMs += 140;
 
       const phase2Delays = [95, 80, 88, 98, 112, 130, 155, 185, 225];
@@ -3669,7 +3698,6 @@
         pairDrawTimers.push(t);
       }
 
-      // 最終決定直前の「スンッ…」とした静寂の溜め（270ms）
       elapsedMs += 270;
 
       const lockSecondTimer = setTimeout(() => {
