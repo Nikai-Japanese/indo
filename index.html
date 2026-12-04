@@ -3310,9 +3310,19 @@
         const Ctx = window.AudioContext || window.webkitAudioContext;
         if (Ctx) audioCtx = new Ctx();
       }
-      if (audioCtx && audioCtx.state === "suspended") {
+      if (!audioCtx) return null;
+      if (audioCtx.state === "suspended" || audioCtx.state === "interrupted") {
         audioCtx.resume().catch(() => {});
       }
+      try {
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        gain.gain.value = 0.0001;
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + 0.01);
+      } catch (_) {}
       return audioCtx;
     }
 
