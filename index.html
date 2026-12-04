@@ -1075,72 +1075,73 @@
       }
 
       .pair-stage {
-        padding: 12px 10px 30px;
-        gap: 2px;
-        justify-content: flex-start;
+        height: 100%;
+        padding: 24px 12px 32px;
+        gap: 10px;
+        justify-content: center;
       }
 
       .pair-round-badge {
-        font-size: 0.74rem;
-        padding: 3px 10px;
-        margin-bottom: 4px;
+        font-size: 0.78rem;
+        padding: 4px 12px;
       }
 
       .pair-slots-row {
         flex-direction: column;
-        justify-content: flex-start;
-        flex: 0 1 auto;
+        justify-content: space-evenly;
+        align-items: center;
+        flex: 1;
         width: 100%;
-        gap: 0;
-        margin-top: 8px;
+        min-height: 0;
+        gap: 12px;
       }
 
       .pair-slot {
         width: 100%;
-        flex: 0 1 auto;
-        min-height: 68px;
-        max-height: 112px;
+        flex: 1;
+        min-height: 110px;
+        max-height: 220px;
         border-width: 2px;
-        border-radius: 12px;
-        padding: 8px 10px 6px;
+        border-radius: 14px;
+        padding: 14px 12px 10px;
       }
 
       .card.solo-draw-mode .pair-slot {
-        min-height: 130px;
-        max-height: 200px;
+        min-height: 180px;
+        max-height: 340px;
       }
 
       .pair-slot-label {
-        left: 12px;
-        font-size: clamp(0.75rem, 3vw, 0.95rem);
-        padding: 2px 9px;
-        max-width: calc(100% - 24px);
+        left: 14px;
+        font-size: clamp(0.8rem, 3.2vw, 1rem);
+        padding: 3px 11px;
+        max-width: calc(100% - 28px);
       }
 
       .pair-slot-name {
-        font-size: clamp(2.1rem, 9.5vw, 3.5rem);
-        line-height: 1.05;
-        padding: 2px 6px;
+        font-size: clamp(2.5rem, 11vw, 4.2rem);
+        line-height: 1.08;
+        padding: 4px 8px;
       }
 
       .card.solo-draw-mode .pair-slot-name {
-        font-size: clamp(3.2rem, 14vw, 5rem);
+        font-size: clamp(3.6rem, 15vw, 5.5rem);
       }
 
       .pair-amp {
-        font-size: 1.15rem;
+        font-size: 1.3rem;
         line-height: 1;
-        margin: 10px 0;
+        margin: 2px 0;
         transform: none !important;
         flex-shrink: 0;
       }
 
       .pair-status-line {
-        bottom: 6px;
-        left: 8px;
-        right: 8px;
-        font-size: 0.7rem;
-        line-height: 1.2;
+        bottom: 8px;
+        left: 10px;
+        right: 10px;
+        font-size: 0.76rem;
+        line-height: 1.25;
         white-space: nowrap;
         overflow: hidden;
         text-overflow: ellipsis;
