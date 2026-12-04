@@ -3310,7 +3310,23 @@
         const Ctx = window.AudioContext || window.webkitAudioContext;
         if (Ctx) audioCtx = new Ctx();
       }
-      if (audioCtx && audioCtx.state === "suspended") audioCtx.resume();
+      if (audioCtx && audioCtx.state === "suspended") {
+        audioCtx.resume().catch(() => {});
+      }
+      return audioCtx;
+    }
+
+    function unlockAudio() {
+      if (!soundOn) return;
+      const ctx = ensureAudio();
+      if (!ctx) return;
+      try {
+        const buf = ctx.createBuffer(1, 1, ctx.sampleRate);
+        const src = ctx.createBufferSource();
+        src.buffer = buf;
+        src.connect(ctx.destination);
+        src.start(0);
+      } catch (_) {}
     }
 
     function getNoiseBuffer() {
@@ -3326,32 +3342,70 @@
       return noiseBuffer;
     }
 
+    function ensureAudio() {
+      if (!audioCtx) {
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        if (Ctx) audioCtx = new Ctx();
+      }
+      if (audioCtx && audioCtx.state === "suspended") {
+        audioCtx.resume().catch(() => {});
+      }
+      return audioCtx;
+    }
+
+    function unlockAudio() {
+      if (!soundOn) return;
+      const ctx = ensureAudio();
+      if (!ctx) return;
+      try {
+        const buf = ctx.createBuffer(1, 1, ctx.sampleRate);
+        const src = ctx.createBufferSource();
+        src.buffer = buf;
+        src.connect(ctx.destination);
+        src.start(0);
+      } catch (_) {}
+    }
+
+    function getNoiseBuffer() {
+      const ctx = ensureAudio();
+      if (!ctx) return null;
+      if (!noiseBuffer) {
+        const length = ctx.sampleRate * 1.5;
+        noiseBuffer = ctx.createBuffer(1, length, ctx.sampleRate);
+        const data = noiseBuffer.getChannelData(0);
+        for (let i = 0; i < length; i++) {
+          data[i] = Math.random() * 2 - 1;
+        }
+      }
+      return noiseBuffer;
+    }
+
     function playTick(freq = 520, duration = 0.04, vol = 0.07) {
       if (!soundOn) return;
-      ensureAudio();
-      if (!audioCtx) return;
-      const osc = audioCtx.createOscillator();
-      const gain = audioCtx.createGain();
+      const ctx = ensureAudio();
+      if (!ctx) return;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
       osc.type = "triangle";
-      osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
-      gain.gain.setValueAtTime(vol, audioCtx.currentTime);
-      gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+      osc.frequency.setValueAtTime(freq, ctx.currentTime);
+      gain.gain.setValueAtTime(vol, ctx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + duration);
       osc.connect(gain);
-      gain.connect(audioCtx.destination);
+      gain.connect(ctx.destination);
       osc.start();
-      osc.stop(audioCtx.currentTime + duration);
+      osc.stop(ctx.currentTime + duration);
     }
 
     function playDramaticRollStep(stepIndex, totalSteps, bassStart = 110, synthStart = 330) {
       if (!soundOn) return;
-      ensureAudio();
-      if (!audioCtx) return;
+      const ctx = ensureAudio();
+      if (!ctx) return;
 
-      const t = audioCtx.currentTime;
+      const t = ctx.currentTime;
       const p = totalSteps > 1 ? stepIndex / (totalSteps - 1) : 1;
 
-      const bassOsc = audioCtx.createOscillator();
-      const bassGain = audioCtx.createGain();
+      const bassOsc = ctx.createOscillator();
+      const bassGain = ctx.createGain();
       bassOsc.type = "sine";
       const bFreq = bassStart + p * 65;
       bassOsc.frequency.setValueAtTime(bFreq * 1.25, t);
@@ -3359,70 +3413,70 @@
       bassGain.gain.setValueAtTime(0.13 + p * 0.08, t);
       bassGain.gain.exponentialRampToValueAtTime(0.001, t + 0.075);
       bassOsc.connect(bassGain);
-      bassGain.connect(audioCtx.destination);
+      bassGain.connect(ctx.destination);
       bassOsc.start(t);
       bassOsc.stop(t + 0.08);
 
       const buf = getNoiseBuffer();
       if (buf) {
-        const noise = audioCtx.createBufferSource();
+        const noise = ctx.createBufferSource();
         noise.buffer = buf;
 
-        const filter = audioCtx.createBiquadFilter();
+        const filter = ctx.createBiquadFilter();
         filter.type = "bandpass";
         filter.frequency.setValueAtTime(1100 + p * 1400, t);
         filter.Q.setValueAtTime(1.8, t);
 
-        const nGain = audioCtx.createGain();
+        const nGain = ctx.createGain();
         const vol = 0.03 + Math.pow(p, 1.4) * 0.11;
         nGain.gain.setValueAtTime(vol, t);
         nGain.gain.exponentialRampToValueAtTime(0.001, t + 0.055);
 
         noise.connect(filter);
         filter.connect(nGain);
-        nGain.connect(audioCtx.destination);
+        nGain.connect(ctx.destination);
         noise.start(t);
         noise.stop(t + 0.06);
       }
 
-      const synthOsc = audioCtx.createOscillator();
-      const synthGain = audioCtx.createGain();
+      const synthOsc = ctx.createOscillator();
+      const synthGain = ctx.createGain();
       synthOsc.type = "triangle";
       const sFreq = synthStart * Math.pow(1.059463, Math.round(p * 12));
       synthOsc.frequency.setValueAtTime(sFreq, t);
       synthGain.gain.setValueAtTime(0.045 + p * 0.055, t);
       synthGain.gain.exponentialRampToValueAtTime(0.001, t + 0.06);
       synthOsc.connect(synthGain);
-      synthGain.connect(audioCtx.destination);
+      synthGain.connect(ctx.destination);
       synthOsc.start(t);
       synthOsc.stop(t + 0.065);
     }
 
     function playDramaticFirstLock() {
       if (!soundOn) return;
-      ensureAudio();
-      if (!audioCtx) return;
+      const ctx = ensureAudio();
+      if (!ctx) return;
 
-      const t = audioCtx.currentTime;
+      const t = ctx.currentTime;
 
-      const sub = audioCtx.createOscillator();
-      const subGain = audioCtx.createGain();
+      const sub = ctx.createOscillator();
+      const subGain = ctx.createGain();
       sub.type = "sine";
       sub.frequency.setValueAtTime(150, t);
       sub.frequency.exponentialRampToValueAtTime(48, t + 0.25);
       subGain.gain.setValueAtTime(0.24, t);
       subGain.gain.exponentialRampToValueAtTime(0.001, t + 0.27);
       sub.connect(subGain);
-      subGain.connect(audioCtx.destination);
+      subGain.connect(ctx.destination);
       sub.start(t);
       sub.stop(t + 0.28);
 
       [587.33, 880.0].forEach((freq) => {
-        const osc = audioCtx.createOscillator();
-        const gain = audioCtx.createGain();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
         osc.type = "sawtooth";
 
-        const filter = audioCtx.createBiquadFilter();
+        const filter = ctx.createBiquadFilter();
         filter.type = "lowpass";
         filter.frequency.setValueAtTime(2600, t);
         filter.frequency.exponentialRampToValueAtTime(700, t + 0.32);
@@ -3433,7 +3487,7 @@
 
         osc.connect(filter);
         filter.connect(gain);
-        gain.connect(audioCtx.destination);
+        gain.connect(ctx.destination);
         osc.start(t);
         osc.stop(t + 0.36);
       });
@@ -3441,38 +3495,38 @@
 
     function playDramaticGrandReveal(isRoundComplete = false) {
       if (!soundOn) return;
-      ensureAudio();
-      if (!audioCtx) return;
+      const ctx = ensureAudio();
+      if (!ctx) return;
 
-      const t = audioCtx.currentTime;
+      const t = ctx.currentTime;
 
-      const kick = audioCtx.createOscillator();
-      const kickGain = audioCtx.createGain();
+      const kick = ctx.createOscillator();
+      const kickGain = ctx.createGain();
       kick.type = "sine";
       kick.frequency.setValueAtTime(175, t);
       kick.frequency.exponentialRampToValueAtTime(40, t + 0.38);
       kickGain.gain.setValueAtTime(0.32, t);
       kickGain.gain.exponentialRampToValueAtTime(0.001, t + 0.42);
       kick.connect(kickGain);
-      kickGain.connect(audioCtx.destination);
+      kickGain.connect(ctx.destination);
       kick.start(t);
       kick.stop(t + 0.45);
 
       const buf = getNoiseBuffer();
       if (buf) {
-        const crash = audioCtx.createBufferSource();
+        const crash = ctx.createBufferSource();
         crash.buffer = buf;
-        const hp = audioCtx.createBiquadFilter();
+        const hp = ctx.createBiquadFilter();
         hp.type = "highpass";
         hp.frequency.setValueAtTime(3200, t);
 
-        const cGain = audioCtx.createGain();
+        const cGain = ctx.createGain();
         cGain.gain.setValueAtTime(0.14, t);
         cGain.gain.exponentialRampToValueAtTime(0.001, t + 0.55);
 
         crash.connect(hp);
         hp.connect(cGain);
-        cGain.connect(audioCtx.destination);
+        cGain.connect(ctx.destination);
         crash.start(t);
         crash.stop(t + 0.58);
       }
@@ -3482,11 +3536,11 @@
         : [293.66, 369.99, 440.00, 587.33, 739.99];
 
       chordFreqs.forEach((freq, idx) => {
-        const osc = audioCtx.createOscillator();
-        const gain = audioCtx.createGain();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
         osc.type = idx < 2 ? "triangle" : "sine";
 
-        const filter = audioCtx.createBiquadFilter();
+        const filter = ctx.createBiquadFilter();
         filter.type = "lowpass";
         filter.frequency.setValueAtTime(3600, t);
 
@@ -3499,7 +3553,7 @@
 
         osc.connect(filter);
         filter.connect(gain);
-        gain.connect(audioCtx.destination);
+        gain.connect(ctx.destination);
         osc.start(t + delay);
         osc.stop(t + delay + dur + 0.04);
       });
@@ -3509,17 +3563,74 @@
         : [1174.66, 1479.98, 1760.00];
 
       sparkles.forEach((freq, i) => {
-        const osc = audioCtx.createOscillator();
-        const gain = audioCtx.createGain();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
         osc.type = "sine";
         const start = t + 0.09 + i * 0.065;
         osc.frequency.setValueAtTime(freq, start);
         gain.gain.setValueAtTime(0.08, start);
         gain.gain.exponentialRampToValueAtTime(0.001, start + 0.35);
         osc.connect(gain);
-        gain.connect(audioCtx.destination);
+        gain.connect(ctx.destination);
         osc.start(start);
         osc.stop(start + 0.38);
+      });
+    }
+
+    function playStopChime() {
+      if (!soundOn) return;
+      const ctx = ensureAudio();
+      if (!ctx) return;
+      [587.33, 880].forEach((freq, i) => {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = "sine";
+        const start = ctx.currentTime + i * 0.08;
+        osc.frequency.setValueAtTime(freq, start);
+        gain.gain.setValueAtTime(0.11, start);
+        gain.gain.exponentialRampToValueAtTime(0.001, start + 0.2);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(start);
+        osc.stop(start + 0.22);
+      });
+    }
+
+    function playCelebrateSound() {
+      if (!soundOn) return;
+      const ctx = ensureAudio();
+      if (!ctx) return;
+      [587.33, 783.99, 1046.5].forEach((freq, i) => {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = "triangle";
+        const start = ctx.currentTime + i * 0.075;
+        osc.frequency.setValueAtTime(freq, start);
+        gain.gain.setValueAtTime(0.12, start);
+        gain.gain.exponentialRampToValueAtTime(0.001, start + 0.26);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(start);
+        osc.stop(start + 0.28);
+      });
+    }
+
+    function playEncouragingSound() {
+      if (!soundOn) return;
+      const ctx = ensureAudio();
+      if (!ctx) return;
+      [523.25, 659.25, 783.99].forEach((freq, i) => {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = "sine";
+        const start = ctx.currentTime + i * 0.1;
+        osc.frequency.setValueAtTime(freq, start);
+        gain.gain.setValueAtTime(0.1, start);
+        gain.gain.exponentialRampToValueAtTime(0.001, start + 0.28);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(start);
+        osc.stop(start + 0.3);
       });
     }
 
