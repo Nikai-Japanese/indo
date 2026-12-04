@@ -3329,57 +3329,6 @@
       } catch (_) {}
     }
 
-    function getNoiseBuffer() {
-      if (!audioCtx) return null;
-      if (!noiseBuffer) {
-        const length = audioCtx.sampleRate * 1.5;
-        noiseBuffer = audioCtx.createBuffer(1, length, audioCtx.sampleRate);
-        const data = noiseBuffer.getChannelData(0);
-        for (let i = 0; i < length; i++) {
-          data[i] = Math.random() * 2 - 1;
-        }
-      }
-      return noiseBuffer;
-    }
-
-    function ensureAudio() {
-      if (!audioCtx) {
-        const Ctx = window.AudioContext || window.webkitAudioContext;
-        if (Ctx) audioCtx = new Ctx();
-      }
-      if (audioCtx && audioCtx.state === "suspended") {
-        audioCtx.resume().catch(() => {});
-      }
-      return audioCtx;
-    }
-
-    function unlockAudio() {
-      if (!soundOn) return;
-      const ctx = ensureAudio();
-      if (!ctx) return;
-      try {
-        const buf = ctx.createBuffer(1, 1, ctx.sampleRate);
-        const src = ctx.createBufferSource();
-        src.buffer = buf;
-        src.connect(ctx.destination);
-        src.start(0);
-      } catch (_) {}
-    }
-
-    function getNoiseBuffer() {
-      const ctx = ensureAudio();
-      if (!ctx) return null;
-      if (!noiseBuffer) {
-        const length = ctx.sampleRate * 1.5;
-        noiseBuffer = ctx.createBuffer(1, length, ctx.sampleRate);
-        const data = noiseBuffer.getChannelData(0);
-        for (let i = 0; i < length; i++) {
-          data[i] = Math.random() * 2 - 1;
-        }
-      }
-      return noiseBuffer;
-    }
-
     function playTick(freq = 520, duration = 0.04, vol = 0.07) {
       if (!soundOn) return;
       const ctx = ensureAudio();
@@ -4018,6 +3967,7 @@
 
     word1.addEventListener("click", (e) => {
       e.stopPropagation();
+      unlockAudio();
       if (isModeMenuOpen()) {
         closeModeMenu();
         return;
@@ -4025,12 +3975,12 @@
       handleSpaceAction();
     });
 
-    document.getElementById("next-foot-btn").addEventListener("click", (e) => { e.stopPropagation(); if (isModeMenuOpen()) closeModeMenu(); handleSpaceAction(); });
-    document.getElementById("reveal-foot-btn").addEventListener("click", (e) => { e.stopPropagation(); if (isModeMenuOpen()) closeModeMenu(); toggleReveal(); });
-    stopBtn.addEventListener("click", (e) => { e.stopPropagation(); if (isModeMenuOpen()) closeModeMenu(); toggleStop(); });
-    document.getElementById("sound-foot-btn").addEventListener("click", (e) => { e.stopPropagation(); if (isModeMenuOpen()) closeModeMenu(); toggleSound(); });
-    document.getElementById("reset-foot-btn").addEventListener("click", (e) => { e.stopPropagation(); if (isModeMenuOpen()) closeModeMenu(); resetAll(); });
-    fullscreenBtn.addEventListener("click", (e) => { e.stopPropagation(); if (isModeMenuOpen()) closeModeMenu(); toggleFullscreen(); });
+    document.getElementById("next-foot-btn").addEventListener("click", (e) => { e.stopPropagation(); unlockAudio(); if (isModeMenuOpen()) closeModeMenu(); handleSpaceAction(); });
+    document.getElementById("reveal-foot-btn").addEventListener("click", (e) => { e.stopPropagation(); unlockAudio(); if (isModeMenuOpen()) closeModeMenu(); toggleReveal(); });
+    stopBtn.addEventListener("click", (e) => { e.stopPropagation(); unlockAudio(); if (isModeMenuOpen()) closeModeMenu(); toggleStop(); });
+    document.getElementById("sound-foot-btn").addEventListener("click", (e) => { e.stopPropagation(); unlockAudio(); if (isModeMenuOpen()) closeModeMenu(); toggleSound(); });
+    document.getElementById("reset-foot-btn").addEventListener("click", (e) => { e.stopPropagation(); unlockAudio(); if (isModeMenuOpen()) closeModeMenu(); resetAll(); });
+    fullscreenBtn.addEventListener("click", (e) => { e.stopPropagation(); unlockAudio(); if (isModeMenuOpen()) closeModeMenu(); toggleFullscreen(); });
 
     function isPairPopoverOpen() {
       return pairControlsPopover.classList.contains("open");
@@ -4065,6 +4015,7 @@
     pairControlsPopover.addEventListener("click", (e) => e.stopPropagation());
 
     document.addEventListener("click", (e) => {
+      unlockAudio();
       if (isModeMenuOpen()) {
         if (!e.target.closest("#mode-dropdown")) closeModeMenu();
         return;
